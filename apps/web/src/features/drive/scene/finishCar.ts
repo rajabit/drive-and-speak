@@ -1,5 +1,5 @@
 import type { PartId } from '@ds/contracts'
-import { type Material, Mesh, MeshPhysicalMaterial, MeshStandardMaterial } from 'three'
+import { type Material, Mesh, MeshPhysicalMaterial } from 'three'
 import type { Car } from '../../../car/Car'
 import type { PanoramaUniforms } from './Panorama'
 import { MirrorMaterial } from './shaders'
@@ -17,9 +17,8 @@ const meshesOf = (car: Car, ids: readonly PartId[]) => {
   return meshes
 }
 
-const isMirrorGlass = (material: Material) =>
-  /mirror/i.test(material.name) ||
-  (material instanceof MeshStandardMaterial && material.metalness >= 0.8)
+/** The frame round the glass has a material of its own. */
+const isMirrorGlass = (material: Material) => material.name === 'mirror'
 
 /** Real refraction draws the whole scene twice, which a phone cannot afford. */
 function clearGlass(material: Material): Material {

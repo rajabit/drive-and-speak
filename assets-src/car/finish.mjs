@@ -105,6 +105,12 @@ for (const m of gltf.listMaterials()) {
   } else if (name === 'glass') {
     m.setAlphaMode('BLEND').setMetallicFactor(0).setRoughnessFactor(0.03)
     uses = { uv: false, colour: true, shade: false }
+  } else if (name === 'mirror') {
+    // On its own, so the driving test can make it reflect the street.
+    m.setBaseColorFactor([...linear('#f4f6f8'), 1])
+      .setMetallicFactor(1)
+      .setRoughnessFactor(0.015)
+    uses = { uv: false, colour: false, shade: false }
   } else if (name === 'plastic') {
     uses.colour = true // merged into the atlas below
   } else if (name === 'fabric') {

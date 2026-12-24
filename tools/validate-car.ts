@@ -44,6 +44,10 @@ for (const id of PART_IDS) {
 for (const id of LIGHT_IDS) if (!nodes.has(`light__${id}`)) errors.push(`missing light__${id}`)
 for (const id of ANCHOR_IDS) if (!nodes.has(`anchor__${id}`)) errors.push(`missing anchor__${id}`)
 
+const materials = new Set(root.listMaterials().map((material) => material.getName()))
+if (!materials.has('mirror'))
+  errors.push('missing material "mirror": the driving test makes it reflect the street')
+
 function centreX(id: string): number | null {
   const node = nodes.get(`part__${id}`)?.[0]
   if (!node) return null

@@ -680,7 +680,7 @@ def rear_view_mirror():
         ring.append((math.copysign(abs(c) ** 0.45, c) * 0.1165, 0.0068, math.copysign(abs(s) ** 0.55, s) * 0.0285))
     v = np.array([(0, 0.0068, 0)] + ring)
     t = np.array([(0, (k + 1) % 40 + 1, k + 1) for k in range(40)])
-    glass = obj('g', Tri(v, t), np.tile((0, 1.0, 0), (41, 1)), 'atlas', A.flat('mirror'))
+    glass = obj('g', Tri(v, t), np.tile((0, 1.0, 0), (41, 1)), 'mirror', A.flat('mirror'))
     head = place(join('m', body, glass), at, (-6, 0, 9))
     stem = tube('stem', [at + (0, -0.028, 0.010), at + (0, -0.045, 0.045), at + (0, -0.040, 0.075)], 0.009, 8, uv=A.flat('satin'))
     pod = box('pod', at + (0, -0.050, 0.062), (0.080, 0.080, 0.040), 0.012, uv=A.flat('satin'), turn=(-28, 0, 0))

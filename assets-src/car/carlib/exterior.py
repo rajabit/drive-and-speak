@@ -303,7 +303,7 @@ def mirror(side):
     low = (0.82, -0.75, 0.95) if s > 0 else (-1.12, -0.75, 0.95)
     high = (1.12, -0.50, 1.16) if s > 0 else (-0.82, -0.50, 1.16)
     cover = solid('m', head, low, high, 0.005, 900, 'paint')
-    glass = plate('g', (s * cx, cy + 0.040, cz), 0.2, 0.124, A.rect('mirror'), u=(-1, 0, 0), grid=10,
+    glass = plate('g', (s * cx, cy + 0.040, cz), 0.2, 0.124, A.rect('mirror'), u=(-1, 0, 0), mat='mirror', grid=10,
                   shape=lambda p: _mirror_shape(p, s, cx, cy, cz))  # fmt: skip
 
     def foot(x, y, z):

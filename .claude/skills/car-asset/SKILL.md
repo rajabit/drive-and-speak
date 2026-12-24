@@ -27,7 +27,9 @@ Mirror across X, apply the scale, flip normals back, then fix what mirroring bre
 - indicator stalk on the left of the wheel, wipers on the right
 - dials, text and badges read the right way; mph speedometer
 - wipers rest towards the passenger side
-- number plates: white in front, yellow behind, UK format (`AB12 CDE`)
+- number plates: white in front, yellow behind, UK format with a letter that is never issued
+  (`LC26 QRV`), so they belong to no real car
+- mirror glass has its own material named `mirror`; the driving test makes it reflect the street
 
 ## Look
 
