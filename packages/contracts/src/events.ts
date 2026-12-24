@@ -42,6 +42,8 @@ export type LearningEvent = Base &
     | { type: 'word-answered'; partId: PartId; correct: boolean; attempt: number }
     | { type: 'pronounced'; lineId: string; score: number }
     | { type: 'answered'; promptId: string; meaning: number; clarity: number }
+    /** The examiner gave the result. A test that was left halfway never gets this. */
+    | { type: 'test-finished' }
   )
 /** Distributes over the union so each event keeps its own fields. */
 export type NewLearningEvent = LearningEvent extends infer E

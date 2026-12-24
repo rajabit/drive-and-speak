@@ -10,7 +10,10 @@ import type {
 
 /** Where the learner is in a test. Plain data, so it can be saved and carried on later. */
 export type Run = {
-  /** Marks what the learner does as part of one whole test. Null when practising one scene. */
+  /**
+   * Marks what the learner does as part of one whole test. Null when practising one scene, and
+   * once the examiner has given the result, so that nothing said afterwards can change it.
+   */
   test: LearningEvent['test'] | null
   sceneIds: string[]
   sceneIndex: number

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { toWav } from './audio'
 import { type HttpOptions, post, TemporaryFault } from './http'
+import { SpeechFailure } from './provider'
 
 export const DEFAULT_MODEL = 'gemini-3.8-flash'
 const URL = 'https://generativelanguage.googleapis.com/v1beta/models'
@@ -10,18 +11,23 @@ export type Gemini = ReturnType<typeof gemini>
 type Part = { text: string } | { inlineData: { mimeType: string; data: string } }
 
 const ReplySchema = z.object({
+  promptFeedback: z.object({ blockReason: z.string().optional() }).optional(),
   candidates: z
     .array(
       z.object({
-        finishReason: z.literal('STOP'),
-        content: z.object({
-          parts: z.array(
-            z.object({ text: z.string().default(''), thought: z.boolean().default(false) }),
-          ),
-        }),
+        finishReason: z.string().optional(),
+        content: z
+          .object({
+            parts: z
+              .array(
+                z.object({ text: z.string().default(''), thought: z.boolean().default(false) }),
+              )
+              .default([]),
+          })
+          .optional(),
       }),
     )
-    .min(1),
+    .default([]),
 })
 
 /** Asks Gemini one question and gets back JSON that fits `schema`. */
@@ -57,8 +63,14 @@ export function gemini({ apiKey, model = DEFAULT_MODEL }: GeminiConfig, http: Ht
 }
 
 function readJson(body: unknown): unknown {
-  const parts = ReplySchema.safeParse(body).data?.candidates[0]?.content.parts ?? []
-  const text = parts.map((part) => (part.thought ? '' : part.text)).join('')
+  const reply = ReplySchema.safeParse(body).data
+  const [candidate] = reply?.candidates ?? []
+  const stopped = reply?.promptFeedback?.blockReason ?? candidate?.finishReason ?? 'STOP'
+  // Blocked or cut off. The same recording would most likely end the same way, and cost as much.
+  if (stopped !== 'STOP') throw new SpeechFailure('provider-failed', `Gemini stopped: ${stopped}`)
+  const text = (candidate?.content?.parts ?? [])
+    .map((part) => (part.thought ? '' : part.text))
+    .join('')
   try {
     return JSON.parse(text)
   } catch {

@@ -2,6 +2,8 @@ import type { AnswerResult, ApiError, PronunciationResult, SessionResponse } fro
 
 /** Longer than the API ever takes, so only a dead connection reaches it. */
 const TIMEOUT_MS = 110_000
+/** Pauses between tries while every place at the scoring service is taken, as in a full classroom. */
+const BUSY_PAUSES_MS = [1000, 2000, 3000, 4000, 5000]
 
 export class SpeechError extends Error {
   constructor(readonly code: ApiError['error']['code'] | 'offline' | 'nothing-heard') {
@@ -37,13 +39,25 @@ async function send<T>(path: string, audio: Blob, fields: Record<string, string>
   for (const [name, value] of Object.entries(fields)) body.set(name, value)
   const attempt = async () =>
     post<T>(path, { body, headers: { Authorization: `Bearer ${await token()}` } })
-  return attempt().catch((error) => {
-    if (!(error instanceof SpeechError && error.code === 'no-session')) throw error
-    // The session ran out while the page was open; a new one is all it takes.
-    session = null
-    return attempt()
-  })
+  const withSession = () =>
+    attempt().catch((error) => {
+      if (!failedWith(error, 'no-session')) throw error
+      // The session ran out while the page was open; a new one is all it takes.
+      session = null
+      return attempt()
+    })
+  for (const pause of BUSY_PAUSES_MS)
+    try {
+      return await withSession()
+    } catch (error) {
+      if (!failedWith(error, 'busy')) throw error
+      // Not all at the same moment again
+      await new Promise((resolve) => setTimeout(resolve, pause * (0.5 + Math.random())))
+    }
+  return withSession()
 }
+const failedWith = (error: unknown, code: SpeechError['code']) =>
+  error instanceof SpeechError && error.code === code
 
 export async function scorePronunciation(lineId: string, audio: Blob) {
   const result = await send<PronunciationResult>('/api/speech/pronunciation', audio, { lineId })

@@ -3,6 +3,7 @@ import './ui/tokens.css'
 import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router'
+import { unlockSound } from './audio/player'
 
 // Each area loads on demand, so the home screen does not wait for three.js.
 const Home = lazy(() => import('./features/home'))
@@ -13,6 +14,8 @@ const Report = lazy(() => import('./features/report'))
 
 const root = document.getElementById('root')
 if (!root) throw new Error('No #root element')
+
+unlockSound()
 
 createRoot(root).render(
   <StrictMode>

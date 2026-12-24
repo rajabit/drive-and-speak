@@ -20,38 +20,47 @@ type Options = {
 }
 
 /** Opens the microphone and records until stopped or out of time. The audio stays in memory. */
-export async function recordMicrophone({
-  maxSeconds,
-  onTick,
-  onEnd,
-}: Options): Promise<ActiveRecording> {
+export async function recordMicrophone(options: Options): Promise<ActiveRecording> {
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
   })
+  try {
+    return record(stream, options)
+  } catch (error) {
+    // The browser would go on showing that the microphone is in use.
+    release(stream)
+    throw error
+  }
+}
+
+function release(stream: MediaStream) {
+  for (const track of stream.getTracks()) track.stop()
+}
+
+function record(stream: MediaStream, { maxSeconds, onTick, onEnd }: Options): ActiveRecording {
   const recorder = new MediaRecorder(stream)
-  const meter = openMeter(stream)
   const chunks: Blob[] = []
   const endsAt = performance.now() + maxSeconds * 1000
   let cancelled = false
+  recorder.ondataavailable = (event) => chunks.push(event.data)
+  recorder.start()
 
   const stop = () => {
     if (recorder.state !== 'inactive') recorder.stop()
   }
+  const meter = openMeter(stream)
   const timer = setInterval(() => {
     const secondsLeft = Math.max(0, Math.ceil((endsAt - performance.now()) / 1000))
     onTick({ level: meter.read(), secondsLeft })
     if (secondsLeft === 0) stop()
   }, 100)
-
-  recorder.ondataavailable = (event) => chunks.push(event.data)
   // Also runs when the microphone is unplugged, so what was said until then still counts.
   recorder.onstop = () => {
     clearInterval(timer)
-    for (const track of stream.getTracks()) track.stop()
+    release(stream)
     meter.close()
     if (!cancelled) onEnd(meter.heardVoice() ? new Blob(chunks, { type: recorder.mimeType }) : null)
   }
-  recorder.start()
 
   return {
     stop,

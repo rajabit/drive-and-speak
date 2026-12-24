@@ -12,6 +12,7 @@ import { bodyLimit } from 'hono/body-limit'
 import { getCookie, setCookie } from 'hono/cookie'
 import { secureHeaders } from 'hono/secure-headers'
 import {
+  type Caller,
   clientAddress,
   configFromEnv,
   createLimits,
@@ -26,21 +27,24 @@ const STATUS = {
   'no-session': 401,
   'unknown-id': 404,
   'visitor-limit': 429,
+  'address-limit': 429,
   'daily-budget': 503,
+  busy: 503,
   'provider-failed': 502,
 } as const satisfies Record<Code, number>
 
 const REFUSAL = {
   'visitor-limit': 'You have used all of today’s recordings. Try again tomorrow.',
+  'address-limit': 'This network has used all of today’s recordings. Try again tomorrow.',
   'daily-budget': 'Speech scoring is full for today. Try again tomorrow.',
 } as const
 
 const COOKIE = 'ds_session'
 
-type Env = { Variables: { visitor: string } }
+type Env = { Variables: { caller: Caller } }
 
-const fail = (c: Context, code: Code, message: string, status: 503 | null = null) =>
-  c.json({ error: { code, message } } satisfies ApiError, status ?? STATUS[code])
+const fail = (c: Context, code: Code, message: string) =>
+  c.json({ error: { code, message } } satisfies ApiError, STATUS[code])
 
 function socketAddress(c: Context) {
   // Absent when the app is called directly, as tests do.
@@ -64,17 +68,19 @@ export function createApp(speech: SpeechProvider, limits: Limits = createLimits(
   })
 
   const bearer = (c: Context) => c.req.header('Authorization')?.match(/^Bearer (.+)$/)?.[1] ?? ''
+  const addressOf = (c: Context) =>
+    clientAddress(socketAddress(c), c.req.header('X-Forwarded-For'), limits.config.trustedProxyHops)
 
   // Everything that can be refused is refused before the recording is read.
   app.use('/speech/*', async (c, next) => {
     const visitor = limits.visitorOf(bearer(c))
     if (!visitor) return fail(c, 'no-session', 'Ask for a new session')
-    const refusal = limits.refusal(visitor)
+    const caller = { visitor, address: addressOf(c) }
+    const refusal = limits.refusal(caller)
     if (refusal) return fail(c, refusal, REFUSAL[refusal])
-    const leave = limits.enter(visitor)
-    // The contract has no "busy" code; 503 tells a client to try again.
-    if (!leave) return fail(c, 'provider-failed', 'Busy. Please try again.', 503)
-    c.set('visitor', visitor)
+    const leave = limits.enter(caller)
+    if (!leave) return fail(c, 'busy', 'Busy. Please try again.')
+    c.set('caller', caller)
     try {
       await next()
     } finally {
@@ -101,22 +107,14 @@ export function createApp(speech: SpeechProvider, limits: Limits = createLimits(
   app.get('/health', (c) => c.json({ ok: true, speech: speech.kind }))
 
   app.post('/session', (c) => {
-    // Another site must not be able to use up this address's tokens.
-    if (c.req.header('Sec-Fetch-Site') === 'cross-site')
-      return fail(c, 'bad-request', 'Not allowed from another site')
     // The cookie brings a returning visitor back after a reload without a new token.
     const held = limits.visitorOf(bearer(c)) ?? limits.visitorOf(getCookie(c, COOKIE) ?? '')
-    const { trustedProxyHops, secureCookie } = limits.config
-    const forwarded = c.req.header('X-Forwarded-For')
-    const session: SessionResponse | null = held
-      ? limits.renew(held)
-      : limits.open(clientAddress(socketAddress(c), forwarded, trustedProxyHops))
-    if (!session) return fail(c, 'visitor-limit', 'Too many new visitors from this network today.')
+    const session: SessionResponse = limits.open(addressOf(c), held)
     setCookie(c, COOKIE, session.token, {
       path: '/api/session',
       httpOnly: true,
       sameSite: 'Strict',
-      secure: secureCookie,
+      secure: limits.config.secureCookie,
       maxAge: TOKEN_LIFETIME_MS / 1000,
     })
     return c.json(session)
@@ -124,17 +122,13 @@ export function createApp(speech: SpeechProvider, limits: Limits = createLimits(
 
   /** Counts the recording and runs the provider: the only way to reach it. */
   async function score<T extends object>(c: Context<Env>, run: () => Promise<T>) {
-    const visitor = c.get('visitor')
+    const caller = c.get('caller')
     // Checked again: others may have used the rest while the recording was uploading.
-    const refusal = limits.refusal(visitor)
+    const refusal = limits.refusal(caller)
     if (refusal) return fail(c, refusal, REFUSAL[refusal])
-    limits.count(visitor)
-    const result = await run().catch((error: unknown) => {
-      // Refused before any paid service saw it, so it costs the learner nothing.
-      if (error instanceof SpeechFailure && error.code === 'bad-request') limits.uncount(visitor)
-      throw error
-    })
-    return c.json({ ...result, remaining: limits.remaining(visitor) })
+    limits.count(caller)
+    const result = await run()
+    return c.json({ ...result, remaining: limits.remaining(caller) })
   }
 
   app.post('/speech/pronunciation', async (c) => {

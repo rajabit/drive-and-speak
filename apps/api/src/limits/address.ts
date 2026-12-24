@@ -15,7 +15,7 @@ export function clientAddress(
   return chain[chain.length - trustedProxyHops] || socketAddress
 }
 
-/** One home or phone holds a whole IPv6 /64, so that is what gets counted. */
+/** One home can hold a whole IPv6 /56, which is 256 networks, so that is what gets counted. */
 function network(address: string): string {
   if (!isIPv6(address)) return address
   if (address.startsWith('::ffff:') && address.includes('.')) return address.slice(7)
@@ -28,7 +28,7 @@ function network(address: string): string {
       : [...left, ...Array(8 - left.length - right.length).fill('0'), ...right]
   return groups
     .slice(0, 4)
-    .map((group) => Number.parseInt(group, 16).toString(16))
+    .map((group, i) => (Number.parseInt(group, 16) & (i === 3 ? 0xff00 : 0xffff)).toString(16))
     .join(':')
 }
 

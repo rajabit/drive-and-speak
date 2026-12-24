@@ -1,9 +1,6 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 
-/** Bounds memory and the file: past this, no new address gets a token today. */
-export const MAX_ADDRESSES = 10_000
-
 type State = {
   day: string
   total: number
@@ -15,7 +12,7 @@ const empty = (day: string): State => ({ day, total: 0, visitors: new Map(), add
 
 /**
  * Today's counts (days are UTC). Every change is written before it is acted on.
- * Visitor entries cannot outnumber the total cap, so they need no bound of their own.
+ * Entries cannot outnumber the total cap, so they need no bound of their own.
  */
 export function createCounters(file: string | null, now: () => number) {
   const today = () => new Date(now()).toISOString().slice(0, 10)

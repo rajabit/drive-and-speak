@@ -51,8 +51,12 @@ export const ApiErrorSchema = z.object({
       'bad-request',
       'unknown-id',
       'no-session',
+      /** This visitor, this network address, or everyone together has had today's share. */
       'visitor-limit',
+      'address-limit',
       'daily-budget',
+      /** Every place is taken right now; the same request can be sent again. */
+      'busy',
       'provider-failed',
     ]),
     message: z.string(),
