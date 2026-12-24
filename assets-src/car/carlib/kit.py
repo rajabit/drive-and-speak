@@ -382,7 +382,7 @@ def gap_shade(count, total, rings):
     added = total - count
     if added:
         m = added // rings
-        for k, tone in enumerate(np.linspace(1, 0.30, rings - 1)):
+        for k, tone in enumerate(np.linspace(1, 0.12, rings - 1)):
             c[count + k * m : count + (k + 1) * m, :3] = tone
         c[total - m :, :3] = 0.02
     return c

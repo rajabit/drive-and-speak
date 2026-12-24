@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 node textures.mjs
-blender -b --factory-startup -P build.py -- "$@"
+blender -b --factory-startup --python-exit-code 1 -P build.py -- "$@"
 node finish.mjs
 cd ../..
 pnpm check:car

@@ -269,7 +269,7 @@ def tail_lamp(mesh, side):
         tube('b', line_on(tail_ray, [(side * a, z + 0.35 * max(a - 52, 0) * S.DEG) for a in (42.6, 45.5, 48.5, 52, 55.5)], -0.008), 0.0042, 6, 'lamp-red', A.flat('redlens'), per=3)
         for z in (0.791, 0.806, 0.821)
     ])  # fmt: skip
-    lamps['indicator'] = tube('i', line_on(tail_ray, [(side * a, z) for a, z in ((44, 0.874), (52, 0.877), (60, 0.884), (67, 0.890))], -0.007),
+    lamps['indicator'] = tube('i', line_on(tail_ray, [(side * a, z) for a, z in ((44, 0.874), (52, 0.877), (60, 0.884), (67, 0.890))], 0.0015),
                               0.0062, 6, 'lamp-amber', A.flat('amber'), per=4)  # fmt: skip
     return out['tail'], out['brake'], lamps
 

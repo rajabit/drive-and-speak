@@ -1,6 +1,8 @@
 """Builds the car in Blender and writes out/raw.glb, the baked shade and the movements.
 
-blender -b --factory-startup -P build.py -- [--quick] [--shots name ...]
+blender -b --factory-startup -P build.py -- [--quick] [--sizes] [--trace] [--open] [--alldoors] [--shots name ...]
+
+--quick stops before the bake and the export; --shots renders views from carlib/view.py.
 """
 
 import os
@@ -16,11 +18,12 @@ import bpy
 for old in list(bpy.data.objects):
     bpy.data.objects.remove(old, do_unlink=True)
 
+import faulthandler
+
 from carlib import bake, scene, view
 
 args = sys.argv[sys.argv.index('--') + 1 :] if '--' in sys.argv else []
 out = os.path.join(HERE, 'out')
-import faulthandler
 
 if '--trace' in args:
     faulthandler.dump_traceback_later(20, repeat=True)

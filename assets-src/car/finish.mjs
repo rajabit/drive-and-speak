@@ -53,7 +53,7 @@ doc.createExtension(EXTTextureWebP).setRequired(true)
 /** Lifts the deep shade: a phone screen in daylight cannot show a pitch-black footwell. */
 const shadeCurve = Buffer.from(
   Array.from({ length: 256 }, (_, i) =>
-    Math.round(255 * Math.min(1, 0.34 + 0.76 * (i / 255) ** 0.5)),
+    Math.round(255 * Math.min(1, 0.5 + 0.6 * (i / 255) ** 0.5)),
   ),
 )
 const shade = await (async () => {
@@ -79,8 +79,8 @@ const linear = (hex) =>
 // The app lights a lamp at four times this, and tone mapping pales what is too bright: keep red and amber deep
 const LAMPS = {
   white: '#fff4e2',
-  amber: '#e07000',
-  red: '#a80000',
+  amber: '#864d00',
+  red: '#820008',
   'tell-blue': '#3d8bff',
   'tell-amber': '#ffb000',
   'tell-green': '#2bff6a',
@@ -182,7 +182,7 @@ for (const mesh of gltf.listMeshes())
 function simplify(p, name) {
   const position = p.getAttribute('POSITION')
   const count = position.getCount()
-  const columns = [[p.getAttribute('NORMAL'), 0.35]]
+  const columns = [[p.getAttribute('NORMAL'), p.getMaterial().getName() === 'paint' ? 0.9 : 0.35]]
   const material = p.getMaterial().getName()
   if (p.getAttribute('TEXCOORD_0'))
     columns.push([p.getAttribute('TEXCOORD_0'), /atlas|lamp/.test(material) ? 60 : 0.02])

@@ -18,8 +18,8 @@ not connected to or endorsed by DVSA.
 
 ## Looked at or used for testing, not shipped
 
-| Asset | Author | Source | Licence | Note |
-| ----- | ------ | ------ | ------- | ---- |
-| blender-vehicles, commit 7298506 | see its README | `assets-src/vendor/blender-vehicles` | scripts GPL-3.0-or-later, exported GLBs CC0-1.0 | Three cars built and compared as a base. None used: no code, geometry or texture from it is in our car. |
-| Kloofendal 48d Partly Cloudy (Pure Sky), 2K | Poly Haven | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky | CC0-1.0 | Light for judging the car |
-| Wide Street 01, 2K | Poly Haven | https://polyhaven.com/a/wide_street_01 | CC0-1.0 | Light for judging the car |
+| Asset                                       | Author         | Source                                                       | Licence                                         | Note                                                                                                    |
+| ------------------------------------------- | -------------- | ------------------------------------------------------------ | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| blender-vehicles, commit 7298506            | see its README | `assets-src/vendor/blender-vehicles`                         | scripts GPL-3.0-or-later, exported GLBs CC0-1.0 | Three cars built and compared as a base. None used: no code, geometry or texture from it is in our car. |
+| Kloofendal 48d Partly Cloudy (Pure Sky), 2K | Poly Haven     | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky | CC0-1.0                                         | Light for judging the car                                                                               |
+| Wide Street 01, 2K                          | Poly Haven     | https://polyhaven.com/a/wide_street_01                       | CC0-1.0                                         | Light for judging the car                                                                               |

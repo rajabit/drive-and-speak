@@ -28,10 +28,8 @@ class Clips:
             {'node': node.name, 'path': path, 'times': times, 'values': np.asarray(values).round(6).tolist()}
         )
 
-    def turn(self, clip, node, axis, degrees, seconds=0.7, there_and_back=False):
+    def turn(self, clip, node, axis, degrees, seconds=0.7):
         times, ease = self._keys(seconds)
-        if there_and_back:
-            ease = np.sin(np.linspace(0, 1, 9) * math.pi)
         x, y, z = np.array(axis, float) / np.linalg.norm(axis)
         half = np.radians(degrees) * ease / 2
         s = np.sin(half)
@@ -173,7 +171,7 @@ def build(anim_path):
     lid = part('glove-compartment', glove, (I.GLOVE[0], -0.565, I.GLOVE[1] - I.GLOVE[3] / 2))
     clips.turn('glove-compartment', lid, (1, 0, 0), -62, 0.6)
     dials = I.cluster()
-    keep('cabin', dials.pop('cluster-back'), dials.pop('arrows'), dials.pop('fog-tile'))
+    keep('cabin', dials.pop('cluster-back'))
     for key, value in dials.items():
         if key.startswith('part__'):
             part(key, value)

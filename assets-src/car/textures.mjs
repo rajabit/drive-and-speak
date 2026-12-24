@@ -243,20 +243,22 @@ function map() {
   )
 }
 
+/** Q is never issued in the last group, so this plate cannot belong to a real car. */
+const PLATE = 'LC26 QRV'
 /** UK plate characters as strokes: 79 mm tall, 50 mm wide, 14 mm thick, to the official proportions. */
 const plateGlyphs = {
   L: 'M7 7 V72 H43',
   C: 'M43 22 C43 11 36 7 25 7 C13 7 7 13 7 26 V53 C7 66 13 72 25 72 C36 72 43 68 43 57',
   2: 'M7 22 C7 12 14 7 25 7 C37 7 43 13 43 23 C43 32 38 36 28 42 C14 50 7 56 7 72 H43',
   6: 'M42 18 C40 11 34 7 25 7 C13 7 7 15 7 28 V52 C7 65 13 72 25 72 C37 72 43 65 43 53 C43 41 37 35 26 35 C16 35 9 40 7 48',
-  D: 'M7 7 V72 H20 C36 72 43 64 43 50 V29 C43 15 36 7 20 7 Z',
+  Q: 'M25 7 C13 7 7 13 7 26 V53 C7 66 13 72 25 72 C37 72 43 66 43 53 V26 C43 13 37 7 25 7 Z M26 50 L44 74',
   R: 'M7 72 V7 H26 C38 7 43 13 43 23 C43 34 38 40 26 40 H7 M27 40 L43 72',
   V: 'M7 7 V14 L22 72 H28 L43 14 V7',
 }
 function plate(colour) {
   let x = 27.5
   let s = `<rect width="520" height="111" fill="${colour}"/><rect x="3" y="3" width="514" height="105" rx="9" fill="none" stroke="#1a1a1a" stroke-width="1.6"/>`
-  for (const ch of 'LC26 QRV') {
+  for (const ch of PLATE) {
     if (ch === ' ') {
       x += 33
       continue

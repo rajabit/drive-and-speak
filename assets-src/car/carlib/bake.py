@@ -4,8 +4,6 @@ import bpy
 import numpy as np
 
 SIZE = 2048
-# cabin and engine bay are seen from closer than the body, so they get more of the texture
-CLOSE = 1.5
 
 
 def shade(meshes, path):

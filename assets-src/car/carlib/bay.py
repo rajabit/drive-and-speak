@@ -51,6 +51,7 @@ def walls():
         tower = smax(tower, ax - 0.64, 0.01)
         f = smin(smin(f, ledge, 0.015), tower, 0.025)
         f = smax(f, S.skin(x, y, z) + 0.030, 0.006)
+        f = np.maximum(f, np.minimum(0.384 - S.axle_r(y, z), ax - 0.592))  # stay out of the wheel arch
         return smax(f, np.maximum(np.maximum(-1.80 - y, y + 0.985), 0.40 - z), 0.01)
 
     for s in (-1, 1):
@@ -64,8 +65,8 @@ def walls():
             a = 2 * math.pi * k / 3 + 0.5
             parts.append(lathe('nut', [(0, 0.0085), (0.012, 0.0085), (0.012, 0.004), (0.018, 0.004), (0.018, 0)], 6, uv=A.flat('steel'), axis='Z', at=(at[0] + 0.047 * math.cos(a), at[1] + 0.047 * math.sin(a), at[2] + 0.004)))
     # bulkhead with felt insulation, and the scuttle shelf over it
-    parts.append(box('bulkhead', (0, -1.000, 0.640), (1.25, 0.03, 0.56), 0.006, 'paint'))
-    parts.append(solid('felt', lambda x, y, z: smax(rect(x, z - 0.665, 1.02, 0.34, 0.05), np.abs(y + 1.030 + 0.006 * np.cos(x * 38) * np.cos(z * 38)) - 0.014, 0.012), (-0.54, -1.06, 0.48), (0.54, -1.0, 0.85), 0.017, 620, 'felt', colour=(0.05, 0.05, 0.052, 1)))
+    parts.append(box('bulkhead', (0, -1.000, 0.640), (1.18, 0.03, 0.56), 0.006, 'paint'))
+    parts.append(solid('felt', lambda x, y, z: smax(rect(x, z - 0.665, 1.02, 0.34, 0.05), np.abs(y + 1.030 + 0.006 * np.cos(x * 38) * np.cos(z * 38)) - 0.014, 0.012), (-0.54, -1.06, 0.48), (0.54, -1.0, 0.85), 0.017, 620, 'plastic', colour=(0.05, 0.05, 0.052, 1)))
     parts.append(solid('shelf', lambda x, y, z: smax(rbox(x, y + 1.035, z - 0.888, (1.18, 0.07, 0.016), 0.004), S.skin(x, y, z) + 0.032, 0.004), (-0.61, -1.08, 0.80), (0.61, -0.99, 0.91), 0.008, 300, 'plastic', colour=BLACK))
     parts.append(tube('seal', [(-0.56, -1.085, 0.868), (-0.3, -1.095, 0.893), (0, -1.100, 0.900), (0.3, -1.095, 0.893), (0.56, -1.085, 0.868)], 0.009, 8, uv=A.flat('seal'), per=3))
     # slam panel across the front, with the latch, over radiator and fan
@@ -291,7 +292,7 @@ def bonnet_inside():
     pad_mesh = clip(m, lambda x, y, z: smax(np.abs(x) - 0.50, np.abs(y + 1.36) - 0.30, 0.08), 0, S.skin)
     k = normals(S.skin, pad_mesh.v)
     quilt = 0.030 + 0.004 * np.cos(pad_mesh.v[:, 0] * 45) * np.cos(pad_mesh.v[:, 1] * 45)
-    pad = obj('pad', Tri(pad_mesh.v - k * quilt[:, None], pad_mesh.t[:, ::-1]), -k, 'felt', colour=(0.045, 0.045, 0.047, 1))
+    pad = obj('pad', Tri(pad_mesh.v - k * quilt[:, None], pad_mesh.t[:, ::-1]), -k, 'plastic', colour=(0.075, 0.075, 0.078, 1))
     p, _ = on_skin((0, -1.80, 1.3), (0, 0, -1), 0.8)
     striker = tube('striker', [p + (-0.02, 0, -0.02), p + (-0.02, 0, -0.055), p + (0.02, 0, -0.055), p + (0.02, 0, -0.02)], 0.004, 6, uv=A.flat('steel'), per=2)
     return join('bonnet-inside', frame, pad, striker)

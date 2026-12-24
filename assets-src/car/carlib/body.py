@@ -2,8 +2,9 @@
 
 import numpy as np
 
+from . import atlas as A
 from . import shape as S
-from .kit import Tri, clip, fold, gap_shade, nets, normals, obj, project, ramp, smax, thin
+from .kit import Tri, clip, fold, gap_shade, join, nets, normals, obj, project, ramp, smax, thin
 
 CELL = 0.016
 GAP = 0.0040  # what you see between two panels
@@ -49,9 +50,21 @@ def panel(name, mesh, triangles, depth=0.014, mat='paint', sink=0.0, r=R, steps=
         m.v = m.v - n * sink
     count = len(m.v)
     m, n = fold(m, n, depth, r, steps)
-    if mat == 'paint':
-        more['col'] = gap_shade(count, len(m.v), steps + 2)
-    return obj(name, m, n, mat, **more)
+    if mat != 'paint':
+        return obj(name, m, n, mat, **more)
+    # the flange down the gap is matt black: polished paint in there would glint
+    edge = (len(m.v) - count) // (steps + 2) * steps + count
+    deep = (m.t >= edge).all(1)
+    skin = obj(name, *used(m, n, ~deep, gap_shade(count, len(m.v), steps + 2)))
+    v, n = used(m, n, deep)[:2]
+    return join(name, skin, obj('flange', v, n, 'atlas', A.flat('black')))
+
+
+def used(m, n, keep, colour=None):
+    """The kept triangles with only the points they use, as arguments for obj()."""
+    ids, t = np.unique(m.t[keep], return_inverse=True)
+    out = [Tri(m.v[ids], t.reshape(-1, 3)), n[ids]]
+    return out if colour is None else [*out, 'paint', None, None, colour[ids]]
 
 
 def in_front(f, y_max):
@@ -125,8 +138,6 @@ def on_skin(at, towards, reach=0.5):
 
 def build():
     """Returns {name: object} for every sheet and pane."""
-    from . import atlas as A
-
     gloss, black = A.flat('gloss'), A.flat('black')
     out = {}
     skin = raw_skin()
@@ -142,12 +153,12 @@ def build():
         lambda x, y, z: y - 0.1,
         lambda x, y, z: (base(x) - y) * 0.8,
     )
-    out['part__windscreen'] = glazing('part__windscreen', p.take(screen, 0.008), screen, 0.034, CLEAR, 500)
+    out['part__windscreen'] = glazing('part__windscreen', p.take(screen, 0.008), screen, 0.022, CLEAR, 500)
     lid = lambda x, y, z: np.maximum(S.bonnet(x, y), 0.6 - z)
     out['part__bonnet'] = panel('part__bonnet', p.take(lid), 1700, 0.022)
     scuttle = both(
         lambda x, y, z: (y - base(x)) * 0.8,
-        lambda x, y, z: S.polygon([(-0.72, -1.2), (0.72, -1.2), (0.72, -0.5), (-0.72, -0.5)])(x, y),
+        lambda x, y, z: S.polygon([(-0.735, -1.2), (0.735, -1.2), (0.722, -0.95), (0.690, -0.82), (0.665, -0.5), (-0.665, -0.5), (-0.690, -0.82), (-0.722, -0.95)])(x, y),
         lambda x, y, z: 0.6 - z,
         lambda x, y, z: -1.12 - y,
     )
@@ -165,7 +176,7 @@ def build():
                 window = side_of(sign, lambda y, z: smax(smax(S.daylight(y, z) + 0.012, y - 0.262 + 0.03 * (z - 1), 0.02), -0.545 - y, 0.02))
             pane, frame = split(top, window)
             key = f'{end}{side}'
-            out[f'door__{key}'] = panel('d', sheet, 950, 0.030)
+            out[f'door__{key}'] = panel('d', sheet, 950, lambda v: np.where(v[:, 2] > 0.99, 0.012, 0.030))
             out[f'frame__{key}'] = panel('f', frame, 300, 0.012, 'atlas', steps=1, sink=0.0015, r=0.001, uv=gloss)
             out[f'part__side-window__{key}'] = glazing(
                 f'part__side-window__{key}', pane, window, 0.004, DARK if end else CLEAR, 160, 0.005
@@ -221,7 +232,7 @@ def build():
     sill, rest = split(p.rest, lambda x, y, z: z - 0.236)
     out['sills'] = panel('sills', sill, 320, 0.03, 'plastic', steps=1, sink=-0.003, colour=(0.02, 0.02, 0.021, 1))
     out['frame'] = panel(
-        'frame', rest, 3000, lambda v: np.where(S.axle_r(v[:, 1], v[:, 2]) < S.ARCH_R + 0.01, 0.045, np.where((v[:, 1] > -0.76) & (v[:, 1] < 1.2), 0.042, 0.026))
+        'frame', rest, 3000, lambda v: np.where(S.axle_r(v[:, 1], v[:, 2]) < S.ARCH_R + 0.01, 0.045, np.where((v[:, 1] < 0.0) & (v[:, 2] > 0.98), 0.012, np.where((v[:, 1] > -0.76) & (v[:, 1] < 1.2), 0.042, 0.026)))
     )
     return out
 
@@ -239,6 +250,8 @@ def backing():
         lambda x, y, z: 0.01 - np.where((y < 0.1) & (z > 0.9), S.windscreen(x, np.maximum(z, 1.0)), 1.0),
         lambda x, y, z: -y - 1.55,  # nothing ahead of the axle: the bay has its own walls
         lambda x, y, z: 0.0 - np.where(z > 0.6, S.bonnet(x, y), 1.0),
+        # the windscreen pillars have to stay slim
+        lambda x, y, z: -np.maximum(np.maximum(0.50 - np.abs(x), 0.99 - z), y),
         lambda x, y, z: 0.012 - np.where(y > 1.40, S.tailgate(x, z), 1.0),
     ]
     for hole in openings:
@@ -246,6 +259,5 @@ def backing():
     n = normals(S.skin, m.v)
     m.v = m.v - n * 0.034
     m = thin(m, 1500)
-    from . import atlas as A
 
     return obj('backing', m, normals(S.skin, m.v), 'atlas', A.flat('liner'))

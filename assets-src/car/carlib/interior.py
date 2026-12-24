@@ -15,11 +15,11 @@ DX = -0.37  # middle of the driver
 EYE = (DX, 0.14, 1.20)
 WHEEL = (DX, -0.335, 0.945)
 RAKE = 25  # degrees the steering wheel leans
-SOFT = (0.085, 0.087, 0.093, 1)
-DARK = (0.050, 0.051, 0.055, 1)
+SOFT = (0.105, 0.107, 0.114, 1)
+DARK = (0.085, 0.087, 0.092, 1)
 MID = (0.270, 0.275, 0.285, 1)
 PALE = (0.60, 0.59, 0.56, 1)
-CARPET = (0.095, 0.095, 0.100, 1)
+CARPET = (0.150, 0.150, 0.157, 1)
 LEFT, UP = (-1, 0, 0), (0, 0, 1)  # drawing directions of things that face the driver
 
 
@@ -119,18 +119,17 @@ def cluster():
         hub = lathe('hub', [(-0.002, 0.0085), (0.003, 0.0085), (0.0045, 0.0065), (0.0045, 0)], 20, uv=A.flat('gloss'), axis='Y')
         out[f'needle__{key}'] = (place(join('needle', needle, hub), (x, y + 0.004, cz + 0.002)), (x, y + 0.004, cz + 0.002))
     tile = 0.027
-    out['arrows'] = plate('arrows', (cx, y, cz + 0.044), 0.054, tile, A.rect('tArrows'), LEFT, UP)
-    out['part__main-beam-light'] = plate('mb', (cx + 0.0285, y, cz + 0.0165), tile, tile, A.rect('tMainBeam'), LEFT, UP)
-    out['part__abs-warning-light'] = plate('abs', (cx, y, cz + 0.0165), tile, tile, A.rect('tAbs'), LEFT, UP)
-    out['fog-tile'] = plate('fog', (cx - 0.0285, y, cz + 0.0165), tile, tile, A.rect('tFog'), LEFT, UP)
+    # the lamps draw their own unlit symbols; these two are parts, so they get a rim that can light up
+    for name, x in (('main-beam-light', cx + 0.0285), ('abs-warning-light', cx)):
+        out[f'part__{name}'] = plate(name, (x, y, cz + 0.0165), 0.028, 0.028, A.rect('black'), LEFT, UP)
     out['part__fuel-gauge'] = plate('fuel', (cx, y, cz - 0.0255), 0.086, 0.050, A.rect('fuelgauge'), LEFT, UP)
-    for key, art, x, z, w, mat in (
-        ('dash-indicator', 'tArrows', cx, cz + 0.044, 0.054, 'lamp-tell-green'),
-        ('dash-main-beam', 'tMainBeam', cx + 0.0285, cz + 0.0165, tile, 'lamp-tell-blue'),
-        ('dash-abs', 'tAbs', cx, cz + 0.0165, tile, 'lamp-tell-amber'),
-        ('dash-fog', 'tFog', cx - 0.0285, cz + 0.0165, tile, 'lamp-tell-amber'),
+    for key, art, x, z, w, h, mat in (
+        ('dash-indicator', 'tArrows', cx, cz + 0.044, 0.054, tile, 'lamp-tell-green'),
+        ('dash-main-beam', 'tMainBeam', cx + 0.0285, cz + 0.0165, 0.0245, 0.0245, 'lamp-tell-blue'),
+        ('dash-abs', 'tAbs', cx, cz + 0.0165, 0.0245, 0.0245, 'lamp-tell-amber'),
+        ('dash-fog', 'tFog', cx - 0.0285, cz + 0.0165, 0.0245, 0.0245, 'lamp-tell-amber'),
     ):
-        out[f'light__{key}'] = plate(key, (x, y + 0.0004, z), w, tile, A.rect(art), LEFT, UP, mat)
+        out[f'light__{key}'] = plate(key, (x, y + 0.0015, z), w, h, A.rect(art), LEFT, UP, mat)
     return out
 
 
@@ -329,15 +328,20 @@ def floor():
     carpet = obj('carpet', mesh, normals(f, mesh.v, 2e-3), 'felt', colour=CARPET)
     parts = [carpet]
     for s in (-1, 1):
-        parts.append(solid('mat', lambda x, y, z: smax(rect(x - s * 0.40, y + 0.42, 0.44, 0.62, 0.05), np.abs(z - 0.252) - 0.006, 0.004), (s * 0.40 - 0.24, -0.75, 0.23), (s * 0.40 + 0.24, -0.08, 0.27), 0.012, 160, 'felt', colour=(0.135, 0.135, 0.142, 1)))
+        parts.append(solid('mat', lambda x, y, z: smax(rect(x - s * 0.375, y + 0.40, 0.38, 0.56, 0.05), np.abs(z - 0.252) - 0.006, 0.004), (s * 0.40 - 0.24, -0.75, 0.23), (s * 0.40 + 0.24, -0.08, 0.27), 0.012, 160, 'felt', colour=(0.200, 0.200, 0.210, 1)))
     rest = box('rest', (-0.135, -0.77, 0.345), (0.055, 0.014, 0.19), 0.004, 'plastic', colour=DARK, turn=(38, 0, 0))
     sills = []
     for s in (-1, 1):
-        sills.append(box('sill', (s * 0.760, 0.21, 0.275), (0.105, 1.98, 0.115), 0.012, 'plastic', colour=DARK))
+        sills.append(box('sill', (s * 0.733, 0.21, 0.275), (0.080, 1.98, 0.115), 0.012, 'plastic', colour=DARK))
         sills.append(box('kick', (s * 0.735, 0.21, 0.335), (0.060, 1.60, 0.006), 0.002, uv=A.flat('silver')))
     under = box('under', (0, 0.0, 0.196), (1.50, 2.0, 0.03), 0.0, uv=A.flat('liner'))
     under2 = box('under', (0, 1.42, 0.31), (1.18, 1.0, 0.04), 0.0, uv=A.flat('liner'))
-    wall = plate('bulkhead', (0, -0.982, 0.62), 1.30, 0.50, A.rect('liner'), LEFT, UP)
+    for s in (-1, 1):  # ahead of the doors, and the back of the rear seats
+        parts.append(box('side', (s * 0.735, -0.745, 0.560), (0.012, 0.200, 0.640), 0, 'felt', colour=CARPET))
+    parts.append(box('seat-back', (0, 1.425, 0.650), (1.28, 0.008, 0.560), 0, 'felt', colour=CARPET, turn=(-21, 0, 0)))
+    # closes the gap between the dashboard and the foot of the windscreen, or the engine shows
+    parts.append(solid('cowl', lambda x, y, z: smax(rbox(x, y + 0.965, z - 0.92, (1.40, 0.05, 0.20), 0.004), S.skin(x, y, z) + 0.034, 0.004), (-0.72, -1.01, 0.80), (0.72, -0.92, 1.04), 0.012, 420, 'plastic', colour=DARK))
+    wall = box('bulkhead', (0, -0.982, 0.62), (1.18, 0.01, 0.50), 0, 'felt', colour=CARPET)
     return join('floor', *parts, rest, *sills, under, under2, wall)
 
 
@@ -490,7 +494,7 @@ def door_trim(side, rear):
         d = d + 0.052 * smax(np.zeros_like(z), 1 - np.abs(z - 0.690) / 0.052, 0.35) * ends(y)  # armrest
         d = d + 0.045 * ramp(z, 0.47, 0.42) * ramp(z, 0.28, 0.33) * ends(y)  # pocket
         d = d - 0.012 * bump(z, 0.80, 0.055) * ends(y)
-        return d - 0.030 * ramp(z, 0.99, 1.04)  # slim round the window
+        return d - 0.052 * ramp(z, 0.99, 1.04)  # slim round the window
 
     ys, zs = np.arange(y0 - 0.20, y1 + 0.12, 0.022), np.arange(0.27, 1.40, 0.0165)
     a, b = np.meshgrid(ys, zs, indexing='ij')
@@ -518,7 +522,9 @@ def door_trim(side, rear):
     flat.v[:, 0] = x
     # triangles were built facing +X (y then z); the cabin is towards -X, before mirroring
     flat.t = flat.t[:, ::-1]
-    mesh, n = fold(flat, n, 0.050, 0.004, 1, (1, 0, 0))
+    # back to the door skin, never through it
+    reach = lambda v: np.clip(skin_x(v[:, 1], v[:, 2]) - v[:, 0] - 0.005, 0.003, 0.050)
+    mesh, n = fold(flat, n, reach, 0.004, 1, (1, 0, 0))
     colour = np.where((np.abs(mesh.v[:, 2] - 0.800) < 0.062)[:, None] & (ends(mesh.v[:, 1]) > 0.4)[:, None], MID, np.where((mesh.v[:, 2] > 0.75)[:, None], SOFT, DARK))
     if side < 0:
         mesh = Tri(mesh.v * (-1, 1, 1), mesh.t[:, ::-1])
@@ -564,7 +570,7 @@ def lining():
         lambda x, y, z: np.where(y < -0.55, 0.90 - z, -1.0),
         lambda x, y, z: -0.012 - np.where(wide(x), doors(y, z), 1.0),
         lambda x, y, z: -0.022 - np.where(wide(x), S.daylight(y, z), 1.0),
-        lambda x, y, z: -0.030 - np.where((y < 0.1) & (z > 0.8), S.windscreen(x, np.maximum(z, 1.02)), 1.0),
+        lambda x, y, z: -0.006 - np.where((y < 0.1) & (z > 0.8), S.windscreen(x, np.maximum(z, 1.02)), 1.0),
         lambda x, y, z: np.where((y < -0.1) & (np.abs(x) < 0.60) & (z < 1.1), 1.0, -1.0),
         lambda x, y, z: 0.0 - np.where(y > 1.40, S.tailgate(x, z), 1.0),
         lambda x, y, z: y - 1.90,
@@ -575,9 +581,11 @@ def lining():
     m = thin(m, 3600)
     m.v = project(S.skin, m.v, 2, 0.006)
     n = normals(S.skin, m.v)
-    m.v = m.v - n * 0.046
+    # slim on the windscreen pillars: they hide the road
+    pillar = lambda v: ramp(v[:, 1], 0.05, -0.10) * ramp(v[:, 2], 0.98, 1.05) * ramp(np.abs(v[:, 0]), 0.50, 0.56)
+    m.v = m.v - n * (0.046 - 0.029 * pillar(m.v))[:, None]
     m.t = m.t[:, ::-1]
-    m, n = fold(m, -n, 0.042, 0.004, 1)
+    m, n = fold(m, -n, lambda v: 0.030 - 0.022 * pillar(v), 0.004, 1)
     colour = np.where((m.v[:, 2] > 1.03)[:, None], PALE, SOFT)
     return obj('lining', m, n, 'felt', col=colour)
 
@@ -593,7 +601,7 @@ def gate_lining():
     m.v = m.v - n * 0.040
     m.t = m.t[:, ::-1]
     m, n = fold(m, -n, 0.030, 0.004, 1)
-    return obj('gate-lining', m, n, 'plastic', colour=SOFT)
+    return obj('gate-lining', m, n, 'plastic', colour=(0.17, 0.17, 0.18, 1))
 
 
 def seat_belt():
