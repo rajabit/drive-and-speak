@@ -121,8 +121,13 @@ describe('directions', () => {
   it('stays at the line while learning, and counts the attempts', () => {
     const game = atTheLine('learning')
     game.send({ type: 'CHOSE', optionId: 'exit-1' })
-    game.send({ type: 'CHOSE', optionId: 'exit-3' })
+    expect(game.state).toBe('correcting')
+    game.send({ type: 'LINE_ENDED' })
     expect(game.state).toBe('choosing')
+    game.send({ type: 'CHOSE', optionId: 'exit-3' })
+    game.send({ type: 'LINE_ENDED' })
+    expect(game.state).toBe('choosing')
+    expect(game.run.clip?.id).toBe('approach')
     expect(game.run.mistakes).toEqual(['exit-1', 'exit-3'])
     expect(game.run.lineId).toBe('second-exit')
     game.send({ type: 'CHOSE', optionId: 'exit-2' })
@@ -160,6 +165,17 @@ describe('controls in the car', () => {
     expect(game.record).toHaveBeenCalledWith(
       expect.objectContaining({ correct: false, chosen: 'horn' }),
     )
+  })
+
+  it('gives the instruction again after a wrong control while learning', () => {
+    const game = atTheMirrors('learning')
+    game.send({ type: 'TAPPED', partId: 'horn' })
+    expect(game.state).toBe('correcting')
+    game.send({ type: 'LINE_ENDED' })
+    expect(game.state).toBe('saying')
+    expect(game.run.lineId).toBe('check-mirrors')
+    game.send({ type: 'LINE_ENDED' })
+    expect(game.state).toBe('tapping')
   })
 
   it('counts seeing the answer as an attempt', () => {
@@ -313,8 +329,9 @@ describe('upcomingClip', () => {
   const content = { scenes: all, questions }
   it('looks past the right answer, then into the next scene', () => {
     const run = startRun([roundabout, talk])
-    expect(upcomingClip({ ...run, nodeId: 'exit' }, content)).toBe('exit-2')
-    expect(upcomingClip({ ...run, nodeId: 'right-way' }, content)).toBe('car-park')
-    expect(upcomingClip(startRun([cabin]), content)).toBeNull()
+    expect(upcomingClip(run, content, false)).toBe('approach')
+    expect(upcomingClip({ ...run, nodeId: 'exit' }, content, true)).toBe('exit-2')
+    expect(upcomingClip({ ...run, nodeId: 'right-way' }, content, true)).toBe('car-park')
+    expect(upcomingClip(startRun([cabin]), content, true)).toBeNull()
   })
 })

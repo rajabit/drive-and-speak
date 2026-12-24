@@ -232,24 +232,27 @@ export function createDriveMachine(deps: DriveDeps) {
           ],
         },
       },
+      /** Tells the learner it was wrong, then gives the same instruction again. */
+      correcting: {
+        on: {
+          LINE_ENDED: [
+            { guard: isNode('choose'), target: 'choosing' },
+            { guard: ({ context }) => context.lineId !== null, target: 'saying' },
+            { target: 'tapping' },
+          ],
+        },
+      },
       watching: { on: { CLIP_ENDED: { target: 'routing', actions: 'follow' } } },
       answering: {
         on: {
           ANSWERED: [
             {
               guard: 'givesFeedback',
-              actions: [
-                recordScore,
-                assign({ answered: true }),
-              ],
+              actions: [recordScore, assign({ answered: true })],
             },
             {
               target: 'routing',
-              actions: [
-                recordScore,
-                'forgetLine',
-                'follow',
-              ],
+              actions: [recordScore, 'forgetLine', 'follow'],
             },
           ],
           SKIPPED: [
@@ -274,6 +277,7 @@ export function createDriveMachine(deps: DriveDeps) {
             {
               guard: ({ context, event }) =>
                 rules.instantFeedback && !isRightPart(context, event.partId),
+              target: 'correcting',
               actions: [
                 recordTap,
                 assign(({ context, event }) => ({
@@ -293,6 +297,7 @@ export function createDriveMachine(deps: DriveDeps) {
             {
               guard: ({ context, event }) =>
                 rules.instantFeedback && !optionOf(context, event.optionId)?.correct,
+              target: 'correcting',
               actions: [
                 recordChoice,
                 assign(({ context, event }) => ({

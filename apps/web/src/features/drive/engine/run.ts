@@ -133,13 +133,18 @@ export function pickQuestion(
   return picked
 }
 
-/** The clip most likely to come next, so it can load while the learner is busy. */
-export function upcomingClip(run: Run, content: DriveContent): string | null {
+/**
+ * The clip most likely to come next, so it can load while the learner is busy.
+ * `entered` is false while the current node still has to start.
+ */
+export function upcomingClip(run: Run, content: DriveContent, entered: boolean): string | null {
   const scene = sceneOf(run, content)
   const upcoming = content.scenes.find(({ id }) => id === run.sceneIds[run.sceneIndex + 1])
-  const following = nextNode(nodeOf(run, content))
+  const following = entered ? nextNode(nodeOf(run, content)) : run.nodeId
   return (
-    (following && firstClip(scene, following)) ?? (upcoming && firstClip(upcoming, upcoming.start)) ?? null
+    (following && firstClip(scene, following)) ??
+    (upcoming && firstClip(upcoming, upcoming.start)) ??
+    null
   )
 }
 
@@ -163,10 +168,25 @@ function nextNode(node: SceneNode): string | null {
     case 'result':
       return node.passed
     case 'random':
-      return node.branches[0]?.next ?? null
+      return node.branches.reduce((a, b) => (b.weight > a.weight ? b : a)).next
     case 'choose':
       return node.options.find((option) => option.correct)?.next ?? node.next
     default:
       return node.next
   }
+}
+
+/** Things the learner does once that last until they are undone: the belt stays on, the engine running. */
+export const LASTING_PARTS: readonly PartId[] = ['seat-belt', 'ignition']
+
+/** Which of them are already done when the current scene starts, going by the scenes before it. */
+export function partsInUse(run: Run, content: DriveContent): PartId[] {
+  const { number } = sceneOf(run, content)
+  const inUse = new Set<PartId>()
+  for (const scene of content.scenes.filter((earlier) => earlier.number < number))
+    for (const node of Object.values(scene.nodes)) {
+      const part = node.type === 'tap-part' && LASTING_PARTS.find((id) => node.partIds.includes(id))
+      if (part && !inUse.delete(part)) inUse.add(part)
+    }
+  return [...inUse]
 }

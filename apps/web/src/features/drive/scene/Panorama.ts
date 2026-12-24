@@ -9,7 +9,7 @@ import {
   Texture as ThreeTexture,
   VideoTexture,
 } from 'three'
-import { Countdown } from './countdown'
+import { Countdown } from '../countdown'
 import { paintFallback } from './fallback'
 
 /** A still has no end of its own, so a scene that waits for it goes on after this long. */
@@ -41,6 +41,7 @@ type Place = {
   light: Texture | null
   video: HTMLVideoElement | null
   movie: Texture | null
+  loop: boolean
   /** Files to try if the current video cannot be played, best first. */
   otherSources: string[]
 }
@@ -87,6 +88,10 @@ export class Panorama {
   get moving() {
     const video = this.showing?.place.video
     return this.uniforms.dissolve.value > 0 || (video != null && !video.paused)
+  }
+
+  playsVideo(clipId: string | undefined) {
+    return clipId !== undefined && this.places.get(clipId)?.video != null
   }
 
   show(clipId: string, waitForEnd: boolean, onEnded: () => void) {
@@ -153,8 +158,9 @@ export class Panorama {
       still: Promise.resolve(),
       picture: null,
       light: null,
-      video: source ? createVideo(source, clip.loop) : null,
+      video: source ? createVideo(source) : null,
       movie: null,
+      loop: clip.loop,
       otherSources,
     }
     place.still = loadImage(urls.still).then(
@@ -197,12 +203,18 @@ export class Panorama {
       video.src = source
       play()
     }
-    if (showing.waitForEnd) video.loop = false
+    const reveal = () => {
+      if (!isCurrent()) return
+      place.movie ??= asPicture(new VideoTexture(video))
+      this.present(place)
+    }
+    video.loop = place.loop && !showing.waitForEnd
     video.onplaying = () => {
       if (!isCurrent()) return
       this.stopCountdown()
-      place.movie ??= asPicture(new VideoTexture(video))
-      this.present(place)
+      // "playing" can come before there is a picture, which would flash black.
+      if ('requestVideoFrameCallback' in video) video.requestVideoFrameCallback(reveal)
+      else reveal()
     }
     video.onwaiting = () => isCurrent() && this.startCountdown(STALL_MS, giveUp)
     video.onended = () => isCurrent() && this.finish(showing)
@@ -256,7 +268,10 @@ export class Panorama {
     video.load()
     place.video = null
     place.movie = null
-    movie?.dispose()
+    if (!movie) return
+    for (const slot of [this.uniforms.view, this.uniforms.before])
+      if (slot.value === movie) slot.value = place.picture ?? this.fallback
+    movie.dispose()
   }
 
   private startCountdown(ms: number, onDone: () => void) {
@@ -306,12 +321,11 @@ export function videoSources({ phone, desktop }: ClipUrls, size: ScreenSize): st
   return wanted.filter((url) => url !== undefined)
 }
 
-function createVideo(source: string, loop: boolean): HTMLVideoElement {
+function createVideo(source: string): HTMLVideoElement {
   const video = document.createElement('video')
   video.muted = true
   video.playsInline = true
   video.preload = 'auto'
-  video.loop = loop
   video.src = source
   return video
 }
