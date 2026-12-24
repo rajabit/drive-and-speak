@@ -11,6 +11,396 @@
     "commandLineId": "command-open-bonnet"
   },
   {
+    "partId": "boot",
+    "word": "Boot",
+    "ipa": "buːt",
+    "level": "A2",
+    "meaningEn": "TODO",
+    "meaningFa": "صندوق عقب",
+    "wordLineId": "word-boot",
+    "sentenceLineIds": ["boot-1", "boot-2"]
+  },
+  {
+    "partId": "windscreen",
+    "word": "Windscreen",
+    "ipa": "ˈwɪnd.skriːn",
+    "level": "A2",
+    "meaningEn": "TODO",
+    "meaningFa": "شیشه جلو",
+    "wordLineId": "word-windscreen",
+    "sentenceLineIds": ["windscreen-1", "windscreen-2"]
+  },
+  {
+    "partId": "wing-mirror",
+    "word": "Wing mirror",
+    "ipa": "ˈwɪŋ ˌmɪr.ə",
+    "level": "A2",
+    "meaningEn": "TODO",
+    "meaningFa": "آینه بغل",
+    "wordLineId": "word-wing-mirror",
+    "sentenceLineIds": ["wing-mirror-1", "wing-mirror-2"]
+  },
+  {
+    "partId": "headlight",
+    "word": "Headlights",
+    "ipa": "ˈhed.laɪts",
+    "level": "A2",
+    "meaningEn": "TODO",
+    "meaningFa": "چراغ‌های جلو",
+    "wordLineId": "word-headlight",
+    "sentenceLineIds": ["headlight-1", "headlight-2"]
+  },
+  {
+    "partId": "brake-light",
+    "word": "Brake lights",
+    "ipa": "ˈbreɪk ˌlaɪts",
+    "level": "A2",
+    "meaningEn": "TODO",
+    "meaningFa": "چراغ ترمز",
+    "wordLineId": "word-brake-light",
+    "sentenceLineIds": ["brake-light-1", "brake-light-2"]
+  },
+  {
+    "partId": "indicator",
+    "word": "Indicators",
+    "ipa": "ˈɪn.dɪ.keɪ.təz",
+    "level": "A2",
+    "meaningEn": "TODO",
+    "meaningFa": "چراغ راهنما",
+    "wordLineId": "word-indicator",
+    "sentenceLineIds": ["indicator-1", "indicator-2"]
+  },
+  {
+    "partId": "tyre",
+    "word": "Tyres",
+    "ipa": "ˈtaɪ.əz",
+    "level": "A2",
+    "meaningEn": "TODO",
+    "meaningFa": "لاستیک‌ها",
+    "wordLineId": "word-tyre",
+    "sentenceLineIds": ["tyre-1", "tyre-2"]
+  },
+  {
+    "partId": "number-plate",
+    "word": "Number plate",
+    "ipa": "ˈnʌm.bə ˌpleɪt",
+    "level": "A2",
+    "meaningEn": "TODO",
+    "meaningFa": "پلاک خودرو",
+    "wordLineId": "word-number-plate",
+    "sentenceLineIds": ["number-plate-1", "number-plate-2"]
+  },
+  {
+    "partId": "windscreen-wiper",
+    "word": "Windscreen wipers",
+    "ipa": "ˈwɪnd.skriːn ˌwaɪ.pəz",
+    "level": "A2",
+    "meaningEn": "TODO",
+    "meaningFa": "برف‌پاک‌کن",
+    "wordLineId": "word-windscreen-wiper",
+    "sentenceLineIds": ["windscreen-wiper-1", "windscreen-wiper-2"]
+  },
+  {
+    "partId": "fuel-cap",
+    "word": "Fuel cap",
+    "ipa": "ˈfjuː.əl ˌkæp",
+    "level": "B1",
+    "meaningEn": "TODO",
+    "meaningFa": "درِ باک",
+    "wordLineId": "word-fuel-cap",
+    "sentenceLineIds": ["fuel-cap-1", "fuel-cap-2"]
+  },
+  {
+    "partId": "exhaust-pipe",
+    "word": "Exhaust pipe",
+    "ipa": "ɪɡˈzɔːst ˌpaɪp",
+    "level": "B1",
+    "meaningEn": "TODO",
+    "meaningFa": "لوله اگزوز",
+    "wordLineId": "word-exhaust-pipe",
+    "sentenceLineIds": ["exhaust-pipe-1", "exhaust-pipe-2"]
+  },
+  {
+    "partId": "bumper",
+    "word": "Bumper",
+    "ipa": "ˈbʌm.pə",
+    "level": "B1",
+    "meaningEn": "TODO",
+    "meaningFa": "سپر",
+    "wordLineId": "word-bumper",
+    "sentenceLineIds": ["bumper-1", "bumper-2"]
+  },
+  {
+    "partId": "door-handle",
+    "word": "Door handle",
+    "ipa": "ˈdɔː ˌhæn.dəl",
+    "level": "A2",
+    "meaningEn": "TODO",
+    "meaningFa": "دستگیره در",
+    "wordLineId": "word-door-handle",
+    "sentenceLineIds": ["door-handle-1", "door-handle-2"]
+  },
+  {
+    "partId": "rear-window",
+    "word": "Rear window",
+    "ipa": "ˌrɪə ˈwɪn.dəʊ",
+    "level": "A2",
+    "meaningEn": "TODO",
+    "meaningFa": "شیشه عقب",
+    "wordLineId": "word-rear-window",
+    "sentenceLineIds": ["rear-window-1", "rear-window-2"]
+  },
+  {
+    "partId": "tail-light",
+    "word": "Tail lights",
+    "ipa": "ˈteɪl ˌlaɪts",
+    "level": "B1",
+    "meaningEn": "TODO",
+    "meaningFa": "TODO",
+    "wordLineId": "word-tail-light",
+    "sentenceLineIds": ["tail-light-1", "tail-light-2"]
+  },
+  {
+    "partId": "rear-fog-light",
+    "word": "Rear fog light",
+    "ipa": "ˌrɪə ˈfɒɡ ˌlaɪt",
+    "level": "B1",
+    "meaningEn": "TODO",
+    "meaningFa": "TODO",
+    "wordLineId": "word-rear-fog-light",
+    "sentenceLineIds": ["rear-fog-light-1", "rear-fog-light-2"]
+  },
+  {
+    "partId": "reversing-light",
+    "word": "Reversing light",
+    "ipa": "rɪˈvɜː.sɪŋ ˌlaɪt",
+    "level": "B1",
+    "meaningEn": "TODO",
+    "meaningFa": "TODO",
+    "wordLineId": "word-reversing-light",
+    "sentenceLineIds": ["reversing-light-1", "reversing-light-2"]
+  },
+  {
+    "partId": "tyre-tread",
+    "word": "Tyre tread",
+    "ipa": "ˈtaɪ.ə ˌtred",
+    "level": "B2",
+    "meaningEn": "TODO",
+    "meaningFa": "TODO",
+    "wordLineId": "word-tyre-tread",
+    "sentenceLineIds": ["tyre-tread-1", "tyre-tread-2"]
+  },
+  {
+    "partId": "valve-cap",
+    "word": "Valve cap",
+    "ipa": "ˈvælv ˌkæp",
+    "level": "B2",
+    "meaningEn": "TODO",
+    "meaningFa": "TODO",
+    "wordLineId": "word-valve-cap",
+    "sentenceLineIds": ["valve-cap-1", "valve-cap-2"]
+  },
+  {
+    "partId": "wheel",
+    "word": "Wheel",
+    "ipa": "wiːl",
+    "level": "A2",
+    "meaningEn": "TODO",
+    "meaningFa": "TODO",
+    "wordLineId": "word-wheel",
+    "sentenceLineIds": ["wheel-1", "wheel-2"]
+  },
+  {
+    "partId": "side-window",
+    "word": "Side window",
+    "ipa": "ˌsaɪd ˈwɪn.dəʊ",
+    "level": "A2",
+    "meaningEn": "TODO",
+    "meaningFa": "TODO",
+    "wordLineId": "word-side-window",
+    "sentenceLineIds": ["side-window-1", "side-window-2"]
+  },
+  {
+    "partId": "door",
+    "word": "Door",
+    "ipa": "dɔː",
+    "level": "A2",
+    "meaningEn": "TODO",
+    "meaningFa": "TODO",
+    "wordLineId": "word-door",
+    "sentenceLineIds": ["door-1", "door-2"]
+  },
+  {
+    "partId": "roof",
+    "word": "Roof",
+    "ipa": "ruːf",
+    "level": "A2",
+    "meaningEn": "TODO",
+    "meaningFa": "TODO",
+    "wordLineId": "word-roof",
+    "sentenceLineIds": ["roof-1", "roof-2"]
+  },
+  {
+    "partId": "rear-wiper",
+    "word": "Rear wiper",
+    "ipa": "ˌrɪə ˈwaɪ.pə",
+    "level": "B1",
+    "meaningEn": "TODO",
+    "meaningFa": "TODO",
+    "wordLineId": "word-rear-wiper",
+    "sentenceLineIds": ["rear-wiper-1", "rear-wiper-2"]
+  },
+  {
+    "partId": "l-plate",
+    "word": "L-plate",
+    "ipa": "ˈel ˌpleɪt",
+    "level": "B1",
+    "meaningEn": "TODO",
+    "meaningFa": "TODO",
+    "wordLineId": "word-l-plate",
+    "sentenceLineIds": ["l-plate-1", "l-plate-2"]
+  },
+  {
+    "partId": "steering-wheel",
+    "word": "Steering wheel",
+    "ipa": "ˈstɪə.rɪŋ ˌwiːl",
+    "level": "A2",
+    "meaningEn": "TODO",
+    "meaningFa": "فرمان",
+    "wordLineId": "word-steering-wheel",
+    "sentenceLineIds": ["steering-wheel-1", "steering-wheel-2"]
+  },
+  {
+    "partId": "gear-stick",
+    "word": "Gear stick",
+    "ipa": "ˈɡɪə ˌstɪk",
+    "level": "B1",
+    "meaningEn": "TODO",
+    "meaningFa": "دسته دنده",
+    "wordLineId": "word-gear-stick",
+    "sentenceLineIds": ["gear-stick-1", "gear-stick-2"]
+  },
+  {
+    "partId": "handbrake",
+    "word": "Handbrake",
+    "ipa": "ˈhænd.breɪk",
+    "level": "A2",
+    "meaningEn": "TODO",
+    "meaningFa": "ترمز دستی",
+    "wordLineId": "word-handbrake",
+    "sentenceLineIds": ["handbrake-1", "handbrake-2"]
+  },
+  {
+    "partId": "accelerator",
+    "word": "Accelerator",
+    "ipa": "əkˈsel.ə.reɪ.tə",
+    "level": "B1",
+    "meaningEn": "TODO",
+    "meaningFa": "پدال گاز",
+    "wordLineId": "word-accelerator",
+    "sentenceLineIds": ["accelerator-1", "accelerator-2"]
+  },
+  {
+    "partId": "brake-pedal",
+    "word": "Brake pedal",
+    "ipa": "ˈbreɪk ˌped.əl",
+    "level": "A2",
+    "meaningEn": "TODO",
+    "meaningFa": "پدال ترمز",
+    "wordLineId": "word-brake-pedal",
+    "sentenceLineIds": ["brake-pedal-1", "brake-pedal-2"]
+  },
+  {
+    "partId": "clutch",
+    "word": "Clutch",
+    "ipa": "klʌtʃ",
+    "level": "B1",
+    "meaningEn": "TODO",
+    "meaningFa": "کلاچ",
+    "wordLineId": "word-clutch",
+    "sentenceLineIds": ["clutch-1", "clutch-2"]
+  },
+  {
+    "partId": "dashboard",
+    "word": "Dashboard",
+    "ipa": "ˈdæʃ.bɔːd",
+    "level": "A2",
+    "meaningEn": "TODO",
+    "meaningFa": "داشبورد",
+    "wordLineId": "word-dashboard",
+    "sentenceLineIds": ["dashboard-1", "dashboard-2"]
+  },
+  {
+    "partId": "speedometer",
+    "word": "Speedometer",
+    "ipa": "spiːˈdɒm.ɪ.tə",
+    "level": "B1",
+    "meaningEn": "TODO",
+    "meaningFa": "سرعت‌سنج",
+    "wordLineId": "word-speedometer",
+    "sentenceLineIds": ["speedometer-1", "speedometer-2"]
+  },
+  {
+    "partId": "rev-counter",
+    "word": "Rev counter",
+    "ipa": "ˈrev ˌkaʊn.tə",
+    "level": "B2",
+    "meaningEn": "TODO",
+    "meaningFa": "TODO",
+    "wordLineId": "word-rev-counter",
+    "sentenceLineIds": ["rev-counter-1", "rev-counter-2"]
+  },
+  {
+    "partId": "fuel-gauge",
+    "word": "Fuel gauge",
+    "ipa": "ˈfjuː.əl ˌɡeɪdʒ",
+    "level": "B1",
+    "meaningEn": "TODO",
+    "meaningFa": "TODO",
+    "wordLineId": "word-fuel-gauge",
+    "sentenceLineIds": ["fuel-gauge-1", "fuel-gauge-2"]
+  },
+  {
+    "partId": "rear-view-mirror",
+    "word": "Rear-view mirror",
+    "ipa": "ˌrɪə.vjuː ˈmɪr.ə",
+    "level": "A2",
+    "meaningEn": "TODO",
+    "meaningFa": "آینه وسط",
+    "wordLineId": "word-rear-view-mirror",
+    "sentenceLineIds": ["rear-view-mirror-1", "rear-view-mirror-2"]
+  },
+  {
+    "partId": "seat-belt",
+    "word": "Seat belt",
+    "ipa": "ˈsiːt ˌbelt",
+    "level": "A2",
+    "meaningEn": "TODO",
+    "meaningFa": "کمربند ایمنی",
+    "wordLineId": "word-seat-belt",
+    "sentenceLineIds": ["seat-belt-1", "seat-belt-2"]
+  },
+  {
+    "partId": "driver-seat",
+    "word": "Driver's seat",
+    "ipa": "ˌdraɪ.vəz ˈsiːt",
+    "level": "A2",
+    "meaningEn": "TODO",
+    "meaningFa": "TODO",
+    "wordLineId": "word-driver-seat",
+    "sentenceLineIds": ["driver-seat-1", "driver-seat-2"]
+  },
+  {
+    "partId": "head-restraint",
+    "word": "Head restraint",
+    "ipa": "ˈhed rɪˌstreɪnt",
+    "level": "B2",
+    "meaningEn": "TODO",
+    "meaningFa": "پشت‌سری صندلی",
+    "wordLineId": "word-head-restraint",
+    "sentenceLineIds": ["head-restraint-1", "head-restraint-2"]
+  },
+  {
     "partId": "horn",
     "word": "Horn",
     "ipa": "hɔːn",
@@ -20,5 +410,225 @@
     "wordLineId": "word-horn",
     "sentenceLineIds": ["horn-sound", "horn-warn"],
     "commandLineId": "horn-sound"
+  },
+  {
+    "partId": "hazard-light-switch",
+    "word": "Hazard lights",
+    "ipa": "ˈhæz.əd ˌlaɪts",
+    "level": "B1",
+    "meaningEn": "TODO",
+    "meaningFa": "فلاشر",
+    "wordLineId": "word-hazard-light-switch",
+    "sentenceLineIds": ["hazard-light-switch-1", "hazard-light-switch-2"]
+  },
+  {
+    "partId": "rear-demister",
+    "word": "Rear demister",
+    "ipa": "ˌrɪə diːˈmɪs.tə",
+    "level": "B2",
+    "meaningEn": "TODO",
+    "meaningFa": "بخارگیر شیشه",
+    "wordLineId": "word-rear-demister",
+    "sentenceLineIds": ["rear-demister-1", "rear-demister-2"]
+  },
+  {
+    "partId": "front-demister",
+    "word": "Front demister",
+    "ipa": "ˌfrʌnt diːˈmɪs.tə",
+    "level": "B2",
+    "meaningEn": "TODO",
+    "meaningFa": "TODO",
+    "wordLineId": "word-front-demister",
+    "sentenceLineIds": ["front-demister-1", "front-demister-2"]
+  },
+  {
+    "partId": "glove-compartment",
+    "word": "Glove compartment",
+    "ipa": "ˈɡlʌv kəmˌpɑːt.mənt",
+    "level": "B1",
+    "meaningEn": "TODO",
+    "meaningFa": "محفظه داشبورد",
+    "wordLineId": "word-glove-compartment",
+    "sentenceLineIds": ["glove-compartment-1", "glove-compartment-2"]
+  },
+  {
+    "partId": "ignition",
+    "word": "Ignition",
+    "ipa": "ɪɡˈnɪʃ.ən",
+    "level": "B1",
+    "meaningEn": "TODO",
+    "meaningFa": "سیستم استارت",
+    "wordLineId": "word-ignition",
+    "sentenceLineIds": ["ignition-1", "ignition-2"]
+  },
+  {
+    "partId": "indicator-stalk",
+    "word": "Indicator stalk",
+    "ipa": "ˈɪn.dɪ.keɪ.tə ˌstɔːk",
+    "level": "B2",
+    "meaningEn": "TODO",
+    "meaningFa": "دسته راهنما",
+    "wordLineId": "word-indicator-stalk",
+    "sentenceLineIds": ["indicator-stalk-1", "indicator-stalk-2"]
+  },
+  {
+    "partId": "wiper-stalk",
+    "word": "Wiper stalk",
+    "ipa": "ˈwaɪ.pə ˌstɔːk",
+    "level": "B2",
+    "meaningEn": "TODO",
+    "meaningFa": "TODO",
+    "wordLineId": "word-wiper-stalk",
+    "sentenceLineIds": ["wiper-stalk-1", "wiper-stalk-2"]
+  },
+  {
+    "partId": "headlight-switch",
+    "word": "Headlight switch",
+    "ipa": "ˈhed.laɪt ˌswɪtʃ",
+    "level": "A2",
+    "meaningEn": "TODO",
+    "meaningFa": "TODO",
+    "wordLineId": "word-headlight-switch",
+    "sentenceLineIds": ["headlight-switch-1", "headlight-switch-2"]
+  },
+  {
+    "partId": "fog-light-switch",
+    "word": "Fog light switch",
+    "ipa": "ˈfɒɡ laɪt ˌswɪtʃ",
+    "level": "B1",
+    "meaningEn": "TODO",
+    "meaningFa": "TODO",
+    "wordLineId": "word-fog-light-switch",
+    "sentenceLineIds": ["fog-light-switch-1", "fog-light-switch-2"]
+  },
+  {
+    "partId": "main-beam-light",
+    "word": "Main beam",
+    "ipa": "ˌmeɪn ˈbiːm",
+    "level": "B2",
+    "meaningEn": "TODO",
+    "meaningFa": "TODO",
+    "wordLineId": "word-main-beam-light",
+    "sentenceLineIds": ["main-beam-light-1", "main-beam-light-2"]
+  },
+  {
+    "partId": "abs-warning-light",
+    "word": "ABS warning light",
+    "ipa": "ˌeɪ.biːˈes ˈwɔː.nɪŋ ˌlaɪt",
+    "level": "B2",
+    "meaningEn": "TODO",
+    "meaningFa": "TODO",
+    "wordLineId": "word-abs-warning-light",
+    "sentenceLineIds": ["abs-warning-light-1", "abs-warning-light-2"]
+  },
+  {
+    "partId": "window-switch",
+    "word": "Window switch",
+    "ipa": "ˈwɪn.dəʊ ˌswɪtʃ",
+    "level": "A2",
+    "meaningEn": "TODO",
+    "meaningFa": "TODO",
+    "wordLineId": "word-window-switch",
+    "sentenceLineIds": ["window-switch-1", "window-switch-2"]
+  },
+  {
+    "partId": "air-vent",
+    "word": "Air vents",
+    "ipa": "ˈeə ˌvents",
+    "level": "B1",
+    "meaningEn": "TODO",
+    "meaningFa": "دریچه‌های هوا",
+    "wordLineId": "word-air-vent",
+    "sentenceLineIds": ["air-vent-1", "air-vent-2"]
+  },
+  {
+    "partId": "bonnet-release",
+    "word": "Bonnet release",
+    "ipa": "ˈbɒn.ɪt rɪˌliːs",
+    "level": "B2",
+    "meaningEn": "TODO",
+    "meaningFa": "TODO",
+    "wordLineId": "word-bonnet-release",
+    "sentenceLineIds": ["bonnet-release-1", "bonnet-release-2"]
+  },
+  {
+    "partId": "sat-nav",
+    "word": "Sat nav",
+    "ipa": "ˈsæt ˌnæv",
+    "level": "A2",
+    "meaningEn": "TODO",
+    "meaningFa": "TODO",
+    "wordLineId": "word-sat-nav",
+    "sentenceLineIds": ["sat-nav-1", "sat-nav-2"]
+  },
+  {
+    "partId": "engine",
+    "word": "Engine",
+    "ipa": "ˈen.dʒɪn",
+    "level": "A2",
+    "meaningEn": "TODO",
+    "meaningFa": "TODO",
+    "wordLineId": "word-engine",
+    "sentenceLineIds": ["engine-1", "engine-2"]
+  },
+  {
+    "partId": "engine-oil",
+    "word": "Engine oil",
+    "ipa": "ˈen.dʒɪn ˌɔɪl",
+    "level": "B1",
+    "meaningEn": "TODO",
+    "meaningFa": "TODO",
+    "wordLineId": "word-engine-oil",
+    "sentenceLineIds": ["engine-oil-1", "engine-oil-2"]
+  },
+  {
+    "partId": "dipstick",
+    "word": "Dipstick",
+    "ipa": "ˈdɪp.stɪk",
+    "level": "B2",
+    "meaningEn": "TODO",
+    "meaningFa": "TODO",
+    "wordLineId": "word-dipstick",
+    "sentenceLineIds": ["dipstick-1", "dipstick-2"]
+  },
+  {
+    "partId": "coolant-reservoir",
+    "word": "Coolant reservoir",
+    "ipa": "ˈkuː.lənt ˌrez.ə.vwɑː",
+    "level": "B2",
+    "meaningEn": "TODO",
+    "meaningFa": "TODO",
+    "wordLineId": "word-coolant-reservoir",
+    "sentenceLineIds": ["coolant-reservoir-1", "coolant-reservoir-2"]
+  },
+  {
+    "partId": "brake-fluid",
+    "word": "Brake fluid",
+    "ipa": "ˈbreɪk ˌfluː.ɪd",
+    "level": "B2",
+    "meaningEn": "TODO",
+    "meaningFa": "TODO",
+    "wordLineId": "word-brake-fluid",
+    "sentenceLineIds": ["brake-fluid-1", "brake-fluid-2"]
+  },
+  {
+    "partId": "washer-fluid",
+    "word": "Washer fluid",
+    "ipa": "ˈwɒʃ.ə ˌfluː.ɪd",
+    "level": "B1",
+    "meaningEn": "TODO",
+    "meaningFa": "TODO",
+    "wordLineId": "word-washer-fluid",
+    "sentenceLineIds": ["washer-fluid-1", "washer-fluid-2"]
+  },
+  {
+    "partId": "battery",
+    "word": "Battery",
+    "ipa": "ˈbæt.ər.i",
+    "level": "A2",
+    "meaningEn": "TODO",
+    "meaningFa": "TODO",
+    "wordLineId": "word-battery",
+    "sentenceLineIds": ["battery-1", "battery-2"]
   }
 ]

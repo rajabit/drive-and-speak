@@ -1,1 +1,198 @@
-[]
+[
+  {
+    "id": "tell-me-1",
+    "kind": "tell-me",
+    "number": 1,
+    "lineId": "tell-me-1-q",
+    "officialAnswer": "Brakes should not feel spongy or slack. Brakes should be tested as you set off. Vehicle should not pull to one side.",
+    "promptId": "tell-me-1-a",
+    "partIds": ["brake-pedal"],
+    "opensBonnet": false
+  },
+  {
+    "id": "tell-me-2",
+    "kind": "tell-me",
+    "number": 2,
+    "lineId": "tell-me-2-q",
+    "officialAnswer": "Manufacturer’s guide, use a reliable pressure gauge, check and adjust pressures when tyres are cold, don’t forget spare tyre, remember to refit valve caps.",
+    "promptId": "tell-me-2-a",
+    "partIds": ["tyre", "valve-cap"],
+    "opensBonnet": false
+  },
+  {
+    "id": "tell-me-3",
+    "kind": "tell-me",
+    "number": 3,
+    "lineId": "tell-me-3-q",
+    "officialAnswer": "The head restraint should be adjusted so the rigid part of the head restraint is at least as high as the eye or top of the ears, and as close to the back of the head as is comfortable. Note: Some restraints might not be adjustable.",
+    "promptId": "tell-me-3-a",
+    "partIds": ["head-restraint"],
+    "opensBonnet": false
+  },
+  {
+    "id": "tell-me-4",
+    "kind": "tell-me",
+    "number": 4,
+    "lineId": "tell-me-4-q",
+    "officialAnswer": "No cuts and bulges, 1.6mm of tread depth across the central three-quarters of the breadth of the tyre, and around the entire outer circumference of the tyre.",
+    "promptId": "tell-me-4-a",
+    "partIds": ["tyre", "tyre-tread"],
+    "opensBonnet": false
+  },
+  {
+    "id": "tell-me-5",
+    "kind": "tell-me",
+    "number": 5,
+    "lineId": "tell-me-5-q",
+    "officialAnswer": "Explain you’d operate the switch (turn on ignition if necessary), then walk round vehicle (as this is a ‘tell me’ question, you don’t need to physically check the lights).",
+    "promptId": "tell-me-5-a",
+    "partIds": ["headlight", "tail-light"],
+    "opensBonnet": false
+  },
+  {
+    "id": "tell-me-6",
+    "kind": "tell-me",
+    "number": 6,
+    "lineId": "tell-me-6-q",
+    "officialAnswer": "Warning light should illuminate if there is a fault with the anti-lock braking system.",
+    "promptId": "tell-me-6-a",
+    "partIds": ["abs-warning-light"],
+    "opensBonnet": false
+  },
+  {
+    "id": "tell-me-7",
+    "kind": "tell-me",
+    "number": 7,
+    "lineId": "tell-me-7-q",
+    "officialAnswer": "Explain you’d operate the switch (turn on ignition if necessary), and then walk round vehicle (as this is a ‘tell me’ question, you don’t need to physically check the lights).",
+    "promptId": "tell-me-7-a",
+    "partIds": ["indicator", "indicator-stalk"],
+    "opensBonnet": false
+  },
+  {
+    "id": "tell-me-8",
+    "kind": "tell-me",
+    "number": 8,
+    "lineId": "tell-me-8-q",
+    "officialAnswer": "Explain you’d operate the brake pedal, make use of reflections in windows or doors, or ask someone to help.",
+    "promptId": "tell-me-8-a",
+    "partIds": ["brake-light", "brake-pedal"],
+    "opensBonnet": false
+  },
+  {
+    "id": "tell-me-9",
+    "kind": "tell-me",
+    "number": 9,
+    "lineId": "tell-me-9-q",
+    "officialAnswer": "If the steering becomes heavy, the system may not be working properly. Before starting a journey, 2 simple checks can be made.",
+    "promptId": "tell-me-9-a",
+    "partIds": ["steering-wheel"],
+    "opensBonnet": false
+  },
+  {
+    "id": "tell-me-10",
+    "kind": "tell-me",
+    "number": 10,
+    "lineId": "tell-me-10-q",
+    "officialAnswer": "Operate switch (turn on dipped headlights and ignition if necessary). Check warning light is on. Explain use.",
+    "promptId": "tell-me-10-a",
+    "partIds": ["rear-fog-light", "fog-light-switch"],
+    "opensBonnet": false
+  },
+  {
+    "id": "tell-me-11",
+    "kind": "tell-me",
+    "number": 11,
+    "lineId": "tell-me-11-q",
+    "officialAnswer": "Operate switch (with ignition or engine on if necessary), check with main beam warning light.",
+    "promptId": "tell-me-11-a",
+    "partIds": ["headlight-switch", "main-beam-light"],
+    "opensBonnet": false
+  },
+  {
+    "id": "tell-me-12",
+    "kind": "tell-me",
+    "number": 12,
+    "lineId": "tell-me-12-q",
+    "officialAnswer": "Identify dipstick/oil level indicator, describe check of oil level against the minimum and maximum markers.",
+    "promptId": "tell-me-12-a",
+    "partIds": ["engine-oil", "dipstick"],
+    "opensBonnet": true
+  },
+  {
+    "id": "tell-me-13",
+    "kind": "tell-me",
+    "number": 13,
+    "lineId": "tell-me-13-q",
+    "officialAnswer": "Identify high and low level markings on header tank where fitted or radiator filler cap, and describe how to top up to correct level.",
+    "promptId": "tell-me-13-a",
+    "partIds": ["coolant-reservoir"],
+    "opensBonnet": true
+  },
+  {
+    "id": "tell-me-14",
+    "kind": "tell-me",
+    "number": 14,
+    "lineId": "tell-me-14-q",
+    "officialAnswer": "Identify reservoir, check level against high and low markings.",
+    "promptId": "tell-me-14-a",
+    "partIds": ["brake-fluid"],
+    "opensBonnet": true
+  },
+  {
+    "id": "show-me-1",
+    "kind": "show-me",
+    "number": 1,
+    "lineId": "show-me-1-q",
+    "partIds": ["wiper-stalk"],
+    "opensBonnet": false
+  },
+  {
+    "id": "show-me-2",
+    "kind": "show-me",
+    "number": 2,
+    "lineId": "show-me-2-q",
+    "partIds": ["wiper-stalk"],
+    "opensBonnet": false
+  },
+  {
+    "id": "show-me-3",
+    "kind": "show-me",
+    "number": 3,
+    "lineId": "show-me-3-q",
+    "partIds": ["headlight-switch"],
+    "opensBonnet": false
+  },
+  {
+    "id": "show-me-4",
+    "kind": "show-me",
+    "number": 4,
+    "lineId": "show-me-4-q",
+    "partIds": ["rear-demister"],
+    "opensBonnet": false
+  },
+  {
+    "id": "show-me-5",
+    "kind": "show-me",
+    "number": 5,
+    "lineId": "show-me-5-q",
+    "partIds": ["horn"],
+    "opensBonnet": false
+  },
+  {
+    "id": "show-me-6",
+    "kind": "show-me",
+    "number": 6,
+    "lineId": "show-me-6-q",
+    "partIds": ["front-demister"],
+    "opensBonnet": false
+  },
+  {
+    "id": "show-me-7",
+    "kind": "show-me",
+    "number": 7,
+    "lineId": "show-me-7-q",
+    "partIds": ["window-switch"],
+    "opensBonnet": false
+  }
+]

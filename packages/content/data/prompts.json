@@ -12,5 +12,201 @@
         "required": true
       }
     ]
+  },
+  {
+    "id": "tell-me-1-a",
+    "question": "Tell me how you’d check that the brakes are working before starting a journey.",
+    "modelAnswer": "Brakes should not feel spongy or slack. Brakes should be tested as you set off. Vehicle should not pull to one side.",
+    "modelAnswerFa": "TODO",
+    "keyPoints": [
+      {
+        "id": "todo",
+        "description": "TODO",
+        "examples": ["TODO"],
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "tell-me-2-a",
+    "question": "Tell me where you’d find the information for the recommended tyre pressures for this car and how tyre pressures should be checked.",
+    "modelAnswer": "Manufacturer’s guide, use a reliable pressure gauge, check and adjust pressures when tyres are cold, don’t forget spare tyre, remember to refit valve caps.",
+    "modelAnswerFa": "TODO",
+    "keyPoints": [
+      {
+        "id": "todo",
+        "description": "TODO",
+        "examples": ["TODO"],
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "tell-me-3-a",
+    "question": "Tell me how you make sure your head restraint is correctly adjusted so it provides the best protection in the event of a crash.",
+    "modelAnswer": "The head restraint should be adjusted so the rigid part of the head restraint is at least as high as the eye or top of the ears, and as close to the back of the head as is comfortable. Note: Some restraints might not be adjustable.",
+    "modelAnswerFa": "TODO",
+    "keyPoints": [
+      {
+        "id": "todo",
+        "description": "TODO",
+        "examples": ["TODO"],
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "tell-me-4-a",
+    "question": "Tell me how you’d check the tyres to ensure that they have sufficient tread depth and that their general condition is safe to use on the road.",
+    "modelAnswer": "No cuts and bulges, 1.6mm of tread depth across the central three-quarters of the breadth of the tyre, and around the entire outer circumference of the tyre.",
+    "modelAnswerFa": "TODO",
+    "keyPoints": [
+      {
+        "id": "todo",
+        "description": "TODO",
+        "examples": ["TODO"],
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "tell-me-5-a",
+    "question": "Tell me how you’d check that the headlights and tail lights are working. You don’t need to exit the vehicle.",
+    "modelAnswer": "Explain you’d operate the switch (turn on ignition if necessary), then walk round vehicle (as this is a ‘tell me’ question, you don’t need to physically check the lights).",
+    "modelAnswerFa": "TODO",
+    "keyPoints": [
+      {
+        "id": "todo",
+        "description": "TODO",
+        "examples": ["TODO"],
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "tell-me-6-a",
+    "question": "Tell me how you’d know if there was a problem with your anti-lock braking system.",
+    "modelAnswer": "Warning light should illuminate if there is a fault with the anti-lock braking system.",
+    "modelAnswerFa": "TODO",
+    "keyPoints": [
+      {
+        "id": "todo",
+        "description": "TODO",
+        "examples": ["TODO"],
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "tell-me-7-a",
+    "question": "Tell me how you’d check the direction indicators are working. You don’t need to exit the vehicle.",
+    "modelAnswer": "Explain you’d operate the switch (turn on ignition if necessary), and then walk round vehicle (as this is a ‘tell me’ question, you don’t need to physically check the lights).",
+    "modelAnswerFa": "TODO",
+    "keyPoints": [
+      {
+        "id": "todo",
+        "description": "TODO",
+        "examples": ["TODO"],
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "tell-me-8-a",
+    "question": "Tell me how you’d check the brake lights are working on this car.",
+    "modelAnswer": "Explain you’d operate the brake pedal, make use of reflections in windows or doors, or ask someone to help.",
+    "modelAnswerFa": "TODO",
+    "keyPoints": [
+      {
+        "id": "todo",
+        "description": "TODO",
+        "examples": ["TODO"],
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "tell-me-9-a",
+    "question": "Tell me how you’d check the power-assisted steering is working before starting a journey.",
+    "modelAnswer": "If the steering becomes heavy, the system may not be working properly. Before starting a journey, 2 simple checks can be made.",
+    "modelAnswerFa": "TODO",
+    "keyPoints": [
+      {
+        "id": "todo",
+        "description": "TODO",
+        "examples": ["TODO"],
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "tell-me-10-a",
+    "question": "Tell me how you’d switch on the rear fog light(s) and explain when you’d use it/them. You don’t need to exit the vehicle.",
+    "modelAnswer": "Operate switch (turn on dipped headlights and ignition if necessary). Check warning light is on. Explain use.",
+    "modelAnswerFa": "TODO",
+    "keyPoints": [
+      {
+        "id": "todo",
+        "description": "TODO",
+        "examples": ["TODO"],
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "tell-me-11-a",
+    "question": "Tell me how you switch your headlight from dipped to main beam and explain how you’d know the main beam is on.",
+    "modelAnswer": "Operate switch (with ignition or engine on if necessary), check with main beam warning light.",
+    "modelAnswerFa": "TODO",
+    "keyPoints": [
+      {
+        "id": "todo",
+        "description": "TODO",
+        "examples": ["TODO"],
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "tell-me-12-a",
+    "question": "Open the bonnet and tell me how you’d check that the engine has sufficient oil.",
+    "modelAnswer": "Identify dipstick/oil level indicator, describe check of oil level against the minimum and maximum markers.",
+    "modelAnswerFa": "TODO",
+    "keyPoints": [
+      {
+        "id": "todo",
+        "description": "TODO",
+        "examples": ["TODO"],
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "tell-me-13-a",
+    "question": "Open the bonnet and tell me how you’d check that the engine has sufficient engine coolant.",
+    "modelAnswer": "Identify high and low level markings on header tank where fitted or radiator filler cap, and describe how to top up to correct level.",
+    "modelAnswerFa": "TODO",
+    "keyPoints": [
+      {
+        "id": "todo",
+        "description": "TODO",
+        "examples": ["TODO"],
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "tell-me-14-a",
+    "question": "Open the bonnet and tell me how you’d check that you have a safe level of hydraulic brake fluid.",
+    "modelAnswer": "Identify reservoir, check level against high and low markings.",
+    "modelAnswerFa": "TODO",
+    "keyPoints": [
+      {
+        "id": "todo",
+        "description": "TODO",
+        "examples": ["TODO"],
+        "required": true
+      }
+    ]
   }
 ]
