@@ -43,8 +43,8 @@ phone, exploring                 phone, driving
 |                        |       |                        |
 | +--------------------+ |       | +--------------------+ |
 | | Bonnet   ˈbɒn.ɪt   | |       | | At the roundabout, | |
-| | کاپوت              | |       | | take the second... | |
-| | Could you open...  | |       | +--------------------+ |
+| | The cover over the | |       | | take the second... | |
+| | engine             | |       | +--------------------+ |
 | +--------------------+ |       |  Exit 1 Exit 2 Exit 3  |
 |  Listen       Speak    |       |                        |
 +------------------------+       +------------------------+

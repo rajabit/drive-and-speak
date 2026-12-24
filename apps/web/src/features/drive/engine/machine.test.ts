@@ -1,4 +1,5 @@
 import { MODE_RULES, type NewLearningEvent, type Scene } from '@ds/contracts'
+import { latestTest } from '@ds/scoring'
 import { describe, expect, it, vi } from 'vitest'
 import { createActor } from 'xstate'
 import { cabin, parking, questions, roundabout, safety, talk, verdict } from './fixtures'
@@ -32,6 +33,7 @@ function play(scenes: Scene[], { mode = 'test', random = () => 0, run }: Options
   }
 }
 const GOOD = { meaning: 90, clarity: 80 }
+const recorded = ({ run }: ReturnType<typeof play>) => run.events
 
 describe('playing a scene', () => {
   it('shows the place, says the line, waits for an answer and finishes', () => {
@@ -326,6 +328,27 @@ describe('the events of a whole test', () => {
     const test = { id: '1', mode: 'test' } as const
     expect(listen(startRun([talk], [], test))).toMatchObject({ test })
     expect(listen(startRun([talk]))).not.toHaveProperty('test')
+  })
+
+  it('end with the result, so nothing said after it can change it', () => {
+    const test = { id: '1', mode: 'test' } as const
+    const game = play([], { run: startRun([roundabout, verdict, talk], [], test) })
+    game.send({ type: 'CONTINUE' })
+    game.send({ type: 'CLIP_ENDED' })
+    game.send({ type: 'CHOSE', optionId: 'exit-2' })
+    game.send({ type: 'CLIP_ENDED' })
+    expect(latestTest(recorded(game))).toBeNull()
+    game.send({ type: 'CONTINUE' })
+    expect(game.run.lineId).toBe('passed')
+    const result = latestTest(recorded(game))
+    expect(result?.events.map(({ type }) => type)).toEqual(['direction-chosen', 'test-finished'])
+
+    game.send({ type: 'LINE_ENDED' })
+    game.send({ type: 'CONTINUE' })
+    game.send({ type: 'LINE_ENDED' })
+    game.send({ type: 'ANSWERED', result: { meaning: 0, clarity: 0 } })
+    expect(recorded(game).at(-1)?.type).toBe('answered')
+    expect(latestTest(recorded(game))).toEqual(result)
   })
 })
 

@@ -1,4 +1,4 @@
-import type { LearningEvent } from '@ds/contracts'
+import type { DriveMode, LearningEvent } from '@ds/contracts'
 import { describe, expect, it } from 'vitest'
 import { buildReport, latestTest } from './index'
 
@@ -53,12 +53,28 @@ describe('buildReport', () => {
 })
 
 describe('latestTest', () => {
+  const heard = { type: 'listened', itemId: 'a', correct: true, attempt: 1 } as const
+  const test = (id: string, mode: DriveMode) => {
+    const scope = { ...base, test: { id, mode } }
+    return [
+      { ...scope, ...heard },
+      { ...scope, type: 'test-finished' },
+    ] as const satisfies LearningEvent[]
+  }
+
   it('takes the last whole test and leaves practice out', () => {
-    const heard = { type: 'listened', itemId: 'a', correct: true, attempt: 1 } as const
-    const first = { ...base, ...heard, test: { id: '1', mode: 'learning' } } as const
-    const second = { ...base, ...heard, test: { id: '2', mode: 'test' } } as const
+    const second = test('2', 'test')
     const practice = { ...base, ...heard, correct: false } as const
-    expect(latestTest([first, second, practice])).toEqual({ mode: 'test', events: [second] })
+    expect(latestTest([...test('1', 'learning'), ...second, practice])).toEqual({
+      mode: 'test',
+      events: second,
+    })
     expect(latestTest([practice])).toBeNull()
+  })
+
+  it('has no result for a test that was left halfway, and keeps the one before it', () => {
+    const [unfinished] = test('2', 'test')
+    expect(latestTest([unfinished])).toBeNull()
+    expect(latestTest([...test('1', 'learning'), unfinished])?.mode).toBe('learning')
   })
 })

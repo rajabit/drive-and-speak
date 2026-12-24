@@ -25,8 +25,11 @@ const problems = defineStrings<Problem>({
   offline: "We couldn't reach the server. Check your internet connection and try again.",
   'visitor-limit':
     "You have used all of today's recordings. You can record again tomorrow. Until then, listen and repeat aloud.",
+  'address-limit':
+    'People on your internet connection have used all of its recordings for today. Try again tomorrow, or use another connection.',
   'daily-budget':
     'Scoring is full for everyone today. Try again tomorrow. The other exercises still work.',
+  busy: 'Many people are recording right now. Wait a moment, then try again.',
   'provider-failed': "The scoring service didn't answer. Wait a moment, then try again.",
   'no-session': 'Your visit has timed out. Reload the page to carry on.',
   'bad-request': "We couldn't read that recording. Please record it again.",

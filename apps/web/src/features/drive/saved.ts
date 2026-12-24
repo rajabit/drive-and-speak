@@ -1,3 +1,4 @@
+import { clips, lines } from '@ds/content'
 import type { DriveMode } from '@ds/contracts'
 import { canResume, type DriveContent, type Run } from './engine/run'
 
@@ -24,8 +25,16 @@ function write(key: string, value: unknown) {
 
 export function savedRun(content: DriveContent): SavedRun | null {
   const saved = read<SavedRun>(RUN_KEY)
-  return saved && canResume(saved.run, content) ? saved : null
+  try {
+    return saved && canResume(saved.run, content) && isKnown(saved.run) ? saved : null
+  } catch {
+    // Saved by another version of the app, in a shape this one does not know.
+    return null
+  }
 }
+const isKnown = ({ lineId, clip }: Run) =>
+  (lineId === null || lines.has(lineId)) && (clip === null || clips.has(clip.id))
+
 export const saveRun = (saved: SavedRun | null) => write(RUN_KEY, saved)
 
 export const askedQuestions = () => read<string[]>(ASKED_KEY) ?? []

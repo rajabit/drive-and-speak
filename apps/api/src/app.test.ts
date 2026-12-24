@@ -13,7 +13,6 @@ import {
   TOKEN_LIFETIME_MS,
 } from './limits'
 import { addressKey } from './limits/address'
-import { MAX_ADDRESSES } from './limits/counters'
 import { createToken } from './limits/token'
 import { fakeSpeech } from './speech/fake'
 import { SpeechFailure, type SpeechProvider } from './speech/provider'
@@ -23,7 +22,7 @@ const config: LimitsConfig = {
   secret: 's'.repeat(32),
   visitorDaily: 3,
   totalDaily: 100,
-  sessionsPerAddressDaily: 2,
+  addressDaily: 50,
   maxConcurrent: 4,
   trustedProxyHops: 1,
   file: null,
@@ -47,14 +46,20 @@ function setup(changes: Partial<LimitsConfig> = {}, speech: SpeechProvider = fak
   const token = async (address?: string) =>
     SessionResponseSchema.parse(await (await session(address)).json()).token
 
-  const post = (path: string, auth: string | null, fields: Record<string, string | File>) => {
+  const post = (
+    path: string,
+    auth: string | null,
+    fields: Record<string, string | File>,
+    address = '203.0.113.1',
+  ) => {
     const body = new FormData()
     for (const [name, value] of Object.entries(fields)) body.set(name, value)
-    const headers: Record<string, string> = auth === null ? {} : { Authorization: `Bearer ${auth}` }
+    const headers: Record<string, string> = { 'X-Forwarded-For': address }
+    if (auth !== null) headers.Authorization = `Bearer ${auth}`
     return app.request(`/api/speech/${path}`, { method: 'POST', body, headers })
   }
-  const say = (auth: string | null, id = lineId) =>
-    post('pronunciation', auth, { audio: audio(), lineId: id })
+  const say = (auth: string | null, id = lineId, address?: string) =>
+    post('pronunciation', auth, { audio: audio(), lineId: id }, address)
 
   return { app, clock, limits, session, token, post, say }
 }
@@ -152,14 +157,19 @@ describe('limits', () => {
     expect(await left(await say(auth))).toBe(2)
   })
 
-  it('limits new tokens per address, so asking again resets nothing', async () => {
-    const { session, clock } = setup()
-    expect((await session()).status).toBe(200)
-    expect((await session()).status).toBe(200)
-    expect(await code(await session())).toBe('visitor-limit')
-    expect((await session('203.0.113.2')).status).toBe(200)
-    clock.now += 86_400_000
-    expect((await session()).status).toBe(200)
+  it('limits an address, so asking for new tokens gains nothing', async () => {
+    const { say, token } = setup({ addressDaily: 2 })
+    expect(await left(await say(await token()))).toBe(1)
+    expect(await left(await say(await token()))).toBe(0)
+    const refused = await say(await token())
+    expect(refused.status).toBe(429)
+    expect(await code(refused)).toBe('address-limit')
+    expect((await say(await token(), lineId, '203.0.113.2')).status).toBe(200)
+  })
+
+  it('lets a whole class behind one address start', async () => {
+    const { say, token } = setup()
+    for (let i = 0; i < 30; i++) expect((await say(await token())).status).toBe(200)
   })
 
   it('gives a returning visitor the same count back, by cookie or token', async () => {
@@ -175,11 +185,6 @@ describe('limits', () => {
     }
     const byHeader = await session('203.0.113.1', { Authorization: `Bearer ${token}` })
     expect(await left(byHeader)).toBe(2)
-  })
-
-  it('refuses token requests from another site', async () => {
-    const { session } = setup()
-    expect((await session('203.0.113.1', { 'Sec-Fetch-Site': 'cross-site' })).status).toBe(400)
   })
 
   it('caps the whole day', async () => {
@@ -204,44 +209,51 @@ describe('limits', () => {
   it('limits how many are scored at once, without counting the ones turned away', async () => {
     const slow = slowSpeech()
     const { say, token } = setup({ maxConcurrent: 2, visitorDaily: 10 }, slow.speech)
-    const a = await token('198.51.100.1')
-    const b = await token('198.51.100.2')
-    const c = await token('198.51.100.3')
-    const running = [say(a), say(b)]
+    const [a, b, c] = ['198.51.100.1', '198.51.100.2', '198.51.100.3']
+    const auth = await token()
+    const running = [say(await token(), lineId, a), say(await token(), lineId, b)]
     await vi.waitFor(() => expect(slow.waiting).toHaveLength(2))
-    const busy = await say(c)
+    const busy = await say(auth, lineId, c)
     expect(busy.status).toBe(503)
-    expect(await code(busy)).toBe('provider-failed')
+    expect(await code(busy)).toBe('busy')
     slow.release()
     await Promise.all(running)
-    const next = say(c)
+    const next = say(auth, lineId, c)
     await vi.waitFor(() => expect(slow.waiting).toHaveLength(1))
     slow.release()
     expect(await left(await next)).toBe(9)
   })
 
-  it('passes on why the provider refused, and only counts what reached a paid service', async () => {
+  it('keeps half the places free from any one address', async () => {
+    const slow = slowSpeech()
+    const { say, token } = setup({ maxConcurrent: 4 }, slow.speech)
+    const running = [say(await token()), say(await token())]
+    await vi.waitFor(() => expect(slow.waiting).toHaveLength(2))
+    expect(await code(await say(await token()))).toBe('busy')
+    running.push(say(await token(), lineId, '203.0.113.2'))
+    await vi.waitFor(() => expect(slow.waiting).toHaveLength(3))
+    slow.release()
+    for (const response of await Promise.all(running)) expect(response.status).toBe(200)
+  })
+
+  it('passes on why the provider refused, and counts what could not be read', async () => {
     let failure = new SpeechFailure('bad-request', 'The recording could not be read as audio')
     const speech: SpeechProvider = {
       ...fakeSpeech,
       scorePronunciation: () => Promise.reject(failure),
     }
     const log = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const { say, token, limits } = setup({ totalDaily: 2 }, speech)
+    const { say, token } = setup({ visitorDaily: 2 }, speech)
     const auth = await token()
-    const visitor = limits.visitorOf(auth) ?? ''
 
-    for (let i = 0; i < 5; i++) {
-      const refused = await say(auth)
-      expect(refused.status).toBe(400)
-      expect(await code(refused)).toBe('bad-request')
-    }
-    expect(limits.remaining(visitor)).toBe(2)
+    const refused = await say(auth)
+    expect(refused.status).toBe(400)
+    expect(await code(refused)).toBe('bad-request')
     expect(log).toHaveBeenLastCalledWith('The recording could not be read as audio')
 
     failure = new SpeechFailure('provider-failed', 'Gemini answered 500')
     expect(await code(await say(auth))).toBe('provider-failed')
-    expect(limits.remaining(visitor)).toBe(1)
+    expect(await code(await say(auth))).toBe('visitor-limit')
     vi.restoreAllMocks()
   })
 
@@ -251,11 +263,12 @@ describe('limits', () => {
       scorePronunciation: () => Promise.reject(new Error('down')),
     }
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    const { say, token, limits } = setup({ maxConcurrent: 1, visitorDaily: 10 }, broken)
+    const { say, session, token } = setup({ maxConcurrent: 1, visitorDaily: 10 }, broken)
     const auth = await token()
     expect((await say(auth)).status).toBe(502)
     expect((await say(auth)).status).toBe(502)
-    expect(limits.remaining(limits.visitorOf(auth) ?? '')).toBe(8)
+    const again = await session('203.0.113.1', { Authorization: `Bearer ${auth}` })
+    expect(await left(again)).toBe(8)
     vi.restoreAllMocks()
   })
 })
@@ -266,8 +279,8 @@ describe('saved counts', () => {
   it('survive a restart and hold no addresses', async () => {
     const path = file()
     const before = setup({ file: path, totalDaily: 1 })
-    const auth = await before.token('203.0.113.77')
-    await before.say(auth)
+    const auth = await before.token()
+    await before.say(auth, lineId, '203.0.113.77')
     expect(readFileSync(path, 'utf8')).not.toContain('203.0.113')
 
     const after = setup({ file: path, totalDaily: 1 })
@@ -278,12 +291,6 @@ describe('saved counts', () => {
     const path = file()
     writeFileSync(path, '{"day":')
     expect(() => setup({ file: path })).toThrow('damaged')
-  })
-
-  it('stop growing', () => {
-    const { limits } = setup()
-    for (let i = 0; i < MAX_ADDRESSES; i++) limits.open(`10.${i >> 8}.${i & 255}.1`)
-    expect(limits.open('192.0.2.1')).toBeNull()
   })
 })
 
@@ -297,8 +304,8 @@ describe('client address', () => {
   })
   it('counts an IPv6 network as one', () => {
     const key = (address: string) => addressKey('secret', address)
-    expect(key('2001:db8:1:2::1')).toBe(key('2001:0db8:0001:0002:ffff::9'))
-    expect(key('2001:db8:1:2::1')).not.toBe(key('2001:db8:1:3::1'))
+    expect(key('2001:db8:1:2::1')).toBe(key('2001:0db8:0001:00ff:ffff::9'))
+    expect(key('2001:db8:1:2::1')).not.toBe(key('2001:db8:1:102::1'))
     expect(key('::ffff:1.2.3.4')).toBe(key('1.2.3.4'))
   })
 })

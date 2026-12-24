@@ -82,9 +82,9 @@ export function buildReport(events: LearningEvent[]): Report {
   }
 }
 
-/** The latest full driving test. Practice before or after it does not change its result. */
+/** The latest test that was taken to the end. Practice and unfinished tests do not change its result. */
 export function latestTest(events: readonly LearningEvent[]) {
-  const test = events.findLast((event) => event.test)?.test
+  const test = events.findLast((event) => event.type === 'test-finished')?.test
   if (!test) return null
   return { mode: test.mode, events: events.filter((event) => event.test?.id === test.id) }
 }

@@ -68,14 +68,19 @@ export function judge(
   heard: { text: string; clarity: number },
   grading: Grading,
 ): AnswerScore {
-  const said = new Set(wordsOf(heard.text))
+  const spoken = wordsOf(heard.text)
+  const said = new Set(spoken)
+  const joined = spoken.join('')
   const proven = new Set(
     grading.keyPoints
       .filter(({ met, evidence }) => {
         const quoted = wordsOf(evidence)
         const found = quoted.filter((word) => said.has(word))
-        // Half is enough: the model may tidy "break" into "brake" while quoting.
-        return met && found.length > 0 && found.length >= quoted.length / 2
+        // Half is enough: the model may tidy a word or two while quoting. It may also write
+        // "hand book" as one word, which only shows once the spaces are gone.
+        const enough = found.length > 0 && found.length >= quoted.length / 2
+        const run = quoted.join('')
+        return met && (enough || (run.length > 4 && joined.includes(run)))
       })
       .map((point) => point.id),
   )
@@ -101,9 +106,30 @@ export function judge(
   }
 }
 
+/** The same word in another form. The recogniser writes one, and the model may quote the other. */
+const SAME: Record<string, string> = {
+  break: 'brake',
+  breaks: 'brakes',
+  tire: 'tyre',
+  tires: 'tyres',
+  millimetre: 'mm',
+  millimetres: 'mm',
+  millimeter: 'mm',
+  millimeters: 'mm',
+  ...Object.fromEntries(
+    ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'].map(
+      (word, digit) => [word, String(digit)],
+    ),
+  ),
+}
+
+/** Words and single digits, so that "1.6mm" and "one point six millimetres" are the same three. */
 const wordsOf = (text: string) =>
-  text
-    .toLowerCase()
-    .replace(/['’]/g, '')
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter(Boolean)
+  (
+    text
+      .toLowerCase()
+      .replace(/['’]/g, '')
+      .match(/\p{L}+|\p{N}/gu) ?? []
+  )
+    .filter((word) => word !== 'point')
+    .map((word) => SAME[word] ?? word)

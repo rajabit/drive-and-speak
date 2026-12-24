@@ -29,7 +29,15 @@ export function useRecorder(options: Options) {
     active.current = null
     setState('idle')
   }, [])
-  useEffect(() => cancel, [cancel])
+  useEffect(() => {
+    // Nothing is recorded while nobody can see that it is.
+    const hide = () => document.hidden && cancel()
+    document.addEventListener('visibilitychange', hide)
+    return () => {
+      document.removeEventListener('visibilitychange', hide)
+      cancel()
+    }
+  }, [cancel])
 
   const start = useCallback(async () => {
     const mine = ++turn.current

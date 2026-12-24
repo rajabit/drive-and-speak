@@ -55,6 +55,7 @@ export const SafetyQuestionSchema = z.object({
   number: z.number().int().positive(),
   /** Official DVSA wording. */
   lineId: id,
+  /** What our own model answer was written from. The app does not show it. */
   officialAnswer: z.string().optional(),
   promptId: id.optional(),
   partIds: z.array(PartIdSchema).min(1),

@@ -187,10 +187,16 @@ export function createDriveMachine(deps: DriveDeps) {
             guard: isNode('result'),
             target: 'routing',
             reenter: true,
-            actions: assign(({ context }) => {
-              const split = nodeAs(context, 'result')
-              return moveTo(passed(context) ? split.passed : split.failed)
-            }),
+            actions: [
+              {
+                type: 'record',
+                params: { type: 'test-finished', source: 'drive' },
+              },
+              assign(({ context }) => {
+                const split = nodeAs(context, 'result')
+                return { ...moveTo(passed(context) ? split.passed : split.failed), test: null }
+              }),
+            ],
           },
           {
             guard: isNode('say'),

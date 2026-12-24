@@ -346,8 +346,6 @@ describe('open answers', () => {
   })
   it.each([
     ['cut-off JSON', says('{"keyPoints": [')],
-    ['an answer that ran out of room', says({ keyPoints: [], feedback: '' }, 'MAX_TOKENS')],
-    ['a blocked question', { body: { promptFeedback: { blockReason: 'SAFETY' } } }],
     ['a forgotten key point', says({ keyPoints: [], feedback: '' })],
   ])('asks Gemini again after %s, then gives up', async (_, odd) => {
     const good = findings('hard', 'at start')
@@ -357,6 +355,17 @@ describe('open answers', () => {
     const twice = await answer([heardWords('my private words')], [odd, odd]).catch((error) => error)
     expect(twice).toMatchObject({ code: 'provider-failed' })
     expect(twice.message).not.toContain('private')
+  })
+  it.each([
+    ['ran out of room', says({ keyPoints: [], feedback: '' }, 'MAX_TOKENS')],
+    ['was stopped', { body: { candidates: [{ finishReason: 'SAFETY' }] } }],
+    ['was refused', { body: { promptFeedback: { blockReason: 'SAFETY' } } }],
+  ])('does not pay twice for an answer that %s', async (_, stopped) => {
+    // Would be used if it asked again
+    const good = findings('hard', 'at start')
+    await expect(answer([heardWords('hard at start')], [stopped, good])).rejects.toMatchObject({
+      code: 'provider-failed',
+    })
   })
   it('fails cleanly when a service is down', async () => {
     const hello = heardWords('hello')
@@ -384,6 +393,19 @@ describe('open answers', () => {
       missedKeyPointIds: ['reads-plate'],
     })
     expect((await read('It is a blue car')).verdict).toBe('off-topic')
+  })
+  it.each([
+    ['the tread is 1.6mm', '1.6 mm'],
+    ['one point six millimetres', '1.6 mm'],
+    ['check the break', 'brake'],
+    ['in the hand book', 'handbook'],
+  ])('counts "%s" when Gemini quotes it as "%s"', (text, evidence) => {
+    const asked = { ...brakes, keyPoints: brakes.keyPoints.slice(0, 1) }
+    const id = asked.keyPoints[0]?.id ?? ''
+    const verdict = (quote: string) =>
+      judge(asked, { text, clarity: 90 }, { keyPoints: [point(id, quote)], feedback: '' }).verdict
+    expect(verdict(evidence)).toBe('correct')
+    expect(verdict('the engine oil')).toBe('off-topic')
   })
   it('gives every prompt full marks for each of its own example answers', () => {
     for (const { slot, ...asked } of prompts.values()) {

@@ -271,8 +271,7 @@ export function Play({ mode, start, practice, vr, onLeave, onFinished }: Props) 
               {!ready && <p className="mt-2 text-base font-normal">{t('loading')}</p>}
             </SignPlate>
           ) : (
-            // Leaving the page stops a recording, so nothing is recorded that nobody sees.
-            !paused && <Hud hud={hud} />
+            <Hud hud={hud} />
           )}
         </div>
       )}

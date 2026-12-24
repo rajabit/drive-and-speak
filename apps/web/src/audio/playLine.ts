@@ -1,4 +1,5 @@
 import { audioUrl, line } from '@ds/content'
+import { player } from './player'
 
 let current: { stop(): void } | null = null
 
@@ -15,12 +16,14 @@ export function playLine(lineId: string, options: { rate?: number } = {}): Promi
   stopLine()
   const rate = options.rate ?? 1
   return new Promise((resolve) => {
-    const audio = new Audio(audioUrl(lineId))
+    const audio = player()
     let finished = false
     const finish = () => {
       finished = true
       resolve()
     }
+    audio.src = audioUrl(lineId)
+    // Setting the source puts the speed back to normal.
     audio.playbackRate = rate
     audio.onended = finish
     audio.onerror = () => {

@@ -7,8 +7,8 @@ export type LimitsConfig = {
   visitorDaily: number
   /** Scored recordings per day for everyone together: the cap on the bill. */
   totalDaily: number
-  /** New visitor tokens per network address per day. */
-  sessionsPerAddressDaily: number
+  /** Scored recordings per network address per day, so new tokens gain nobody a new share. */
+  addressDaily: number
   maxConcurrent: number
   /** How many proxies of our own sit in front. 0 means X-Forwarded-For is not believed. */
   trustedProxyHops: number
@@ -37,8 +37,9 @@ export function configFromEnv(env: NodeJS.ProcessEnv = process.env): LimitsConfi
     secret,
     visitorDaily: number('VISITOR_DAILY_LIMIT', 60, 0),
     totalDaily: number('TOTAL_DAILY_LIMIT', 2000, 0),
-    sessionsPerAddressDaily: number('SESSIONS_PER_ADDRESS_DAILY', 10, 1),
-    maxConcurrent: number('MAX_CONCURRENT_SCORING', 4, 1),
+    // A whole class can share one address, and so can the customers of a mobile network.
+    addressDaily: number('ADDRESS_DAILY_LIMIT', 300, 0),
+    maxConcurrent: number('MAX_CONCURRENT_SCORING', 8, 1),
     trustedProxyHops: number('TRUSTED_PROXY_HOPS', 0, 0),
     file: env.LIMITS_FILE || join(import.meta.dirname, '../../.cache/limits.json'),
     secureCookie: production,
