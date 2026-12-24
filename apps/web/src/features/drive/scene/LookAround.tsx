@@ -3,7 +3,7 @@ import { type Ref, useEffect, useImperativeHandle, useRef } from 'react'
 import { Euler, MathUtils, PerspectiveCamera, Quaternion, Vector3 } from 'three'
 import { fieldOfView, type Viewpoint } from './viewpoint'
 
-const MAX_PITCH = MathUtils.degToRad(75)
+const MAX_PITCH = MathUtils.degToRad(85)
 const KEY_STEP = MathUtils.degToRad(12)
 const MAX_PINCH = 2.5
 /** Share of the screen the scene moves up on phones, where the controls cover the bottom. */

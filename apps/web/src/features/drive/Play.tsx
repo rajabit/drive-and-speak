@@ -6,7 +6,7 @@ import { useProgress } from '../../progress/store'
 import { Button } from '../../ui/Button'
 import { useLocale } from '../../ui/locale'
 import { SignPlate } from '../../ui/SignPlate'
-import { startGyroscope, useCountdown, useMicrophoneBlocked, usePageHidden } from './browser'
+import { startGyroscope, useCountdown, usePageHidden } from './browser'
 import { createDriveMachine } from './engine/machine'
 import { randomPlate } from './engine/plate'
 import {
@@ -20,6 +20,7 @@ import {
   upcomingClip,
 } from './engine/run'
 import { Hud } from './hud/Hud'
+import { IconButton } from './hud/IconButton'
 import { LPlate } from './hud/LPlate'
 import { INCORRECT_LINE, useHud } from './hud/useHud'
 import { saveAskedQuestions, saveRun } from './saved'
@@ -35,6 +36,8 @@ const content = { scenes, questions: safetyQuestions }
 const NONE: readonly PartId[] = []
 const TITLE_MS = 2400
 const CONFIRM_MS = 1300
+/** Long enough to read that the answer was received. */
+const RECEIVED_MS = 2000
 /** Shows the learner which control they touched, whether or not it was the right one. */
 const FLASH_MS = 700
 
@@ -156,11 +159,10 @@ export function Play({ mode, start, practice, vr, onLeave, onFinished }: Props) 
   useCountdown(state === 'intro' && ready ? TITLE_MS : null, paused, () =>
     send({ type: 'CONTINUE' }),
   )
-  useCountdown(state === 'confirming' ? CONFIRM_MS : null, paused, () => send({ type: 'CONTINUE' }))
+  const rest = state === 'confirming' ? CONFIRM_MS : state === 'received' ? RECEIVED_MS : null
+  useCountdown(rest, paused, () => send({ type: 'CONTINUE' }))
 
   // Controls
-  const microphoneBlocked = useMicrophoneBlocked()
-  const [unheardAt, setUnheardAt] = useState('')
   const hud = useHud({
     t,
     rules,
@@ -171,21 +173,14 @@ export function Play({ mode, start, practice, vr, onLeave, onFinished }: Props) 
     mistakes: run.mistakes,
     answerShown: run.answerShown,
     answered: run.answered,
-    unheard: unheardAt === stepKey,
     promptId,
     plate,
-    microphoneBlocked,
     send: {
       choose: (optionId) => send({ type: 'CHOSE', optionId }),
-      scored(result) {
-        // Silence is a microphone problem or a slip, so the learner may say it again.
-        const heard = result.verdict !== 'not-heard'
-        setUnheardAt(heard ? '' : stepKey)
-        if (heard) send({ type: 'ANSWERED', result })
-      },
+      scored: (result) => send({ type: 'ANSWERED', result }),
       showAnswer: () => send({ type: 'SHOW_ANSWER' }),
       next: () => send({ type: 'CONTINUE' }),
-      skip: () => send({ type: 'SKIPPED', missed: !rules.instantFeedback && !microphoneBlocked }),
+      skip: () => send({ type: 'SKIPPED' }),
       replay: () =>
         setReplay((last) => ({
           stepKey,
@@ -240,7 +235,7 @@ export function Play({ mode, start, practice, vr, onLeave, onFinished }: Props) 
         <Button tone="plain" className={small} onClick={onLeave}>
           {t('leave')}
         </Button>
-        <p className="rounded-plate bg-paint px-3 py-2.5 leading-snug font-semibold">
+        <p className="rounded-plate bg-paint flex min-h-11 items-center px-3 font-semibold">
           {t('scene')} {count(scene.number)} {t('of')} {count(scenes.length)}
         </p>
         <span className="grow" />
@@ -254,13 +249,18 @@ export function Play({ mode, start, practice, vr, onLeave, onFinished }: Props) 
           </Button>
         )}
         {canTurnPhone && (
-          <Button tone="plain" className={small} onClick={toggleGyroscope}>
-            {t(gyroscope ? 'lookWithFinger' : 'lookWithPhone')}
-          </Button>
+          <IconButton
+            icon="phone"
+            label={t('lookWithPhone')}
+            pressed={gyroscope}
+            onClick={toggleGyroscope}
+          />
         )}
-        <Button tone="plain" className={small} onClick={() => look.current?.recentre()}>
-          {t('recentre')}
-        </Button>
+        <IconButton
+          icon="recentre"
+          label={t('recentre')}
+          onClick={() => look.current?.recentre()}
+        />
       </div>
 
       {!inVr && (

@@ -44,6 +44,7 @@ describe('playing a scene', () => {
     game.send({ type: 'LINE_ENDED' })
     expect(game.state).toBe('answering')
     game.send({ type: 'ANSWERED', result: GOOD })
+    game.send({ type: 'CONTINUE' })
     expect(game.state).toBe('finished')
     expect(game.record).toHaveBeenCalledExactlyOnceWith({
       type: 'answered',
@@ -212,15 +213,24 @@ describe('spoken answers', () => {
     expect(game.record).toHaveBeenCalledTimes(2)
   })
 
-  it('scores saying nothing as a miss, but not a broken microphone', () => {
-    const silent = asked('test')
-    silent.send({ type: 'SKIPPED', missed: true })
-    expect(silent.state).toBe('finished')
-    expect(silent.record).toHaveBeenCalledWith(expect.objectContaining({ meaning: 0, clarity: 0 }))
-    const broken = asked('test')
-    broken.send({ type: 'SKIPPED', missed: false })
-    expect(broken.state).toBe('finished')
-    expect(broken.record).not.toHaveBeenCalled()
+  it('pauses after an answer in a test, and does not ask again when resumed there', () => {
+    const game = asked('test')
+    game.send({ type: 'ANSWERED', result: GOOD })
+    expect(game.state).toBe('received')
+    const resumed = play([], { run: structuredClone(game.run) })
+    resumed.send({ type: 'CONTINUE' })
+    expect(resumed.state).toBe('finished')
+    game.send({ type: 'CONTINUE' })
+    expect(game.state).toBe('finished')
+  })
+
+  it('records nothing when the learner goes on without speaking', () => {
+    for (const mode of ['learning', 'test'] as const) {
+      const game = asked(mode)
+      game.send({ type: 'SKIPPED' })
+      expect(game.state).toBe('finished')
+      expect(game.record).not.toHaveBeenCalled()
+    }
   })
 })
 
@@ -232,6 +242,7 @@ describe('safety questions', () => {
     game.send({ type: 'LINE_ENDED' })
     expect(game.state).toBe('answering')
     game.send({ type: 'ANSWERED', result: GOOD })
+    game.send({ type: 'CONTINUE' })
     expect(game.run.lineId).toBe('show-1-q')
     game.send({ type: 'LINE_ENDED' })
     expect(game.state).toBe('tapping')

@@ -20,8 +20,8 @@ type DriveEvent =
   | { type: 'LINE_ENDED' }
   | { type: 'CLIP_ENDED' }
   | { type: 'ANSWERED'; result: Score }
-  /** `missed` is false when the microphone, not the learner, was the problem. */
-  | { type: 'SKIPPED'; missed: boolean }
+  /** Went on without speaking. Not scored, so the report shows no data instead of a zero. */
+  | { type: 'SKIPPED' }
   | { type: 'TAPPED'; partId: PartId }
   | { type: 'CHOSE'; optionId: string }
   | { type: 'SHOW_ANSWER' }
@@ -105,21 +105,15 @@ export function createDriveMachine(deps: DriveDeps) {
       }
     },
   }
-  const answer = (run: Run, { meaning, clarity }: Score) => ({
-    type: 'answered' as const,
-    source: 'drive' as const,
-    promptId: promptOf(run, deps) ?? '',
-    meaning,
-    clarity,
-  })
   const recordScore = {
     type: 'record' as const,
-    params: ({ context, event }: { context: Run; event: EventOf<'ANSWERED'> }) =>
-      answer(context, event.result),
-  }
-  const recordSilence = {
-    type: 'record' as const,
-    params: ({ context }: { context: Run }) => answer(context, { meaning: 0, clarity: 0 }),
+    params: ({ context, event }: { context: Run; event: EventOf<'ANSWERED'> }) => ({
+      type: 'answered' as const,
+      source: 'drive' as const,
+      promptId: promptOf(context, deps) ?? '',
+      meaning: event.result.meaning,
+      clarity: event.result.clarity,
+    }),
   }
   const takeOption = assign<Run, EventOf<'CHOSE'>, undefined, DriveEvent, never>(
     ({ context, event }) =>
@@ -135,7 +129,13 @@ export function createDriveMachine(deps: DriveDeps) {
       intro: {
         on: {
           CONTINUE: [
-            // Carrying on a saved run: say the instruction again before waiting for an answer.
+            // Carrying on a saved run that was left just after the answer.
+            {
+              guard: ({ context }) => context.answered && !rules.instantFeedback,
+              target: 'routing',
+              actions: ['forgetLine', 'follow'],
+            },
+            // Otherwise say the instruction again before waiting for an answer.
             {
               guard: ({ context }) =>
                 context.lineId !== null && isNode('speak', 'tap-part')({ context }),
@@ -250,19 +250,9 @@ export function createDriveMachine(deps: DriveDeps) {
               guard: 'givesFeedback',
               actions: [recordScore, assign({ answered: true })],
             },
-            {
-              target: 'routing',
-              actions: [recordScore, 'forgetLine', 'follow'],
-            },
+            { target: 'received', actions: [recordScore, assign({ answered: true })] },
           ],
-          SKIPPED: [
-            {
-              guard: ({ event }) => event.missed,
-              target: 'routing',
-              actions: [recordSilence, 'forgetLine', 'follow'],
-            },
-            { target: 'routing', actions: ['forgetLine', 'follow'] },
-          ],
+          SKIPPED: { target: 'routing', actions: ['forgetLine', 'follow'] },
           CONTINUE: {
             guard: ({ context }) => context.answered,
             target: 'routing',
@@ -271,6 +261,8 @@ export function createDriveMachine(deps: DriveDeps) {
           SHOW_ANSWER: { guard: () => rules.showAnswer, actions: assign({ answerShown: true }) },
         },
       },
+      /** A short, calm pause: the learner sees that the answer arrived, not how good it was. */
+      received: { on: { CONTINUE: { target: 'routing', actions: ['forgetLine', 'follow'] } } },
       tapping: {
         on: {
           TAPPED: [

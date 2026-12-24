@@ -35,21 +35,13 @@ export const useStrings = defineStrings({
   chooseWay: { fa: 'مسیر درست را انتخاب کنید.', en: 'Choose where to go.' },
   chooseAnswer: { fa: 'جواب درست را انتخاب کنید.', en: 'Choose the right answer.' },
   correct: { fa: 'درست است.', en: 'Correct.' },
-  unheard: { fa: 'صدایتان شنیده نشد. دوباره بگویید.', en: "We couldn't hear you. Say it again." },
 
   replay: { fa: 'دوباره بشنوید', en: 'Listen again' },
   showAnswer: { fa: 'نمایش جواب', en: 'Show the answer' },
   next: { fa: 'ادامه', en: 'Continue' },
-  skip: { fa: 'رد شدن', en: 'Skip' },
-  cannotAnswer: { fa: 'نمی‌توانم جواب بدهم', en: "I can't answer" },
-  noMicrophone: { fa: 'ادامه بدون میکروفون', en: 'Continue without a microphone' },
-  blockedMicrophone: {
-    fa: 'میکروفون در دسترس نیست. آن را در تنظیمات مرورگر روشن کنید.',
-    en: 'The microphone is off. Allow it in your browser settings.',
-  },
+  withoutSpeaking: { fa: 'ادامه بدون صحبت کردن', en: 'Continue without speaking' },
 
   lookWithPhone: { fa: 'نگاه با چرخاندن گوشی', en: 'Look by turning the phone' },
-  lookWithFinger: { fa: 'نگاه با انگشت', en: 'Look with a finger' },
   recentre: { fa: 'برگشت به روبه‌رو', en: 'Face forwards' },
   enterVr: { fa: 'ورود به واقعیت مجازی', en: 'Enter VR' },
   leaveVr: { fa: 'خروج از واقعیت مجازی', en: 'Leave VR' },
@@ -67,6 +59,10 @@ export const useStrings = defineStrings({
   speak: { fa: 'پاسخ دهید', en: 'Answer' },
   stop: { fa: 'تمام شد', en: 'Done' },
   sending: { fa: 'در حال بررسی…', en: 'Checking…' },
+  consentFirst: {
+    fa: 'برای ضبط صدا اجازه شما لازم است. از واقعیت مجازی خارج شوید و یک بار دکمه پاسخ را بزنید.',
+    en: 'Recording needs your permission first. Leave VR and press Answer once.',
+  },
   speechProblem: { fa: 'نشد. دوباره امتحان کنید.', en: "That didn't work. Try again." },
 })
 export type Translate = ReturnType<typeof useStrings>

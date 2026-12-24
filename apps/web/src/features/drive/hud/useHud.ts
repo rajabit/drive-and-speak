@@ -45,6 +45,7 @@ export type DriveState =
   | 'correcting'
   | 'watching'
   | 'answering'
+  | 'received'
   | 'tapping'
   | 'choosing'
   | 'confirming'
@@ -60,10 +61,8 @@ export type HudInput = {
   mistakes: readonly string[]
   answerShown: boolean
   answered: boolean
-  unheard: boolean
   promptId: string | null
   plate: string | null
-  microphoneBlocked: boolean
   send: {
     choose(id: string): void
     scored(result: AnswerResult): void
@@ -89,10 +88,8 @@ export function useHud(input: HudInput): HudModel {
       input.mistakes,
       input.answerShown,
       input.answered,
-      input.unheard,
       input.promptId,
       input.plate,
-      input.microphoneBlocked,
     ],
   )
 }
@@ -115,14 +112,7 @@ export function buildHud(input: HudInput): HudModel {
   if (rules.replay && lineId && (asking || state === 'saying'))
     add('replay', t('replay'), send.replay)
   if (rules.showAnswer && asking && !answerShown) add('answer', t('showAnswer'), send.showAnswer)
-  if (answering && !input.answered) {
-    const label = input.microphoneBlocked
-      ? 'noMicrophone'
-      : rules.instantFeedback
-        ? 'skip'
-        : 'cannotAnswer'
-    add('skip', t(label), send.skip)
-  }
+  if (answering && !input.answered) add('skip', t('withoutSpeaking'), send.skip)
 
   return {
     sign:
@@ -150,7 +140,7 @@ export function buildHud(input: HudInput): HudModel {
     canChoose: state === 'choosing',
     choose: send.choose,
     speech:
-      answering && promptId
+      (answering || state === 'received') && promptId
         ? {
             promptId,
             key: input.stepKey,
@@ -196,8 +186,6 @@ function noticeFor({ t, rules, state, node, lineId, ...input }: HudInput): Notic
     case 'watching':
       return info(t('watch'))
     case 'answering':
-      if (input.microphoneBlocked) return info(t('blockedMicrophone'))
-      if (input.unheard) return { tone: 'wrong', text: t('unheard') }
       return input.answered ? null : info(t('answerAloud'))
     case 'tapping':
       return info(t('tapControl'))

@@ -29,26 +29,6 @@ export function useCountdown(ms: number | null, paused: boolean, onDone: () => v
   }, [countdown, paused])
 }
 
-/** True when the learner cannot record here, so not answering is not their mistake. */
-export function useMicrophoneBlocked(): boolean {
-  const [blocked, setBlocked] = useState(!navigator.mediaDevices)
-  useEffect(() => {
-    let status: PermissionStatus | undefined
-    const update = () => setBlocked(!navigator.mediaDevices || status?.state === 'denied')
-    navigator.permissions
-      ?.query({ name: 'microphone' as PermissionName })
-      .then((found) => {
-        status = found
-        status.addEventListener('change', update)
-        update()
-      })
-      // Some browsers cannot be asked. The recorder reports the problem there.
-      .catch(() => {})
-    return () => status?.removeEventListener('change', update)
-  }, [])
-  return blocked
-}
-
 type AskingOrientation = { requestPermission?(): Promise<PermissionState> }
 
 /** Call from a tap: iPhones only ask then. Resolves to whether the phone really reports its turns. */

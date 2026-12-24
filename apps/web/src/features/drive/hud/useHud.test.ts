@@ -38,10 +38,8 @@ const base: HudInput = {
   mistakes: ['exit-1'],
   answerShown: false,
   answered: false,
-  unheard: false,
   promptId: null,
   plate: null,
-  microphoneBlocked: false,
   send: {
     choose: nothing,
     scored: nothing,
