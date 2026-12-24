@@ -12,6 +12,8 @@ test in 360°. Speech is scored by AI. No accounts: progress stays on the device
 - Set `WEB_PORT` and `API_PORT` to run a second copy, for example in a git worktree
 - `pnpm check` – types, lint, tests, content and car file. Must pass before a branch is merged.
 - `pnpm format` – fix formatting
+- `ffmpeg` must be installed: the API uses it to convert recordings, and the media tools and their
+  tests need it
 - `pnpm car:placeholder` – rebuild the box car the tests use (`apps/web/src/car/box-car.glb`)
 
 ## Map
