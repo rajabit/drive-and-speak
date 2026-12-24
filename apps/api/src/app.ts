@@ -54,6 +54,8 @@ export function createApp(speech: SpeechProvider, limits: Limits = createLimits(
     secureHeaders({
       contentSecurityPolicy: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] },
       xFrameOptions: 'DENY',
+      // Whoever terminates HTTPS decides this; from here it could bind sibling sites.
+      strictTransportSecurity: false,
     }),
   )
   app.use(async (c, next) => {
