@@ -65,6 +65,17 @@ export function createLimits(config: LimitsConfig, now: () => number = Date.now)
       counters.save()
     },
 
+    /** Gives a counted scoring back: only for one that never reached a paid service. */
+    uncount(visitor: string) {
+      const state = counters.current()
+      const used = state.visitors.get(visitor)
+      // Gone when midnight passed in between: there is nothing to give back.
+      if (!used) return
+      state.total -= 1
+      state.visitors.set(visitor, used - 1)
+      counters.save()
+    },
+
     /** Takes a place among the requests in progress; returns how to give it back, or null. */
     enter(visitor: string): (() => void) | null {
       const own = running.get(visitor) ?? 0

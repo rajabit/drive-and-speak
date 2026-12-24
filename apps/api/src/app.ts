@@ -18,7 +18,7 @@ import {
   type Limits,
   TOKEN_LIFETIME_MS,
 } from './limits'
-import type { SpeechProvider } from './speech/provider'
+import { SpeechFailure, type SpeechProvider } from './speech/provider'
 
 type Code = ApiError['error']['code']
 const STATUS = {
@@ -87,6 +87,11 @@ export function createApp(speech: SpeechProvider, limits: Limits = createLimits(
     }),
   )
   app.onError((error, c) => {
+    if (error instanceof SpeechFailure) {
+      // Only the message: it is written to hold nothing the learner said.
+      console.error(error.message)
+      return fail(c, error.code, error.message)
+    }
     console.error(error)
     return fail(c, 'provider-failed', 'Could not score this recording')
   })
@@ -122,7 +127,11 @@ export function createApp(speech: SpeechProvider, limits: Limits = createLimits(
     const refusal = limits.refusal(visitor)
     if (refusal) return fail(c, refusal, REFUSAL[refusal])
     limits.count(visitor)
-    const result = await run()
+    const result = await run().catch((error: unknown) => {
+      // Refused before any paid service saw it, so it costs the learner nothing.
+      if (error instanceof SpeechFailure && error.code === 'bad-request') limits.uncount(visitor)
+      throw error
+    })
     return c.json({ ...result, remaining: limits.remaining(visitor) })
   }
 

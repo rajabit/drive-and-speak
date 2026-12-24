@@ -16,7 +16,7 @@ import { addressKey } from './limits/address'
 import { MAX_ADDRESSES } from './limits/counters'
 import { createToken } from './limits/token'
 import { fakeSpeech } from './speech/fake'
-import type { SpeechProvider } from './speech/provider'
+import { SpeechFailure, type SpeechProvider } from './speech/provider'
 
 const NOON = Date.UTC(2026, 0, 10, 12)
 const config: LimitsConfig = {
@@ -218,6 +218,31 @@ describe('limits', () => {
     await vi.waitFor(() => expect(slow.waiting).toHaveLength(1))
     slow.release()
     expect(await left(await next)).toBe(9)
+  })
+
+  it('passes on why the provider refused, and only counts what reached a paid service', async () => {
+    let failure = new SpeechFailure('bad-request', 'The recording could not be read as audio')
+    const speech: SpeechProvider = {
+      ...fakeSpeech,
+      scorePronunciation: () => Promise.reject(failure),
+    }
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { say, token, limits } = setup({ totalDaily: 2 }, speech)
+    const auth = await token()
+    const visitor = limits.visitorOf(auth) ?? ''
+
+    for (let i = 0; i < 5; i++) {
+      const refused = await say(auth)
+      expect(refused.status).toBe(400)
+      expect(await code(refused)).toBe('bad-request')
+    }
+    expect(limits.remaining(visitor)).toBe(2)
+    expect(log).toHaveBeenLastCalledWith('The recording could not be read as audio')
+
+    failure = new SpeechFailure('provider-failed', 'Claude answered 500')
+    expect(await code(await say(auth))).toBe('provider-failed')
+    expect(limits.remaining(visitor)).toBe(1)
+    vi.restoreAllMocks()
   })
 
   it('counts a scoring the provider failed, and frees its place', async () => {
