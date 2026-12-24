@@ -1,0 +1,35 @@
+{
+  "id": "eyesight-check",
+  "number": 2,
+  "title": "Eyesight check",
+  "titleFa": "بررسی بینایی",
+  "setting": "outside",
+  "examiner": "standing",
+  "start": "intro",
+  "nodes": {
+    "intro": {
+      "type": "clip",
+      "clipId": "plate-check",
+      "waitForEnd": false,
+      "next": "ask"
+    },
+    "ask": {
+      "type": "say",
+      "lineId": "s02-read-number-plate",
+      "next": "read"
+    },
+    "read": {
+      "type": "speak",
+      "promptId": "s02-read-number-plate",
+      "next": "thanks"
+    },
+    "thanks": {
+      "type": "say",
+      "lineId": "s02-thank-you",
+      "next": "done"
+    },
+    "done": {
+      "type": "end"
+    }
+  }
+}

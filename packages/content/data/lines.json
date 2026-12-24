@@ -1,10 +1,15 @@
 [
-  { "id": "word-bonnet", "speaker": "narrator", "text": "Bonnet", "fa": "کاپوت" },
+  {
+    "id": "word-bonnet",
+    "speaker": "narrator",
+    "text": "Bonnet",
+    "fa": "کاپوت"
+  },
   {
     "id": "bonnet-open-please",
     "speaker": "narrator",
     "text": "Could you open the bonnet, please?",
-    "fa": "ممکن است لطفاً کاپوت را باز کنید؟"
+    "fa": "می‌شود لطفاً کاپوت را باز کنید؟"
   },
   {
     "id": "bonnet-lift",
@@ -16,10 +21,20 @@
     "id": "command-open-bonnet",
     "speaker": "narrator",
     "text": "Open the bonnet.",
-    "fa": "کاپوت را باز کن."
+    "fa": "کاپوت را باز کنید."
   },
-  { "id": "word-horn", "speaker": "narrator", "text": "Horn", "fa": "بوق" },
-  { "id": "horn-sound", "speaker": "narrator", "text": "Sound the horn.", "fa": "بوق بزنید." },
+  {
+    "id": "word-horn",
+    "speaker": "narrator",
+    "text": "Horn",
+    "fa": "بوق"
+  },
+  {
+    "id": "horn-sound",
+    "speaker": "narrator",
+    "text": "Sound the horn.",
+    "fa": "بوق بزنید."
+  },
   {
     "id": "horn-warn",
     "speaker": "narrator",
@@ -30,7 +45,7 @@
     "id": "find-horn",
     "speaker": "narrator",
     "text": "Show me the horn.",
-    "fa": "بوق را به من نشان بده."
+    "fa": "بوق را به من نشان بدهید."
   },
   {
     "id": "s01-are-you-here",
@@ -43,5 +58,1739 @@
     "speaker": "examiner",
     "text": "At the roundabout, take the second exit.",
     "fa": "در میدان، از خروجی دوم خارج شوید."
+  },
+  {
+    "id": "word-boot",
+    "speaker": "narrator",
+    "text": "Boot",
+    "fa": "صندوق عقب"
+  },
+  {
+    "id": "boot-1",
+    "speaker": "narrator",
+    "text": "Put your bags in the boot.",
+    "fa": "ساک‌هایتان را بگذارید توی صندوق عقب."
+  },
+  {
+    "id": "boot-2",
+    "speaker": "narrator",
+    "text": "Is there room in the boot for this suitcase?",
+    "fa": "این چمدان در صندوق عقب جا می‌شود؟"
+  },
+  {
+    "id": "word-windscreen",
+    "speaker": "narrator",
+    "text": "Windscreen",
+    "fa": "شیشه جلو"
+  },
+  {
+    "id": "windscreen-1",
+    "speaker": "narrator",
+    "text": "The windscreen needs cleaning.",
+    "fa": "شیشه جلو باید تمیز شود."
+  },
+  {
+    "id": "windscreen-2",
+    "speaker": "narrator",
+    "text": "A small stone has cracked the windscreen.",
+    "fa": "یک سنگ کوچک شیشه جلو را ترک داده است."
+  },
+  {
+    "id": "word-wing-mirror",
+    "speaker": "narrator",
+    "text": "Wing mirror",
+    "fa": "آینه بغل"
+  },
+  {
+    "id": "wing-mirror-1",
+    "speaker": "narrator",
+    "text": "Check your wing mirrors.",
+    "fa": "آینه‌های بغل را نگاه کنید."
+  },
+  {
+    "id": "wing-mirror-2",
+    "speaker": "narrator",
+    "text": "There's a cyclist in your left wing mirror.",
+    "fa": "در آینه بغل سمت چپتان یک دوچرخه‌سوار دیده می‌شود."
+  },
+  {
+    "id": "word-headlight",
+    "speaker": "narrator",
+    "text": "Headlights",
+    "fa": "چراغ‌های جلو"
+  },
+  {
+    "id": "headlight-1",
+    "speaker": "narrator",
+    "text": "Turn on your headlights.",
+    "fa": "چراغ‌های جلو را روشن کنید."
+  },
+  {
+    "id": "headlight-2",
+    "speaker": "narrator",
+    "text": "One of your headlights isn't working.",
+    "fa": "یکی از چراغ‌های جلوی ماشینتان کار نمی‌کند."
+  },
+  {
+    "id": "word-brake-light",
+    "speaker": "narrator",
+    "text": "Brake lights",
+    "fa": "چراغ ترمز"
+  },
+  {
+    "id": "brake-light-1",
+    "speaker": "narrator",
+    "text": "Check that the brake lights are working.",
+    "fa": "ببینید چراغ‌های ترمز کار می‌کنند یا نه."
+  },
+  {
+    "id": "brake-light-2",
+    "speaker": "narrator",
+    "text": "I saw his brake lights, so I slowed down.",
+    "fa": "چراغ ترمزش را دیدم و سرعتم را کم کردم."
+  },
+  {
+    "id": "word-indicator",
+    "speaker": "narrator",
+    "text": "Indicators",
+    "fa": "چراغ راهنما"
+  },
+  {
+    "id": "indicator-1",
+    "speaker": "narrator",
+    "text": "Use your indicators before turning.",
+    "fa": "قبل از پیچیدن راهنما بزنید."
+  },
+  {
+    "id": "indicator-2",
+    "speaker": "narrator",
+    "text": "The car in front has its left indicator on.",
+    "fa": "ماشین جلویی راهنمای چپ زده است."
+  },
+  {
+    "id": "word-tyre",
+    "speaker": "narrator",
+    "text": "Tyres",
+    "fa": "لاستیک‌ها"
+  },
+  {
+    "id": "tyre-1",
+    "speaker": "narrator",
+    "text": "Check the tyre pressure.",
+    "fa": "باد لاستیک‌ها را بررسی کنید."
+  },
+  {
+    "id": "tyre-2",
+    "speaker": "narrator",
+    "text": "Your front tyres look a bit flat.",
+    "fa": "لاستیک‌های جلویتان کمی کم‌باد به نظر می‌رسند."
+  },
+  {
+    "id": "word-number-plate",
+    "speaker": "narrator",
+    "text": "Number plate",
+    "fa": "پلاک ماشین"
+  },
+  {
+    "id": "number-plate-1",
+    "speaker": "narrator",
+    "text": "Make sure the number plate is clean.",
+    "fa": "مطمئن شوید پلاک تمیز است."
+  },
+  {
+    "id": "number-plate-2",
+    "speaker": "narrator",
+    "text": "I couldn't read the number plate because of the mud.",
+    "fa": "به‌خاطر گِل نتوانستم پلاک را بخوانم."
+  },
+  {
+    "id": "word-windscreen-wiper",
+    "speaker": "narrator",
+    "text": "Windscreen wipers",
+    "fa": "برف‌پاک‌کن"
+  },
+  {
+    "id": "windscreen-wiper-1",
+    "speaker": "narrator",
+    "text": "Switch on the windscreen wipers.",
+    "fa": "برف‌پاک‌کن‌ها را روشن کنید."
+  },
+  {
+    "id": "windscreen-wiper-2",
+    "speaker": "narrator",
+    "text": "The windscreen wipers are making a horrible noise.",
+    "fa": "برف‌پاک‌کن‌ها صدای خیلی بدی می‌دهند."
+  },
+  {
+    "id": "word-fuel-cap",
+    "speaker": "narrator",
+    "text": "Fuel cap",
+    "fa": "درِ باک"
+  },
+  {
+    "id": "fuel-cap-1",
+    "speaker": "narrator",
+    "text": "Open the fuel cap.",
+    "fa": "درِ باک را باز کنید."
+  },
+  {
+    "id": "fuel-cap-2",
+    "speaker": "narrator",
+    "text": "Don't drive away without putting the fuel cap back on.",
+    "fa": "تا درِ باک را نبسته‌اید، راه نیفتید."
+  },
+  {
+    "id": "word-exhaust-pipe",
+    "speaker": "narrator",
+    "text": "Exhaust pipe",
+    "fa": "لوله اگزوز"
+  },
+  {
+    "id": "exhaust-pipe-1",
+    "speaker": "narrator",
+    "text": "Check the exhaust pipe for damage.",
+    "fa": "ببینید لوله اگزوز آسیبی ندیده باشد."
+  },
+  {
+    "id": "exhaust-pipe-2",
+    "speaker": "narrator",
+    "text": "There's black smoke coming out of the exhaust pipe.",
+    "fa": "از لوله اگزوز دود سیاه بیرون می‌آید."
+  },
+  {
+    "id": "word-bumper",
+    "speaker": "narrator",
+    "text": "Bumper",
+    "fa": "سپر"
+  },
+  {
+    "id": "bumper-1",
+    "speaker": "narrator",
+    "text": "There's a scratch on the bumper.",
+    "fa": "روی سپر یک خط افتاده است."
+  },
+  {
+    "id": "bumper-2",
+    "speaker": "narrator",
+    "text": "I touched the wall and damaged the back bumper.",
+    "fa": "به دیوار خوردم و سپر عقب آسیب دید."
+  },
+  {
+    "id": "word-door-handle",
+    "speaker": "narrator",
+    "text": "Door handle",
+    "fa": "دستگیره در"
+  },
+  {
+    "id": "door-handle-1",
+    "speaker": "narrator",
+    "text": "Pull the door handle.",
+    "fa": "دستگیره در را بکشید."
+  },
+  {
+    "id": "door-handle-2",
+    "speaker": "narrator",
+    "text": "This door handle is loose.",
+    "fa": "دستگیره این در لق شده است."
+  },
+  {
+    "id": "word-rear-window",
+    "speaker": "narrator",
+    "text": "Rear window",
+    "fa": "شیشه عقب"
+  },
+  {
+    "id": "rear-window-1",
+    "speaker": "narrator",
+    "text": "The rear window is misted up.",
+    "fa": "شیشه عقب بخار گرفته است."
+  },
+  {
+    "id": "rear-window-2",
+    "speaker": "narrator",
+    "text": "I can't see anything through the rear window with all these bags.",
+    "fa": "با این‌همه ساک، از شیشه عقب هیچ چیزی نمی‌بینم."
+  },
+  {
+    "id": "word-tail-light",
+    "speaker": "narrator",
+    "text": "Tail lights",
+    "fa": "چراغ‌های عقب"
+  },
+  {
+    "id": "tail-light-1",
+    "speaker": "narrator",
+    "text": "Your tail lights must work when you drive at night.",
+    "fa": "وقتی شب رانندگی می‌کنید، چراغ‌های عقب باید سالم باشند."
+  },
+  {
+    "id": "tail-light-2",
+    "speaker": "narrator",
+    "text": "One of my tail lights is broken, so I need a new bulb.",
+    "fa": "یکی از چراغ‌های عقبم خراب است و لامپ نو لازم دارم."
+  },
+  {
+    "id": "word-rear-fog-light",
+    "speaker": "narrator",
+    "text": "Rear fog light",
+    "fa": "مه‌شکن عقب"
+  },
+  {
+    "id": "rear-fog-light-1",
+    "speaker": "narrator",
+    "text": "Turn on the rear fog light when you can't see very far.",
+    "fa": "وقتی دید خیلی کم است، مه‌شکن عقب را روشن کنید."
+  },
+  {
+    "id": "rear-fog-light-2",
+    "speaker": "narrator",
+    "text": "The fog has cleared, so switch off your rear fog light.",
+    "fa": "مه برطرف شده، مه‌شکن عقب را خاموش کنید."
+  },
+  {
+    "id": "word-reversing-light",
+    "speaker": "narrator",
+    "text": "Reversing light",
+    "fa": "چراغ دنده عقب"
+  },
+  {
+    "id": "reversing-light-1",
+    "speaker": "narrator",
+    "text": "The reversing light comes on when you select reverse.",
+    "fa": "وقتی دنده عقب می‌گیرید، چراغ دنده عقب روشن می‌شود."
+  },
+  {
+    "id": "reversing-light-2",
+    "speaker": "narrator",
+    "text": "Watch out, his reversing light is on.",
+    "fa": "مواظب باشید، چراغ دنده عقبش روشن است."
+  },
+  {
+    "id": "word-tyre-tread",
+    "speaker": "narrator",
+    "text": "Tyre tread",
+    "fa": "آج لاستیک"
+  },
+  {
+    "id": "tyre-tread-1",
+    "speaker": "narrator",
+    "text": "The tyre tread is nearly worn away.",
+    "fa": "آج لاستیک تقریباً از بین رفته است."
+  },
+  {
+    "id": "tyre-tread-2",
+    "speaker": "narrator",
+    "text": "Good tyre tread helps your car grip a wet road.",
+    "fa": "آج خوبِ لاستیک کمک می‌کند ماشین در جاده خیس لیز نخورد."
+  },
+  {
+    "id": "word-valve-cap",
+    "speaker": "narrator",
+    "text": "Valve cap",
+    "fa": "درِ والف"
+  },
+  {
+    "id": "valve-cap-1",
+    "speaker": "narrator",
+    "text": "Unscrew the valve cap before you check the pressure.",
+    "fa": "قبل از اندازه‌گیری باد، درِ والف را باز کنید."
+  },
+  {
+    "id": "valve-cap-2",
+    "speaker": "narrator",
+    "text": "I've dropped the valve cap and I can't find it.",
+    "fa": "درِ والف از دستم افتاد و پیدایش نمی‌کنم."
+  },
+  {
+    "id": "word-wheel",
+    "speaker": "narrator",
+    "text": "Wheel",
+    "fa": "چرخ"
+  },
+  {
+    "id": "wheel-1",
+    "speaker": "narrator",
+    "text": "A car has four wheels, plus a spare one.",
+    "fa": "ماشین چهار چرخ دارد و یک چرخ زاپاس."
+  },
+  {
+    "id": "wheel-2",
+    "speaker": "narrator",
+    "text": "The front wheel is very close to the kerb.",
+    "fa": "چرخ جلو خیلی به جدول نزدیک است."
+  },
+  {
+    "id": "word-side-window",
+    "speaker": "narrator",
+    "text": "Side window",
+    "fa": "شیشه بغل"
+  },
+  {
+    "id": "side-window-1",
+    "speaker": "narrator",
+    "text": "Open the side window if you're too warm.",
+    "fa": "اگر گرمتان است، شیشه بغل را پایین بدهید."
+  },
+  {
+    "id": "side-window-2",
+    "speaker": "narrator",
+    "text": "Someone has broken the side window.",
+    "fa": "یک نفر شیشه بغل را شکسته است."
+  },
+  {
+    "id": "word-door",
+    "speaker": "narrator",
+    "text": "Door",
+    "fa": "درِ ماشین"
+  },
+  {
+    "id": "door-1",
+    "speaker": "narrator",
+    "text": "Check behind you before you open the door.",
+    "fa": "قبل از باز کردن در، پشت سرتان را نگاه کنید."
+  },
+  {
+    "id": "door-2",
+    "speaker": "narrator",
+    "text": "The back door isn't shut properly.",
+    "fa": "درِ عقب درست بسته نشده است."
+  },
+  {
+    "id": "word-roof",
+    "speaker": "narrator",
+    "text": "Roof",
+    "fa": "سقف"
+  },
+  {
+    "id": "roof-1",
+    "speaker": "narrator",
+    "text": "You can carry a bike on the roof.",
+    "fa": "می‌توانید دوچرخه را روی سقف ببرید."
+  },
+  {
+    "id": "roof-2",
+    "speaker": "narrator",
+    "text": "There's thick snow on the roof of the car.",
+    "fa": "روی سقف ماشین برف زیادی نشسته است."
+  },
+  {
+    "id": "word-rear-wiper",
+    "speaker": "narrator",
+    "text": "Rear wiper",
+    "fa": "برف‌پاک‌کن عقب"
+  },
+  {
+    "id": "rear-wiper-1",
+    "speaker": "narrator",
+    "text": "Use the rear wiper to clear the back window.",
+    "fa": "برای تمیز کردن شیشه عقب از برف‌پاک‌کن عقب استفاده کنید."
+  },
+  {
+    "id": "rear-wiper-2",
+    "speaker": "narrator",
+    "text": "My rear wiper only smears the water around.",
+    "fa": "برف‌پاک‌کن عقبم فقط آب را روی شیشه پخش می‌کند."
+  },
+  {
+    "id": "word-l-plate",
+    "speaker": "narrator",
+    "text": "L-plate",
+    "fa": "تابلوی آموزشی"
+  },
+  {
+    "id": "l-plate-1",
+    "speaker": "narrator",
+    "text": "Learner drivers must put an L-plate on the front and back of the car.",
+    "fa": "کسی که تازه دارد رانندگی یاد می‌گیرد باید جلو و عقب ماشین تابلوی L بزند."
+  },
+  {
+    "id": "l-plate-2",
+    "speaker": "narrator",
+    "text": "I took my L-plates off as soon as I passed.",
+    "fa": "همین که قبول شدم، تابلوهای L را برداشتم."
+  },
+  {
+    "id": "word-steering-wheel",
+    "speaker": "narrator",
+    "text": "Steering wheel",
+    "fa": "فرمان"
+  },
+  {
+    "id": "steering-wheel-1",
+    "speaker": "narrator",
+    "text": "Keep both hands on the steering wheel.",
+    "fa": "هر دو دستتان را روی فرمان نگه دارید."
+  },
+  {
+    "id": "steering-wheel-2",
+    "speaker": "narrator",
+    "text": "In Britain, the steering wheel is on the right.",
+    "fa": "در بریتانیا، فرمان سمت راست است."
+  },
+  {
+    "id": "word-gear-stick",
+    "speaker": "narrator",
+    "text": "Gear stick",
+    "fa": "دسته دنده"
+  },
+  {
+    "id": "gear-stick-1",
+    "speaker": "narrator",
+    "text": "Put the car into first gear.",
+    "fa": "دنده را بگذارید روی یک."
+  },
+  {
+    "id": "gear-stick-2",
+    "speaker": "narrator",
+    "text": "Don't look down at the gear stick while you're driving.",
+    "fa": "موقع رانندگی به دسته دنده نگاه نکنید."
+  },
+  {
+    "id": "word-handbrake",
+    "speaker": "narrator",
+    "text": "Handbrake",
+    "fa": "ترمز دستی"
+  },
+  {
+    "id": "handbrake-1",
+    "speaker": "narrator",
+    "text": "Release the handbrake.",
+    "fa": "ترمز دستی را بخوابانید."
+  },
+  {
+    "id": "handbrake-2",
+    "speaker": "narrator",
+    "text": "Put the handbrake on before you get out.",
+    "fa": "قبل از پیاده شدن، ترمز دستی را بکشید."
+  },
+  {
+    "id": "word-accelerator",
+    "speaker": "narrator",
+    "text": "Accelerator",
+    "fa": "پدال گاز"
+  },
+  {
+    "id": "accelerator-1",
+    "speaker": "narrator",
+    "text": "Press the accelerator gently.",
+    "fa": "آرام گاز بدهید."
+  },
+  {
+    "id": "accelerator-2",
+    "speaker": "narrator",
+    "text": "Take your foot off the accelerator when you see the red light.",
+    "fa": "وقتی چراغ قرمز را دیدید، پایتان را از روی گاز بردارید."
+  },
+  {
+    "id": "word-brake-pedal",
+    "speaker": "narrator",
+    "text": "Brake pedal",
+    "fa": "پدال ترمز"
+  },
+  {
+    "id": "brake-pedal-1",
+    "speaker": "narrator",
+    "text": "Press the brake pedal.",
+    "fa": "پدال ترمز را فشار بدهید."
+  },
+  {
+    "id": "brake-pedal-2",
+    "speaker": "narrator",
+    "text": "Keep your foot on the brake pedal while you wait.",
+    "fa": "وقتی منتظرید، پایتان روی پدال ترمز باشد."
+  },
+  {
+    "id": "word-clutch",
+    "speaker": "narrator",
+    "text": "Clutch",
+    "fa": "کلاچ"
+  },
+  {
+    "id": "clutch-1",
+    "speaker": "narrator",
+    "text": "Press the clutch all the way down.",
+    "fa": "کلاچ را تا ته بگیرید."
+  },
+  {
+    "id": "clutch-2",
+    "speaker": "narrator",
+    "text": "Let the clutch up slowly, or the car will stall.",
+    "fa": "کلاچ را آرام رها کنید، وگرنه ماشین خاموش می‌شود."
+  },
+  {
+    "id": "word-dashboard",
+    "speaker": "narrator",
+    "text": "Dashboard",
+    "fa": "داشبورد"
+  },
+  {
+    "id": "dashboard-1",
+    "speaker": "narrator",
+    "text": "Check the warning lights on the dashboard.",
+    "fa": "چراغ‌های هشدار روی داشبورد را بررسی کنید."
+  },
+  {
+    "id": "dashboard-2",
+    "speaker": "narrator",
+    "text": "Look, a red light has appeared on the dashboard.",
+    "fa": "ببینید، یک چراغ قرمز روی داشبورد روشن شده است."
+  },
+  {
+    "id": "word-speedometer",
+    "speaker": "narrator",
+    "text": "Speedometer",
+    "fa": "سرعت‌سنج"
+  },
+  {
+    "id": "speedometer-1",
+    "speaker": "narrator",
+    "text": "Keep an eye on the speedometer.",
+    "fa": "حواستان به سرعت‌سنج باشد."
+  },
+  {
+    "id": "speedometer-2",
+    "speaker": "narrator",
+    "text": "The speedometer shows miles per hour in Britain.",
+    "fa": "در بریتانیا، سرعت‌سنج سرعت را به مایل بر ساعت نشان می‌دهد."
+  },
+  {
+    "id": "word-rev-counter",
+    "speaker": "narrator",
+    "text": "Rev counter",
+    "fa": "دور موتور"
+  },
+  {
+    "id": "rev-counter-1",
+    "speaker": "narrator",
+    "text": "The rev counter goes up when you press the accelerator.",
+    "fa": "وقتی گاز می‌دهید، عقربه دور موتور بالا می‌رود."
+  },
+  {
+    "id": "rev-counter-2",
+    "speaker": "narrator",
+    "text": "If the rev counter is very high, change up a gear.",
+    "fa": "اگر دور موتور خیلی بالا رفت، یک دنده بالا بروید."
+  },
+  {
+    "id": "word-fuel-gauge",
+    "speaker": "narrator",
+    "text": "Fuel gauge",
+    "fa": "آمپر بنزین"
+  },
+  {
+    "id": "fuel-gauge-1",
+    "speaker": "narrator",
+    "text": "The fuel gauge is almost on empty.",
+    "fa": "عقربه بنزین تقریباً به ته رسیده است."
+  },
+  {
+    "id": "fuel-gauge-2",
+    "speaker": "narrator",
+    "text": "Have a look at the fuel gauge before a long journey.",
+    "fa": "قبل از سفر طولانی، نگاهی به آمپر بنزین بیندازید."
+  },
+  {
+    "id": "word-rear-view-mirror",
+    "speaker": "narrator",
+    "text": "Rear-view mirror",
+    "fa": "آینه وسط"
+  },
+  {
+    "id": "rear-view-mirror-1",
+    "speaker": "narrator",
+    "text": "Check your rear-view mirror.",
+    "fa": "آینه وسط را نگاه کنید."
+  },
+  {
+    "id": "rear-view-mirror-2",
+    "speaker": "narrator",
+    "text": "I can see a police car in my rear-view mirror.",
+    "fa": "توی آینه وسط یک ماشین پلیس می‌بینم."
+  },
+  {
+    "id": "word-seat-belt",
+    "speaker": "narrator",
+    "text": "Seat belt",
+    "fa": "کمربند ایمنی"
+  },
+  {
+    "id": "seat-belt-1",
+    "speaker": "narrator",
+    "text": "Fasten your seat belt.",
+    "fa": "کمربند ایمنی‌تان را ببندید."
+  },
+  {
+    "id": "seat-belt-2",
+    "speaker": "narrator",
+    "text": "Everyone in the car needs to wear a seat belt.",
+    "fa": "همه سرنشین‌ها باید کمربند ایمنی ببندند."
+  },
+  {
+    "id": "word-driver-seat",
+    "speaker": "narrator",
+    "text": "Driver's seat",
+    "fa": "صندلی راننده"
+  },
+  {
+    "id": "driver-seat-1",
+    "speaker": "narrator",
+    "text": "Move the driver's seat forward so you can reach the pedals.",
+    "fa": "صندلی راننده را جلو بکشید تا پایتان به پدال‌ها برسد."
+  },
+  {
+    "id": "driver-seat-2",
+    "speaker": "narrator",
+    "text": "The driver's seat is on the right in British cars.",
+    "fa": "در ماشین‌های بریتانیایی، صندلی راننده سمت راست است."
+  },
+  {
+    "id": "word-head-restraint",
+    "speaker": "narrator",
+    "text": "Head restraint",
+    "fa": "پشت‌سری صندلی"
+  },
+  {
+    "id": "head-restraint-1",
+    "speaker": "narrator",
+    "text": "Adjust your head restraint.",
+    "fa": "پشت‌سری صندلی را تنظیم کنید."
+  },
+  {
+    "id": "head-restraint-2",
+    "speaker": "narrator",
+    "text": "The head restraint is too low for me.",
+    "fa": "پشت‌سری برای من خیلی پایین است."
+  },
+  {
+    "id": "word-hazard-light-switch",
+    "speaker": "narrator",
+    "text": "Hazard lights",
+    "fa": "فلاشر"
+  },
+  {
+    "id": "hazard-light-switch-1",
+    "speaker": "narrator",
+    "text": "Switch on the hazard lights.",
+    "fa": "فلاشر را روشن کنید."
+  },
+  {
+    "id": "hazard-light-switch-2",
+    "speaker": "narrator",
+    "text": "We've broken down, so put the hazard lights on.",
+    "fa": "ماشین خراب شده، فلاشر را بزنید."
+  },
+  {
+    "id": "word-rear-demister",
+    "speaker": "narrator",
+    "text": "Rear demister",
+    "fa": "گرمکن شیشه عقب"
+  },
+  {
+    "id": "rear-demister-1",
+    "speaker": "narrator",
+    "text": "Turn on the rear window demister.",
+    "fa": "گرمکن شیشه عقب را روشن کنید."
+  },
+  {
+    "id": "rear-demister-2",
+    "speaker": "narrator",
+    "text": "The rear demister will clear that in a minute.",
+    "fa": "گرمکن شیشه عقب تا یک دقیقه دیگر بخار را پاک می‌کند."
+  },
+  {
+    "id": "word-front-demister",
+    "speaker": "narrator",
+    "text": "Front demister",
+    "fa": "بخارگیر شیشه جلو"
+  },
+  {
+    "id": "front-demister-1",
+    "speaker": "narrator",
+    "text": "Press the front demister button if the windscreen steams up.",
+    "fa": "اگر شیشه جلو بخار گرفت، دکمه بخارگیر جلو را بزنید."
+  },
+  {
+    "id": "front-demister-2",
+    "speaker": "narrator",
+    "text": "The front demister is very noisy, but it works well.",
+    "fa": "بخارگیر جلو خیلی سروصدا دارد، ولی خوب کار می‌کند."
+  },
+  {
+    "id": "word-glove-compartment",
+    "speaker": "narrator",
+    "text": "Glove compartment",
+    "fa": "محفظه داشبورد"
+  },
+  {
+    "id": "glove-compartment-1",
+    "speaker": "narrator",
+    "text": "It's in the glove compartment.",
+    "fa": "توی داشبورد است."
+  },
+  {
+    "id": "glove-compartment-2",
+    "speaker": "narrator",
+    "text": "Could you pass me the map from the glove compartment?",
+    "fa": "می‌شود نقشه را از داشبورد به من بدهید؟"
+  },
+  {
+    "id": "word-ignition",
+    "speaker": "narrator",
+    "text": "Ignition",
+    "fa": "سوئیچ"
+  },
+  {
+    "id": "ignition-1",
+    "speaker": "narrator",
+    "text": "Switch on the ignition.",
+    "fa": "سوئیچ را باز کنید."
+  },
+  {
+    "id": "ignition-2",
+    "speaker": "narrator",
+    "text": "I left the key in the ignition.",
+    "fa": "سوئیچ را روی ماشین جا گذاشتم."
+  },
+  {
+    "id": "word-indicator-stalk",
+    "speaker": "narrator",
+    "text": "Indicator stalk",
+    "fa": "دسته راهنما"
+  },
+  {
+    "id": "indicator-stalk-1",
+    "speaker": "narrator",
+    "text": "Move the indicator stalk down.",
+    "fa": "دسته راهنما را به پایین بزنید."
+  },
+  {
+    "id": "indicator-stalk-2",
+    "speaker": "narrator",
+    "text": "The indicator stalk clicks back after you turn.",
+    "fa": "بعد از پیچیدن، دسته راهنما خودش برمی‌گردد."
+  },
+  {
+    "id": "word-wiper-stalk",
+    "speaker": "narrator",
+    "text": "Wiper stalk",
+    "fa": "دسته برف‌پاک‌کن"
+  },
+  {
+    "id": "wiper-stalk-1",
+    "speaker": "narrator",
+    "text": "Pull the wiper stalk towards you to wash the windscreen.",
+    "fa": "برای شستن شیشه جلو، دسته برف‌پاک‌کن را به طرف خودتان بکشید."
+  },
+  {
+    "id": "wiper-stalk-2",
+    "speaker": "narrator",
+    "text": "I always mix up the wiper stalk and the indicator stalk.",
+    "fa": "همیشه دسته برف‌پاک‌کن و دسته راهنما را با هم اشتباه می‌گیرم."
+  },
+  {
+    "id": "word-headlight-switch",
+    "speaker": "narrator",
+    "text": "Headlight switch",
+    "fa": "کلید چراغ‌ها"
+  },
+  {
+    "id": "headlight-switch-1",
+    "speaker": "narrator",
+    "text": "Turn the headlight switch when it starts to get dark.",
+    "fa": "وقتی هوا رو به تاریکی رفت، کلید چراغ‌ها را بچرخانید."
+  },
+  {
+    "id": "headlight-switch-2",
+    "speaker": "narrator",
+    "text": "Where's the headlight switch in this car?",
+    "fa": "کلید چراغ‌ها در این ماشین کجاست؟"
+  },
+  {
+    "id": "word-fog-light-switch",
+    "speaker": "narrator",
+    "text": "Fog light switch",
+    "fa": "کلید مه‌شکن"
+  },
+  {
+    "id": "fog-light-switch-1",
+    "speaker": "narrator",
+    "text": "Press the fog light switch once to turn it on.",
+    "fa": "برای روشن کردن مه‌شکن، کلیدش را یک بار فشار بدهید."
+  },
+  {
+    "id": "fog-light-switch-2",
+    "speaker": "narrator",
+    "text": "The fog light switch has a little orange symbol on it.",
+    "fa": "روی کلید مه‌شکن یک علامت نارنجی کوچک هست."
+  },
+  {
+    "id": "word-main-beam-light",
+    "speaker": "narrator",
+    "text": "Main beam",
+    "fa": "نور بالا"
+  },
+  {
+    "id": "main-beam-light-1",
+    "speaker": "narrator",
+    "text": "Dip your main beam when another car is coming.",
+    "fa": "وقتی ماشینی از روبه‌رو می‌آید، نور را پایین بزنید."
+  },
+  {
+    "id": "main-beam-light-2",
+    "speaker": "narrator",
+    "text": "The blue light means your main beam is on.",
+    "fa": "چراغ آبی یعنی نور بالا روشن است."
+  },
+  {
+    "id": "word-abs-warning-light",
+    "speaker": "narrator",
+    "text": "ABS warning light",
+    "fa": "چراغ هشدار ABS"
+  },
+  {
+    "id": "abs-warning-light-1",
+    "speaker": "narrator",
+    "text": "The ABS warning light should go off after you start the engine.",
+    "fa": "چراغ ABS باید بعد از روشن کردن موتور خاموش شود."
+  },
+  {
+    "id": "abs-warning-light-2",
+    "speaker": "narrator",
+    "text": "If the ABS warning light stays on, get the car checked.",
+    "fa": "اگر چراغ ABS روشن ماند، ماشین را به تعمیرکار نشان بدهید."
+  },
+  {
+    "id": "word-window-switch",
+    "speaker": "narrator",
+    "text": "Window switch",
+    "fa": "کلید شیشه‌بالابر"
+  },
+  {
+    "id": "window-switch-1",
+    "speaker": "narrator",
+    "text": "Use the window switch to let some fresh air in.",
+    "fa": "برای اینکه کمی هوای تازه بیاید، کلید شیشه‌بالابر را بزنید."
+  },
+  {
+    "id": "window-switch-2",
+    "speaker": "narrator",
+    "text": "The window switch on my door has stopped working.",
+    "fa": "کلید شیشه‌بالابرِ درِ من دیگر کار نمی‌کند."
+  },
+  {
+    "id": "word-air-vent",
+    "speaker": "narrator",
+    "text": "Air vents",
+    "fa": "دریچه‌های هوا"
+  },
+  {
+    "id": "air-vent-1",
+    "speaker": "narrator",
+    "text": "Adjust the air vents.",
+    "fa": "دریچه‌های هوا را تنظیم کنید."
+  },
+  {
+    "id": "air-vent-2",
+    "speaker": "narrator",
+    "text": "Warm air is coming out of the air vents now.",
+    "fa": "حالا از دریچه‌ها هوای گرم می‌آید."
+  },
+  {
+    "id": "word-bonnet-release",
+    "speaker": "narrator",
+    "text": "Bonnet release",
+    "fa": "دستگیره کاپوت"
+  },
+  {
+    "id": "bonnet-release-1",
+    "speaker": "narrator",
+    "text": "Pull the bonnet release, then go to the front of the car.",
+    "fa": "دستگیره کاپوت را بکشید و بعد بروید جلوی ماشین."
+  },
+  {
+    "id": "bonnet-release-2",
+    "speaker": "narrator",
+    "text": "The bonnet release is usually low down, near the driver's feet.",
+    "fa": "دستگیره کاپوت معمولاً پایین، نزدیک پای راننده است."
+  },
+  {
+    "id": "word-sat-nav",
+    "speaker": "narrator",
+    "text": "Sat nav",
+    "fa": "مسیریاب"
+  },
+  {
+    "id": "sat-nav-1",
+    "speaker": "narrator",
+    "text": "Put the address into the sat nav before we leave.",
+    "fa": "قبل از راه افتادن، نشانی را در مسیریاب وارد کنید."
+  },
+  {
+    "id": "sat-nav-2",
+    "speaker": "narrator",
+    "text": "The sat nav says we should turn left here.",
+    "fa": "مسیریاب می‌گوید اینجا باید به چپ بپیچیم."
+  },
+  {
+    "id": "word-engine",
+    "speaker": "narrator",
+    "text": "Engine",
+    "fa": "موتور"
+  },
+  {
+    "id": "engine-1",
+    "speaker": "narrator",
+    "text": "Start the engine.",
+    "fa": "موتور را روشن کنید."
+  },
+  {
+    "id": "engine-2",
+    "speaker": "narrator",
+    "text": "The engine sounds a bit rough this morning.",
+    "fa": "امروز صبح صدای موتور کمی ناجور است."
+  },
+  {
+    "id": "word-engine-oil",
+    "speaker": "narrator",
+    "text": "Engine oil",
+    "fa": "روغن موتور"
+  },
+  {
+    "id": "engine-oil-1",
+    "speaker": "narrator",
+    "text": "Check the engine oil level.",
+    "fa": "سطح روغن موتور را بررسی کنید."
+  },
+  {
+    "id": "engine-oil-2",
+    "speaker": "narrator",
+    "text": "This car needs more engine oil.",
+    "fa": "روغن موتور این ماشین کم است."
+  },
+  {
+    "id": "word-dipstick",
+    "speaker": "narrator",
+    "text": "Dipstick",
+    "fa": "گیج روغن"
+  },
+  {
+    "id": "dipstick-1",
+    "speaker": "narrator",
+    "text": "Remove the dipstick and wipe it clean.",
+    "fa": "گیج روغن را بیرون بکشید و پاکش کنید."
+  },
+  {
+    "id": "dipstick-2",
+    "speaker": "narrator",
+    "text": "The oil on the dipstick should be between the two marks.",
+    "fa": "روغنِ روی گیج باید بین دو خط باشد."
+  },
+  {
+    "id": "word-coolant-reservoir",
+    "speaker": "narrator",
+    "text": "Coolant reservoir",
+    "fa": "مخزن آب رادیاتور"
+  },
+  {
+    "id": "coolant-reservoir-1",
+    "speaker": "narrator",
+    "text": "Check the coolant level.",
+    "fa": "سطح آب رادیاتور را بررسی کنید."
+  },
+  {
+    "id": "coolant-reservoir-2",
+    "speaker": "narrator",
+    "text": "Never open the coolant reservoir when the engine is hot.",
+    "fa": "وقتی موتور داغ است، هرگز درِ مخزن آب رادیاتور را باز نکنید."
+  },
+  {
+    "id": "word-brake-fluid",
+    "speaker": "narrator",
+    "text": "Brake fluid",
+    "fa": "روغن ترمز"
+  },
+  {
+    "id": "brake-fluid-1",
+    "speaker": "narrator",
+    "text": "Check the brake fluid level.",
+    "fa": "سطح روغن ترمز را بررسی کنید."
+  },
+  {
+    "id": "brake-fluid-2",
+    "speaker": "narrator",
+    "text": "If the brake fluid is low, ask a garage to look at it.",
+    "fa": "اگر روغن ترمز کم شده، به تعمیرگاه نشان بدهید."
+  },
+  {
+    "id": "word-washer-fluid",
+    "speaker": "narrator",
+    "text": "Washer fluid",
+    "fa": "آب شیشه‌شور"
+  },
+  {
+    "id": "washer-fluid-1",
+    "speaker": "narrator",
+    "text": "Top up the washer fluid.",
+    "fa": "آب شیشه‌شور را پر کنید."
+  },
+  {
+    "id": "washer-fluid-2",
+    "speaker": "narrator",
+    "text": "We've run out of washer fluid.",
+    "fa": "آب شیشه‌شور تمام شده است."
+  },
+  {
+    "id": "word-battery",
+    "speaker": "narrator",
+    "text": "Battery",
+    "fa": "باتری"
+  },
+  {
+    "id": "battery-1",
+    "speaker": "narrator",
+    "text": "The battery is flat.",
+    "fa": "باتری خالی شده است."
+  },
+  {
+    "id": "battery-2",
+    "speaker": "narrator",
+    "text": "You might need a new battery before winter.",
+    "fa": "شاید قبل از زمستان باتری نو لازم داشته باشید."
+  },
+  {
+    "id": "s01-yes-i-am",
+    "speaker": "learner",
+    "text": "Yes, I am.",
+    "fa": "بله، همین‌طور است."
+  },
+  {
+    "id": "s01-driving-licence",
+    "speaker": "examiner",
+    "text": "Could I see your driving licence, please?",
+    "fa": "می‌شود لطفاً گواهینامه‌تان را ببینم؟"
+  },
+  {
+    "id": "s01-of-course",
+    "speaker": "learner",
+    "text": "Of course. Here you are.",
+    "fa": "حتماً. بفرمایید."
+  },
+  {
+    "id": "s01-full-name",
+    "speaker": "examiner",
+    "text": "Could you confirm your full name, please?",
+    "fa": "می‌شود لطفاً نام و نام خانوادگی‌تان را بگویید؟"
+  },
+  {
+    "id": "s02-read-number-plate",
+    "speaker": "examiner",
+    "text": "Could you read the number plate on that car for me, please?",
+    "fa": "می‌شود لطفاً پلاک آن ماشین را برایم بخوانید؟"
+  },
+  {
+    "id": "s04-make-comfortable",
+    "speaker": "examiner",
+    "text": "Make yourself comfortable.",
+    "fa": "راحت بنشینید."
+  },
+  {
+    "id": "s04-take-your-time",
+    "speaker": "examiner",
+    "text": "Take your time.",
+    "fa": "عجله نکنید."
+  },
+  {
+    "id": "s04-adjust-seat-mirrors",
+    "speaker": "examiner",
+    "text": "Adjust your seat and mirrors if necessary.",
+    "fa": "اگر لازم است، صندلی و آینه‌ها را تنظیم کنید."
+  },
+  {
+    "id": "s04-start-engine",
+    "speaker": "examiner",
+    "text": "When you're ready, start the engine.",
+    "fa": "هر وقت آماده بودید، موتور را روشن کنید."
+  },
+  {
+    "id": "s04-drive-on",
+    "speaker": "examiner",
+    "text": "Drive on when you're ready.",
+    "fa": "هر وقت آماده بودید، حرکت کنید."
+  },
+  {
+    "id": "s05-end-of-road-left",
+    "speaker": "examiner",
+    "text": "At the end of the road, turn left.",
+    "fa": "انتهای خیابان به چپ بپیچید."
+  },
+  {
+    "id": "s05-next-road-right",
+    "speaker": "examiner",
+    "text": "Take the next road on the right.",
+    "fa": "وارد خیابان بعدی سمت راست شوید."
+  },
+  {
+    "id": "s05-continue-straight",
+    "speaker": "examiner",
+    "text": "Continue straight ahead.",
+    "fa": "مستقیم ادامه دهید."
+  },
+  {
+    "id": "s05-pull-up-left",
+    "speaker": "examiner",
+    "text": "Pull up on the left in a safe place.",
+    "fa": "در محل امنی سمت چپ توقف کنید."
+  },
+  {
+    "id": "s05-move-off",
+    "speaker": "examiner",
+    "text": "Move off when you're ready.",
+    "fa": "هر وقت آماده بودید حرکت کنید."
+  },
+  {
+    "id": "s05-follow-road",
+    "speaker": "examiner",
+    "text": "Follow the road ahead.",
+    "fa": "مسیر خیابان را ادامه دهید."
+  },
+  {
+    "id": "s06-next-roundabout-right",
+    "speaker": "examiner",
+    "text": "At the next roundabout, turn right, third exit.",
+    "fa": "در میدان بعدی، به سمت راست بروید؛ خروجی سوم."
+  },
+  {
+    "id": "s06-traffic-lights-left",
+    "speaker": "examiner",
+    "text": "At the traffic lights, turn left.",
+    "fa": "سر چراغ راهنمایی، به چپ بپیچید."
+  },
+  {
+    "id": "s06-junction-right",
+    "speaker": "examiner",
+    "text": "At the junction, turn right.",
+    "fa": "سر تقاطع، به راست بپیچید."
+  },
+  {
+    "id": "s06-follow-signs",
+    "speaker": "examiner",
+    "text": "Follow the signs towards the town centre.",
+    "fa": "تابلوهای «مرکز شهر» را دنبال کنید."
+  },
+  {
+    "id": "s06-incorrect",
+    "speaker": "narrator",
+    "text": "Incorrect. Listen to the instruction again.",
+    "fa": "درست نبود. دوباره به دستور گوش کنید."
+  },
+  {
+    "id": "s08-follow-sat-nav",
+    "speaker": "examiner",
+    "text": "I'd like you to follow the directions from the sat nav until I tell you otherwise.",
+    "fa": "لطفاً تا وقتی چیز دیگری نگفته‌ام، طبق راهنمایی مسیریاب بروید."
+  },
+  {
+    "id": "s08-200-yards-left",
+    "speaker": "satnav",
+    "text": "In 200 yards, turn left.",
+    "fa": "۲۰۰ یارد جلوتر، به چپ بپیچید."
+  },
+  {
+    "id": "s08-third-exit",
+    "speaker": "satnav",
+    "text": "At the roundabout, take the third exit.",
+    "fa": "در میدان، از خروجی سوم خارج شوید."
+  },
+  {
+    "id": "s08-keep-left",
+    "speaker": "satnav",
+    "text": "Keep left.",
+    "fa": "از سمت چپ حرکت کنید."
+  },
+  {
+    "id": "s08-bear-right",
+    "speaker": "satnav",
+    "text": "Bear right.",
+    "fa": "کمی به راست متمایل شوید."
+  },
+  {
+    "id": "s08-destination",
+    "speaker": "satnav",
+    "text": "You have reached your destination.",
+    "fa": "به مقصد رسیدید."
+  },
+  {
+    "id": "s09-reverse-park-behind",
+    "speaker": "examiner",
+    "text": "I'd like you to reverse park behind that car.",
+    "fa": "لطفاً دنده عقب، پشت آن ماشین پارک کنید."
+  },
+  {
+    "id": "s09-reverse-into-bay",
+    "speaker": "examiner",
+    "text": "I'd like you to reverse into a parking bay of your choice.",
+    "fa": "لطفاً دنده عقب در یکی از جای‌پارک‌ها پارک کنید؛ هر کدام که خودتان خواستید."
+  },
+  {
+    "id": "s09-pull-up-right",
+    "speaker": "examiner",
+    "text": "Pull up on the right-hand side of the road, reverse for about two car lengths and then rejoin the traffic when it's safe.",
+    "fa": "سمت راست خیابان توقف کنید، حدود دو طول ماشین دنده عقب بروید و بعد هر وقت امن بود، دوباره وارد مسیر شوید."
+  },
+  {
+    "id": "s10-end-of-test",
+    "speaker": "examiner",
+    "text": "That's the end of your test. You can switch off the engine now.",
+    "fa": "امتحانتان تمام شد. حالا می‌توانید موتور را خاموش کنید."
+  },
+  {
+    "id": "s10-passed",
+    "speaker": "examiner",
+    "text": "I'm pleased to tell you that you've passed.",
+    "fa": "خوشحالم که بگویم قبول شدید."
+  },
+  {
+    "id": "s10-explain-faults",
+    "speaker": "examiner",
+    "text": "Would you like me to explain the driving faults?",
+    "fa": "می‌خواهید خطاهای رانندگی‌تان را برایتان توضیح بدهم؟"
+  },
+  {
+    "id": "s10-not-passed",
+    "speaker": "examiner",
+    "text": "Unfortunately, you haven't passed on this occasion.",
+    "fa": "متأسفانه این بار قبول نشدید."
+  },
+  {
+    "id": "s10-explain-reasons",
+    "speaker": "examiner",
+    "text": "I'll explain the reasons for the result.",
+    "fa": "دلایل این نتیجه را برایتان توضیح می‌دهم."
+  },
+  {
+    "id": "tell-me-1-q",
+    "speaker": "examiner",
+    "text": "Tell me how you’d check that the brakes are working before starting a journey.",
+    "fa": "بگویید قبل از شروع سفر، چطور بررسی می‌کنید که ترمزها درست کار می‌کنند."
+  },
+  {
+    "id": "tell-me-2-q",
+    "speaker": "examiner",
+    "text": "Tell me where you’d find the information for the recommended tyre pressures for this car and how tyre pressures should be checked.",
+    "fa": "بگویید اطلاعات فشار باد توصیه‌شده برای لاستیک‌های این ماشین را کجا پیدا می‌کنید و فشار باد را چطور باید بررسی کرد."
+  },
+  {
+    "id": "tell-me-3-q",
+    "speaker": "examiner",
+    "text": "Tell me how you make sure your head restraint is correctly adjusted so it provides the best protection in the event of a crash.",
+    "fa": "بگویید چطور مطمئن می‌شوید پشت‌سری صندلی درست تنظیم شده تا هنگام تصادف بیشترین محافظت را داشته باشد."
+  },
+  {
+    "id": "tell-me-4-q",
+    "speaker": "examiner",
+    "text": "Tell me how you’d check the tyres to ensure that they have sufficient tread depth and that their general condition is safe to use on the road.",
+    "fa": "بگویید چطور بررسی می‌کنید که آج لاستیک‌ها به اندازه کافی عمق دارد و وضعیت کلی‌شان برای رانندگی امن است."
+  },
+  {
+    "id": "tell-me-5-q",
+    "speaker": "examiner",
+    "text": "Tell me how you’d check that the headlights and tail lights are working. You don’t need to exit the vehicle.",
+    "fa": "بگویید چطور بررسی می‌کنید که چراغ‌های جلو و عقب کار می‌کنند. لازم نیست از ماشین پیاده شوید."
+  },
+  {
+    "id": "tell-me-6-q",
+    "speaker": "examiner",
+    "text": "Tell me how you’d know if there was a problem with your anti-lock braking system.",
+    "fa": "بگویید چطور متوجه می‌شوید سیستم ترمز ضدقفل (ABS) مشکلی دارد."
+  },
+  {
+    "id": "tell-me-7-q",
+    "speaker": "examiner",
+    "text": "Tell me how you’d check the direction indicators are working. You don’t need to exit the vehicle.",
+    "fa": "بگویید چطور بررسی می‌کنید که راهنماها کار می‌کنند. لازم نیست از ماشین پیاده شوید."
+  },
+  {
+    "id": "tell-me-8-q",
+    "speaker": "examiner",
+    "text": "Tell me how you’d check the brake lights are working on this car.",
+    "fa": "بگویید در این ماشین چطور بررسی می‌کنید که چراغ‌های ترمز کار می‌کنند."
+  },
+  {
+    "id": "tell-me-9-q",
+    "speaker": "examiner",
+    "text": "Tell me how you’d check the power-assisted steering is working before starting a journey.",
+    "fa": "بگویید قبل از شروع سفر، چطور بررسی می‌کنید که فرمان هیدرولیک درست کار می‌کند."
+  },
+  {
+    "id": "tell-me-10-q",
+    "speaker": "examiner",
+    "text": "Tell me how you’d switch on the rear fog light(s) and explain when you’d use it/them. You don’t need to exit the vehicle.",
+    "fa": "بگویید چطور مه‌شکن عقب را روشن می‌کنید و توضیح دهید چه وقت از آن استفاده می‌کنید. لازم نیست از ماشین پیاده شوید."
+  },
+  {
+    "id": "tell-me-11-q",
+    "speaker": "examiner",
+    "text": "Tell me how you switch your headlight from dipped to main beam and explain how you’d know the main beam is on.",
+    "fa": "بگویید چطور چراغ جلو را از نور پایین به نور بالا می‌برید و توضیح دهید از کجا می‌فهمید نور بالا روشن است."
+  },
+  {
+    "id": "tell-me-12-q",
+    "speaker": "examiner",
+    "text": "Open the bonnet and tell me how you’d check that the engine has sufficient oil.",
+    "fa": "کاپوت را باز کنید و بگویید چطور بررسی می‌کنید که روغن موتور کافی است."
+  },
+  {
+    "id": "tell-me-13-q",
+    "speaker": "examiner",
+    "text": "Open the bonnet and tell me how you’d check that the engine has sufficient engine coolant.",
+    "fa": "کاپوت را باز کنید و بگویید چطور بررسی می‌کنید که مایع خنک‌کننده موتور کافی است."
+  },
+  {
+    "id": "tell-me-14-q",
+    "speaker": "examiner",
+    "text": "Open the bonnet and tell me how you’d check that you have a safe level of hydraulic brake fluid.",
+    "fa": "کاپوت را باز کنید و بگویید چطور بررسی می‌کنید که روغن ترمز در سطح امنی است."
+  },
+  {
+    "id": "show-me-1-q",
+    "speaker": "examiner",
+    "text": "When it’s safe to do so, can you show me how you wash and clean the rear windscreen?",
+    "fa": "هر وقت امن بود، می‌شود نشانم بدهید شیشه عقب را چطور می‌شویید و تمیز می‌کنید؟"
+  },
+  {
+    "id": "show-me-2-q",
+    "speaker": "examiner",
+    "text": "When it’s safe to do so, can you show me how you wash and clean the front windscreen?",
+    "fa": "هر وقت امن بود، می‌شود نشانم بدهید شیشه جلو را چطور می‌شویید و تمیز می‌کنید؟"
+  },
+  {
+    "id": "show-me-3-q",
+    "speaker": "examiner",
+    "text": "When it’s safe to do so, can you show me how you’d switch on your dipped headlights?",
+    "fa": "هر وقت امن بود، می‌شود نشانم بدهید چراغ‌های نور پایین را چطور روشن می‌کنید؟"
+  },
+  {
+    "id": "show-me-4-q",
+    "speaker": "examiner",
+    "text": "When it’s safe to do so, can you show me how you’d set the rear demister?",
+    "fa": "هر وقت امن بود، می‌شود نشانم بدهید گرمکن شیشه عقب را چطور روشن می‌کنید؟"
+  },
+  {
+    "id": "show-me-5-q",
+    "speaker": "examiner",
+    "text": "When it’s safe to do so, can you show me how you’d operate the horn?",
+    "fa": "هر وقت امن بود، می‌شود نشانم بدهید بوق را چطور می‌زنید؟"
+  },
+  {
+    "id": "show-me-6-q",
+    "speaker": "examiner",
+    "text": "When it’s safe to do so, can you show me how you’d demist the front windscreen?",
+    "fa": "هر وقت امن بود، می‌شود نشانم بدهید بخار شیشه جلو را چطور پاک می‌کنید؟"
+  },
+  {
+    "id": "show-me-7-q",
+    "speaker": "examiner",
+    "text": "When it’s safe to do so, can you show me how you’d open and close the side window?",
+    "fa": "هر وقت امن بود، می‌شود نشانم بدهید شیشه بغل را چطور باز و بسته می‌کنید؟"
+  },
+  {
+    "id": "command-open-boot",
+    "speaker": "narrator",
+    "text": "Open the boot.",
+    "fa": "صندوق عقب را باز کنید."
+  },
+  {
+    "id": "command-brake-lights",
+    "speaker": "narrator",
+    "text": "Make the brake lights come on.",
+    "fa": "کاری کنید چراغ‌های ترمز روشن شوند."
+  },
+  {
+    "id": "command-left-indicator",
+    "speaker": "narrator",
+    "text": "Switch on the left indicator.",
+    "fa": "راهنمای چپ را بزنید."
+  },
+  {
+    "id": "command-tail-lights",
+    "speaker": "narrator",
+    "text": "Switch on the tail lights.",
+    "fa": "چراغ‌های عقب را روشن کنید."
+  },
+  {
+    "id": "command-rear-fog-light",
+    "speaker": "narrator",
+    "text": "Switch on the rear fog light.",
+    "fa": "مه‌شکن عقب را روشن کنید."
+  },
+  {
+    "id": "command-reversing-light",
+    "speaker": "narrator",
+    "text": "Make the reversing light come on.",
+    "fa": "کاری کنید چراغ دنده عقب روشن شود."
+  },
+  {
+    "id": "command-open-side-window",
+    "speaker": "narrator",
+    "text": "Open the side window.",
+    "fa": "شیشه بغل را پایین بدهید."
+  },
+  {
+    "id": "command-open-door",
+    "speaker": "narrator",
+    "text": "Open the door.",
+    "fa": "در را باز کنید."
+  },
+  {
+    "id": "command-rear-wiper",
+    "speaker": "narrator",
+    "text": "Switch on the rear wiper.",
+    "fa": "برف‌پاک‌کن عقب را روشن کنید."
+  },
+  {
+    "id": "command-turn-steering-wheel",
+    "speaker": "narrator",
+    "text": "Turn the steering wheel.",
+    "fa": "فرمان را بچرخانید."
+  },
+  {
+    "id": "command-show-speedometer",
+    "speaker": "narrator",
+    "text": "Tap on the speedometer.",
+    "fa": "روی سرعت‌سنج بزنید."
+  },
+  {
+    "id": "command-show-rev-counter",
+    "speaker": "narrator",
+    "text": "Tap on the rev counter.",
+    "fa": "روی دور موتور بزنید."
+  },
+  {
+    "id": "command-move-driver-seat",
+    "speaker": "narrator",
+    "text": "Move the driver's seat.",
+    "fa": "صندلی راننده را جابه‌جا کنید."
+  },
+  {
+    "id": "command-open-glove-compartment",
+    "speaker": "narrator",
+    "text": "Open the glove compartment.",
+    "fa": "درِ داشبورد را باز کنید."
+  },
+  {
+    "id": "command-move-wiper-stalk",
+    "speaker": "narrator",
+    "text": "Move the wiper stalk.",
+    "fa": "دسته برف‌پاک‌کن را حرکت بدهید."
+  },
+  {
+    "id": "command-turn-headlight-switch",
+    "speaker": "narrator",
+    "text": "Turn the headlight switch.",
+    "fa": "کلید چراغ‌ها را بچرخانید."
+  },
+  {
+    "id": "command-fog-light-switch",
+    "speaker": "narrator",
+    "text": "Press the fog light switch.",
+    "fa": "کلید مه‌شکن را فشار بدهید."
+  },
+  {
+    "id": "command-main-beam",
+    "speaker": "narrator",
+    "text": "Switch on the main beam.",
+    "fa": "نور بالا را روشن کنید."
+  },
+  {
+    "id": "command-show-abs-light",
+    "speaker": "narrator",
+    "text": "Tap on the ABS warning light.",
+    "fa": "روی چراغ هشدار ABS بزنید."
+  },
+  {
+    "id": "command-pull-bonnet-release",
+    "speaker": "narrator",
+    "text": "Pull the bonnet release.",
+    "fa": "دستگیره کاپوت را بکشید."
+  },
+  {
+    "id": "command-pull-out-dipstick",
+    "speaker": "narrator",
+    "text": "Pull out the dipstick.",
+    "fa": "گیج روغن را بیرون بکشید."
+  },
+  {
+    "id": "s01-thank-you",
+    "speaker": "examiner",
+    "text": "Thank you. That's fine.",
+    "fa": "ممنون. مشکلی نیست."
+  },
+  {
+    "id": "s02-thank-you",
+    "speaker": "examiner",
+    "text": "Thank you.",
+    "fa": "ممنون."
+  },
+  {
+    "id": "s03-safety-intro",
+    "speaker": "examiner",
+    "text": "Before we set off, I've got a vehicle safety question for you.",
+    "fa": "قبل از حرکت، یک سؤال درباره ایمنی خودرو از شما دارم."
+  },
+  {
+    "id": "s04-tap-rear-view",
+    "speaker": "narrator",
+    "text": "Tap on the rear-view mirror.",
+    "fa": "روی آینه وسط بزنید."
+  },
+  {
+    "id": "s04-tap-wing-mirror",
+    "speaker": "narrator",
+    "text": "Now tap on a wing mirror.",
+    "fa": "حالا روی یکی از آینه‌های بغل بزنید."
+  },
+  {
+    "id": "s06-find-horn",
+    "speaker": "narrator",
+    "text": "Here is a quick question about the car. Where is the horn? Tap on it.",
+    "fa": "یک سؤال کوتاه درباره ماشین: بوق کجاست؟ رویش بزنید."
+  },
+  {
+    "id": "s08-300-yards-right",
+    "speaker": "satnav",
+    "text": "In 300 yards, turn right.",
+    "fa": "۳۰۰ یارد جلوتر، به راست بپیچید."
+  },
+  {
+    "id": "s08-half-mile-ahead",
+    "speaker": "satnav",
+    "text": "Continue straight ahead for half a mile.",
+    "fa": "نیم مایل مستقیم ادامه دهید."
+  },
+  {
+    "id": "s09-emergency-warning",
+    "speaker": "examiner",
+    "text": "Shortly I'll ask you to do an emergency stop. When I say 'Stop', I'd like you to stop as quickly and safely as you can.",
+    "fa": "تا چند لحظه دیگر از شما می‌خواهم توقف اضطراری انجام دهید. وقتی گفتم «Stop»، لطفاً تا جایی که می‌شود سریع و ایمن بایستید."
+  },
+  {
+    "id": "s09-emergency-check",
+    "speaker": "narrator",
+    "text": "What is the examiner going to ask you to do?",
+    "fa": "ممتحن قرار است از شما چه بخواهد؟"
+  },
+  {
+    "id": "s10-report",
+    "speaker": "examiner",
+    "text": "You'll find all the details on your test report.",
+    "fa": "همه جزئیات در برگه گزارش امتحانتان آمده است."
+  },
+  {
+    "id": "s09-stop",
+    "speaker": "examiner",
+    "text": "Stop!",
+    "fa": "ایست!"
+  },
+  {
+    "id": "s09-tap-brake",
+    "speaker": "narrator",
+    "text": "Which pedal stops the car? Tap on it.",
+    "fa": "کدام پدال ماشین را نگه می‌دارد؟ رویش بزنید."
+  },
+  {
+    "id": "s09-tap-gear-stick",
+    "speaker": "narrator",
+    "text": "You need reverse gear now. What do you move to select it? Tap on it.",
+    "fa": "حالا دنده عقب لازم دارید. برای گرفتنش چه چیزی را حرکت می‌دهید؟ رویش بزنید."
+  },
+  {
+    "id": "s09-which-bay",
+    "speaker": "narrator",
+    "text": "Which parking bay can you use?",
+    "fa": "از کدام جای‌پارک می‌توانید استفاده کنید؟"
+  },
+  {
+    "id": "s09-drive-into-bay",
+    "speaker": "examiner",
+    "text": "I'd like you to drive forwards into a parking bay on your left or right.",
+    "fa": "لطفاً از جلو وارد یکی از جای‌پارک‌های سمت چپ یا راستتان شوید."
+  },
+  {
+    "id": "s09-tap-handbrake",
+    "speaker": "narrator",
+    "text": "You've finished parking. What holds the car still? Tap on it.",
+    "fa": "پارک تمام شد. چه چیزی ماشین را سر جایش نگه می‌دارد؟ رویش بزنید."
+  },
+  {
+    "id": "s09-how-far",
+    "speaker": "narrator",
+    "text": "How far do you need to reverse?",
+    "fa": "چقدر باید دنده عقب بروید؟"
+  },
+  {
+    "id": "s09-thank-you",
+    "speaker": "examiner",
+    "text": "Thank you. Drive on when you're ready.",
+    "fa": "ممنون. هر وقت آماده بودید، حرکت کنید."
+  },
+  {
+    "id": "s10-goodbye",
+    "speaker": "examiner",
+    "text": "Thank you very much. Goodbye.",
+    "fa": "خیلی ممنون. خدانگهدار."
+  },
+  {
+    "id": "find-boot",
+    "speaker": "narrator",
+    "text": "Show me the boot.",
+    "fa": "صندوق عقب را به من نشان بدهید."
+  },
+  {
+    "id": "find-wing-mirror",
+    "speaker": "narrator",
+    "text": "Show me a wing mirror.",
+    "fa": "یکی از آینه‌های بغل را به من نشان بدهید."
+  },
+  {
+    "id": "find-rear-view-mirror",
+    "speaker": "narrator",
+    "text": "Show me the rear-view mirror.",
+    "fa": "آینه وسط را به من نشان بدهید."
+  },
+  {
+    "id": "find-tyre-tread",
+    "speaker": "narrator",
+    "text": "Show me the tyre tread.",
+    "fa": "آج لاستیک را به من نشان بدهید."
+  },
+  {
+    "id": "find-front-demister",
+    "speaker": "narrator",
+    "text": "Show me the front demister.",
+    "fa": "بخارگیر شیشه جلو را به من نشان بدهید."
+  },
+  {
+    "id": "find-dipstick",
+    "speaker": "narrator",
+    "text": "Show me the dipstick.",
+    "fa": "گیج روغن را به من نشان بدهید."
+  },
+  {
+    "id": "find-fuel-gauge",
+    "speaker": "narrator",
+    "text": "Show me the fuel gauge.",
+    "fa": "آمپر بنزین را به من نشان بدهید."
+  },
+  {
+    "id": "find-exhaust-pipe",
+    "speaker": "narrator",
+    "text": "Show me the exhaust pipe.",
+    "fa": "لوله اگزوز را به من نشان بدهید."
+  },
+  {
+    "id": "find-battery",
+    "speaker": "narrator",
+    "text": "Show me the battery.",
+    "fa": "باتری را به من نشان بدهید."
   }
 ]

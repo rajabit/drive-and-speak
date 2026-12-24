@@ -1,0 +1,91 @@
+{
+  "id": "getting-ready",
+  "number": 4,
+  "title": "Getting ready to drive",
+  "titleFa": "آماده شدن برای رانندگی",
+  "setting": "driver-seat",
+  "examiner": "seated",
+  "start": "intro",
+  "nodes": {
+    "intro": {
+      "type": "clip",
+      "clipId": "car-park",
+      "waitForEnd": false,
+      "next": "comfortable"
+    },
+    "comfortable": {
+      "type": "say",
+      "lineId": "s04-make-comfortable",
+      "next": "take-time"
+    },
+    "take-time": {
+      "type": "say",
+      "lineId": "s04-take-your-time",
+      "next": "ask-belt"
+    },
+    "ask-belt": {
+      "type": "say",
+      "lineId": "seat-belt-1",
+      "next": "belt"
+    },
+    "belt": {
+      "type": "tap-part",
+      "partIds": ["seat-belt"],
+      "next": "ask-adjust"
+    },
+    "ask-adjust": {
+      "type": "say",
+      "lineId": "s04-adjust-seat-mirrors",
+      "next": "seat"
+    },
+    "seat": {
+      "type": "tap-part",
+      "partIds": ["driver-seat"],
+      "next": "ask-rear-view"
+    },
+    "ask-rear-view": {
+      "type": "say",
+      "lineId": "s04-tap-rear-view",
+      "next": "rear-view"
+    },
+    "rear-view": {
+      "type": "tap-part",
+      "partIds": ["rear-view-mirror"],
+      "next": "ask-wing"
+    },
+    "ask-wing": {
+      "type": "say",
+      "lineId": "s04-tap-wing-mirror",
+      "next": "wing"
+    },
+    "wing": {
+      "type": "tap-part",
+      "partIds": ["wing-mirror"],
+      "next": "ask-engine"
+    },
+    "ask-engine": {
+      "type": "say",
+      "lineId": "s04-start-engine",
+      "next": "engine"
+    },
+    "engine": {
+      "type": "tap-part",
+      "partIds": ["ignition"],
+      "next": "drive-on"
+    },
+    "drive-on": {
+      "type": "say",
+      "lineId": "s04-drive-on",
+      "next": "leave"
+    },
+    "leave": {
+      "type": "clip",
+      "clipId": "leaving",
+      "waitForEnd": true,
+      "next": "done"
+    },
+    "done": {
+      "type": "end"
+    }
+  }
+}

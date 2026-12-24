@@ -7,9 +7,49 @@
   "examiner": "standing",
   "start": "intro",
   "nodes": {
-    "intro": { "type": "clip", "clipId": "car-park", "waitForEnd": false, "next": "greet" },
-    "greet": { "type": "say", "lineId": "s01-are-you-here", "next": "reply" },
-    "reply": { "type": "speak", "promptId": "s01-here-for-test", "next": "done" },
-    "done": { "type": "end" }
+    "intro": {
+      "type": "clip",
+      "clipId": "car-park",
+      "waitForEnd": false,
+      "next": "greet"
+    },
+    "greet": {
+      "type": "say",
+      "lineId": "s01-are-you-here",
+      "next": "reply"
+    },
+    "reply": {
+      "type": "speak",
+      "promptId": "s01-here-for-test",
+      "next": "ask-licence"
+    },
+    "ask-licence": {
+      "type": "say",
+      "lineId": "s01-driving-licence",
+      "next": "show-licence"
+    },
+    "show-licence": {
+      "type": "speak",
+      "promptId": "s01-show-licence",
+      "next": "ask-name"
+    },
+    "ask-name": {
+      "type": "say",
+      "lineId": "s01-full-name",
+      "next": "give-name"
+    },
+    "give-name": {
+      "type": "speak",
+      "promptId": "s01-confirm-name",
+      "next": "thanks"
+    },
+    "thanks": {
+      "type": "say",
+      "lineId": "s01-thank-you",
+      "next": "done"
+    },
+    "done": {
+      "type": "end"
+    }
   }
 }
