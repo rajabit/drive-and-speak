@@ -313,6 +313,22 @@ describe('chance and results', () => {
   })
 })
 
+describe('the events of a whole test', () => {
+  const listen = (run: Run) => {
+    const game = play([talk], { run })
+    game.send({ type: 'CONTINUE' })
+    game.send({ type: 'LINE_ENDED' })
+    game.send({ type: 'ANSWERED', result: GOOD })
+    return game.record.mock.calls[0]?.[0]
+  }
+
+  it('carry its id, and those of a practised scene do not', () => {
+    const test = { id: '1', mode: 'test' } as const
+    expect(listen(startRun([talk], [], test))).toMatchObject({ test })
+    expect(listen(startRun([talk]))).not.toHaveProperty('test')
+  })
+})
+
 describe('leaving and coming back', () => {
   const saved = (run: Run): Run => JSON.parse(JSON.stringify(run))
 

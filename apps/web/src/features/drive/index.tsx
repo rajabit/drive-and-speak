@@ -87,7 +87,10 @@ export default function Drive() {
         mode={wanted === 'test' || wanted === 'learning' ? wanted : null}
         saved={saved}
         onResume={() => saved && setScreen(play(saved.mode, saved.run))}
-        onStart={(mode) => setScreen(play(mode, startRun(scenes, askedQuestions())))}
+        onStart={(mode) => {
+          const test = { id: String(Date.now()), mode }
+          setScreen(play(mode, startRun(scenes, askedQuestions(), test)))
+        }}
         onPractise={practise}
       />
     </main>

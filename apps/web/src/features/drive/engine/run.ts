@@ -10,6 +10,8 @@ import type {
 
 /** Where the learner is in a test. Plain data, so it can be saved and carried on later. */
 export type Run = {
+  /** Marks what the learner does as part of one whole test. Null when practising one scene. */
+  test: LearningEvent['test'] | null
   sceneIds: string[]
   sceneIndex: number
   nodeId: string
@@ -49,11 +51,16 @@ export const freshQuestion = {
   answered: false,
 } satisfies Partial<Run>
 
-export function startRun(scenes: readonly Scene[], askedIds: string[] = []): Run {
+export function startRun(
+  scenes: readonly Scene[],
+  askedIds: string[] = [],
+  test: Run['test'] = null,
+): Run {
   const [first] = scenes
   if (!first) throw new Error('A run needs at least one scene')
   return {
     ...freshQuestion,
+    test,
     sceneIds: scenes.map((scene) => scene.id),
     sceneIndex: 0,
     nodeId: first.start,

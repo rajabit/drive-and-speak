@@ -31,7 +31,7 @@ export function createWebXrEngine({ emulate }: { emulate: boolean }): ArEngine {
     domOverlay: emulate ? true : 'required',
     hitTest: 'required',
     // The library looks up controllers on another site by default. Phones have none; never ask.
-    baseAssetPath: `${location.origin}/`,
+    baseAssetPath: new URL('/xr/', location.origin).href,
     // Everything else belongs to headsets.
     controller: false,
     hand: false,

@@ -69,7 +69,11 @@ export function createDriveMachine(deps: DriveDeps) {
       follow: assign(({ context }) => follow(context)),
       forgetLine: assign({ lineId: null }),
       record: enqueueActions(({ enqueue, context }, event: NewLearningEvent) => {
-        const scoped = { ...event, sceneId: sceneOf(context, deps).id }
+        const scoped = {
+          ...event,
+          sceneId: sceneOf(context, deps).id,
+          ...(context.test && { test: context.test }),
+        }
         enqueue.assign({ events: [...context.events, { ...scoped, at: deps.now() }] })
         enqueue(() => deps.record(scoped))
       }),

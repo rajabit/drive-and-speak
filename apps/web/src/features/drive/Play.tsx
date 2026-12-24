@@ -4,6 +4,7 @@ import { useActorRef, useSelector } from '@xstate/react'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useProgress } from '../../progress/store'
 import { Button } from '../../ui/Button'
+import { LPlate } from '../../ui/LPlate'
 import { useLocale } from '../../ui/locale'
 import { SignPlate } from '../../ui/SignPlate'
 import { startGyroscope, useCountdown, usePageHidden } from './browser'
@@ -21,7 +22,6 @@ import {
 } from './engine/run'
 import { Hud } from './hud/Hud'
 import { IconButton } from './hud/IconButton'
-import { LPlate } from './hud/LPlate'
 import { INCORRECT_LINE, useHud } from './hud/useHud'
 import { saveAskedQuestions, saveRun } from './saved'
 import type { LookHandle } from './scene/LookAround'
@@ -244,7 +244,7 @@ export function Play({ mode, start, practice, vr, onLeave, onFinished }: Props) 
           {t('scene')} {count(scene.number)} {t('of')} {count(scenes.length)}
         </p>
         <span className="grow" />
-        {rules.instantFeedback && <LPlate label={t('learnerPlate')} />}
+        {rules.instantFeedback && <LPlate />}
       </header>
 
       <div className="pointer-events-none absolute end-3 top-18 grid justify-items-end gap-2 *:pointer-events-auto">

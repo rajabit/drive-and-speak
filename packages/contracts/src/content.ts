@@ -96,7 +96,7 @@ export const ClipSchema = z.object({
   /** Stand-in until real footage exists. */
   placeholder: z.boolean(),
   loop: z.boolean(),
-  /** Compass turn in degrees so the road ahead sits at the car's +Z. */
+  /** Degrees to turn so the road ahead sits at the car's +Z. Positive looks further right in the picture. */
   yawOffset: z.number(),
   description: z.string(),
 })

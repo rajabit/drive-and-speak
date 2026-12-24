@@ -24,7 +24,6 @@ export const useStrings = defineStrings({
   leave: { fa: 'خروج', en: 'Leave' },
   start: { fa: 'شروع', en: 'Start' },
   loading: { fa: 'در حال آماده‌سازی خودرو…', en: 'Getting the car ready…' },
-  learnerPlate: { fa: 'حالت یادگیری', en: 'Learning' },
 
   listenExaminer: { fa: 'به ممتحن گوش کنید.', en: 'Listen to the examiner.' },
   listenSatNav: { fa: 'به مسیریاب گوش کنید.', en: 'Listen to the sat nav.' },

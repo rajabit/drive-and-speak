@@ -2,8 +2,8 @@ import { scenes } from '@ds/content'
 import type { DriveMode, Scene } from '@ds/contracts'
 import { Link } from 'react-router'
 import { Button } from '../../ui/Button'
+import { LPlate } from '../../ui/LPlate'
 import { useLocale } from '../../ui/locale'
-import { LPlate } from './hud/LPlate'
 import type { SavedRun } from './saved'
 import { useStrings } from './strings'
 
@@ -52,7 +52,7 @@ export function StartSheet({ mode, saved, onResume, onStart, onPractise }: Props
       {mode !== 'test' && (
         <section className="grid gap-3">
           <div className="flex items-center gap-3">
-            <LPlate label={t('learnerPlate')} />
+            <LPlate />
             <p>{t('learnAbout')}</p>
           </div>
           <Button tone={savedScene ? 'plain' : 'main'} onClick={() => onStart('learning')}>
