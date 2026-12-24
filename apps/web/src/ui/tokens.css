@@ -8,7 +8,7 @@
   --color-motorway: #1f5fa8; /* motorway blue: information and links */
   --color-stop: #c8202f; /* regulatory red: L-plate, recording, wrong answers */
   --color-tarmac: #24282d; /* road surface: text */
-  --color-kerb: #6b747c;
+  --color-kerb: #50585f; /* quiet text; dark enough on overcast */
   --color-paint: #ffffff; /* road paint: plates */
   --color-overcast: #dfe6ea; /* sky: page background */
   --font-sans: "Hanken Grotesk Variable", "Estedad Variable", system-ui, sans-serif;
@@ -21,8 +21,13 @@ html {
   color: var(--color-tarmac);
   background: var(--color-overcast);
 }
-html:lang(fa) {
+/* Set per element: English inside the Persian page keeps the sign lettering, and the reverse. */
+:lang(en) {
+  font-family: var(--font-sans);
+}
+:lang(fa) {
   font-family: var(--font-fa);
+  letter-spacing: 0;
 }
 html,
 body,
@@ -33,11 +38,59 @@ body,
   outline: 3px solid var(--color-motorway);
   outline-offset: 3px;
 }
+/* On green the focus ring is route-number yellow. */
+.on-green :focus-visible {
+  outline-color: var(--color-number);
+}
+
+/* The one broken white line down the middle of a road. */
+.road {
+  background: linear-gradient(
+      var(--color-paint) 0 0.9rem,
+      transparent 0.9rem 1.6rem
+    )
+    top center / 0.2rem 1.6rem repeat-y var(--color-tarmac);
+}
+
+/* Passing the test: the L-plate is pulled off from one corner and drops away. */
+@keyframes peel {
+  30% {
+    transform: rotate(-4deg) skew(-6deg, -2deg);
+  }
+  65% {
+    transform: translate(0.4rem, -0.6rem) rotate(9deg) scale(1.04);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(1.5rem, 3rem) rotate(38deg) scale(0.85);
+    opacity: 0;
+  }
+}
+.peel {
+  transform-origin: bottom left;
+  animation: peel 1.4s 0.6s cubic-bezier(0.5, 0, 0.75, 0.4) forwards;
+}
+
+@media print {
+  html {
+    background: var(--color-paint);
+    font-size: 12px;
+  }
+  * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .no-print,
+  .peel {
+    display: none !important;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
   ::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
   }
 }

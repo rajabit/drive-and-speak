@@ -1,0 +1,57 @@
+import { defineStrings } from '../../ui/locale'
+
+export const useStrings = defineStrings({
+  title: { fa: 'تمرین', en: 'Practice' },
+  loading: { fa: 'در حال آماده کردن سؤال‌ها…', en: 'Getting your questions ready…' },
+  empty: { fa: 'هنوز سؤالی آماده نیست.', en: 'There are no questions yet.' },
+  findPart: { fa: 'این قطعه را روی ماشین لمس کنید.', en: 'Tap this part on the car.' },
+  command: {
+    fa: 'گوش کنید و روی ماشین انجامش دهید.',
+    en: 'Listen, then do it on the car.',
+  },
+  fillGap: { fa: 'جای خالی را پر کنید.', en: 'Fill the gap.' },
+  pronounce: { fa: 'گوش کنید و جمله را تکرار کنید.', en: 'Listen, then say the sentence.' },
+  namePart: {
+    fa: 'به قطعه‌ی مشخص‌شده چه می‌گویند؟',
+    en: 'What is the highlighted part called?',
+  },
+  blank: { fa: 'جای خالی', en: 'blank' },
+  listen: { fa: 'دوباره بشنوید', en: 'Listen again' },
+  showWords: { fa: 'نوشته را نشان بده', en: 'Show the words' },
+  dragCar: { fa: 'برای چرخاندن ماشین، انگشت‌تان را بکشید.', en: 'Drag to turn the car.' },
+  dragSeat: { fa: 'برای نگاه کردن به اطراف، بکشید.', en: 'Drag to look around.' },
+  right: { fa: 'درست است.', en: "That's right." },
+  wrong: { fa: 'این نبود. پاسخ درست:', en: 'Not that one. The answer is' },
+  youTapped: { fa: 'چیزی که لمس کردید:', en: 'You tapped' },
+  tapShown: { fa: 'حالا قطعه‌ی مشخص‌شده را لمس کنید.', en: 'Now tap the highlighted part.' },
+  chooseAgain: { fa: 'حالا همان را انتخاب کنید.', en: 'Now choose it.' },
+  answerTag: { fa: 'پاسخ درست', en: 'Answer' },
+  wrongTag: { fa: 'نادرست', en: 'Wrong' },
+  wellSaid: { fa: 'خیلی خوب گفتید.', en: 'Well said.' },
+  sayAgain: {
+    fa: 'یک بار دیگر گوش کنید و آرام‌تر بگویید.',
+    en: 'Listen once more and say it more slowly.',
+  },
+  skip: { fa: 'رد کردن این سؤال', en: 'Skip this question' },
+  next: { fa: 'سؤال بعد', en: 'Next question' },
+  finish: { fa: 'دیدن نتیجه', en: 'See the result' },
+  carLoading: { fa: 'ماشین دارد می‌آید…', en: 'Bringing the car…' },
+  carFailed: {
+    fa: 'ماشین بار نشد. صفحه را دوباره باز کنید.',
+    en: "The car didn't load. Reload the page.",
+  },
+  carLabel: { fa: 'ماشین سه‌بعدی', en: '3D car' },
+  firstTime: { fa: 'پاسخ درست در بار اول', en: 'right first time' },
+  outOf: { fa: 'از', en: 'out of' },
+  practiseThese: { fa: 'این کلمه‌ها را دوباره ببینید', en: 'Look at these words again' },
+  allRight: {
+    fa: 'همه را همان بار اول درست گفتید. عالی بود!',
+    en: 'You got every one first time. Brilliant!',
+  },
+  keepGoing: {
+    fa: 'هر دور تمرین، کلمه‌ها را ماندگارتر می‌کند.',
+    en: 'Every round makes the words stick better.',
+  },
+  again: { fa: 'یک دور دیگر', en: 'Another round' },
+  report: { fa: 'دیدن کارنامه', en: 'See your report' },
+})

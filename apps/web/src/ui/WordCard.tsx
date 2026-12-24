@@ -18,12 +18,14 @@ export function WordCard({ word, children }: { word: VocabularyItem; children?: 
   return (
     <section className="grid gap-3">
       <SignPlate>
-        <h2 className="text-3xl">{word.word}</h2>
-        <p className="font-normal">{word.ipa}</p>
-        <p lang="fa" dir="rtl">
+        <div className="flex flex-wrap items-baseline gap-x-3">
+          <h2 className="text-4xl leading-tight font-bold wrap-anywhere">{word.word}</h2>
+          <p className="text-lg font-normal text-kerb">/{word.ipa}/</p>
+        </div>
+        <p lang="fa" dir="rtl" className="text-end text-xl">
           {word.meaningFa}
         </p>
-        <p className="mt-2 font-normal">{line(sentenceId).text}</p>
+        <p className="mt-2 text-lg leading-snug font-normal">{line(sentenceId).text}</p>
       </SignPlate>
       <div className="flex flex-wrap gap-2">
         <Button tone="plain" onClick={() => playLine(word.wordLineId)}>
