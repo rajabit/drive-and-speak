@@ -25,7 +25,7 @@ export function ArOverlay({ engine, children }: { engine: ArEngine; children: Re
 
   return (
     <div className="pointer-events-none fixed inset-0 flex flex-col justify-between gap-4 p-4 *:pointer-events-auto">
-      <div data-solid className="flex flex-wrap items-start justify-between gap-2">
+      <div data-solid className="flex shrink-0 flex-wrap items-start justify-between gap-2">
         <Button tone="plain" onClick={engine.stop}>
           {t('exit')}
         </Button>
@@ -49,13 +49,13 @@ export function ArOverlay({ engine, children }: { engine: ArEngine; children: Re
           </Button>
         )}
       </div>
-      <div className="mx-auto grid w-full max-w-md gap-3">
+      <div className="mx-auto flex min-h-0 w-full max-w-md flex-col gap-3">
         {(!children || advice === 'lost') && (
           <p role="status" className="rounded-plate bg-paint px-4 py-3 text-center text-lg">
             {t(advice)}
           </p>
         )}
-        <div data-solid aria-live="polite">
+        <div data-solid aria-live="polite" className="min-h-0 overflow-y-auto p-1 empty:p-0">
           {phase === 'placed' && children}
         </div>
       </div>

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { Mesh, MeshStandardMaterial, Quaternion } from 'three'
+import { Box3, Mesh, MeshStandardMaterial, Quaternion } from 'three'
 import { type GLTF, GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { Car, partOf } from './Car'
@@ -48,6 +48,14 @@ describe('Car', () => {
     car.update(1 / 60)
     expect(bonnetTurn()).toBeLessThan(halfway)
     expect(bonnetTurn()).toBeGreaterThan(halfway / 2)
+  })
+
+  it('knows how high the bonnet reaches, without leaving it open', () => {
+    const [bonnet] = car.partObjects('bonnet')
+    if (!bonnet) throw new Error('No bonnet')
+    expect(bonnetTurn()).toBeCloseTo(0)
+    const closedTop = new Box3().setFromObject(bonnet).max.y
+    expect(car.sweepOf(bonnet).max.y).toBeGreaterThan(closedTop + 0.3)
   })
 
   it('finds the part a tapped mesh belongs to', () => {

@@ -73,6 +73,21 @@ describe('pickPart', () => {
     expect(pickPart(car, camera, tapNear(camera, 'door', 0, 20), view)).toBe('door')
   })
 
+  it('keeps the bonnet when its middle is tapped, though the wipers are just behind it', () => {
+    const camera = cameraAt(new Vector3(-9.3, 3.5, 10.5), new Vector3(0, 0.75, 0), 40)
+    expect(pickPart(car, camera, tapNear(camera, 'bonnet', 0, 0), view)).toBe('bonnet')
+  })
+
+  it('finds a headlight behind its lamp', () => {
+    const camera = cameraAt(new Vector3(-9.3, 3.5, 10.5), new Vector3(0, 0.75, 0), 40)
+    const [left, right] = car.partObjects('headlight')
+    for (const node of [left, right]) {
+      if (!node) throw new Error('No headlight')
+      const { x, y } = new Box3().setFromObject(node).getCenter(new Vector3()).project(camera)
+      expect(pickPart(car, camera, new Vector2(x, y), view)).toBe('headlight')
+    }
+  })
+
   it('does not reach through the car to a part on the other side', () => {
     // Straight behind the bonnet, hidden by it.
     const camera = cameraAt(new Vector3(0, 6, 1.42), middleOf('engine-oil'), 40)

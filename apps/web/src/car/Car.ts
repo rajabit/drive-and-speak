@@ -68,6 +68,7 @@ export class Car {
   private readonly openParts = new Set<PartId>()
   private readonly beforeHighlight = new Map<Mesh, Material | Material[]>()
   private readonly outlines: Mesh[] = []
+  private readonly swept = new Map<Object3D, Box3>()
   private clock = 0
   /** Size of the closed car, in car space. */
   readonly bounds: Box3
@@ -94,6 +95,21 @@ export class Car {
       action.clampWhenFinished = true
       this.actions.set(id, action)
     }
+    this.measureSweeps()
+  }
+
+  /** Boxes round each part, closed and open together, in car space. */
+  private measureSweeps() {
+    for (const [, node] of this.eachPart()) this.swept.set(node, new Box3().setFromObject(node))
+    for (const [id, action] of this.actions) {
+      action.play()
+      action.time = action.getClip().duration
+      this.mixer.update(0)
+      this.scene.updateMatrixWorld(true)
+      for (const node of this.partObjects(id)) this.swept.get(node)?.expandByObject(node)
+      action.stop()
+    }
+    this.scene.updateMatrixWorld(true)
   }
 
   private addLamp(id: LightId, node: Object3D) {
@@ -216,6 +232,16 @@ export class Car {
 
   partObjects(id: PartId): readonly Object3D[] {
     return this.parts.get(id) ?? []
+  }
+
+  /** The room a part takes up in car space, wherever it is in its movement. */
+  sweepOf(node: Object3D): Box3 {
+    return this.swept.get(node) ?? this.bounds
+  }
+
+  /** Lamps sit in front of the part they belong to, but are not inside it. */
+  isLamp(object: Object3D) {
+    return object instanceof Mesh && this.lampMeshes.has(object)
   }
 
   /** Every tappable node with its part; parts such as the tyres have several. */

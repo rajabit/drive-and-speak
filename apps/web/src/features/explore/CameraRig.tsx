@@ -2,7 +2,7 @@ import { PARTS, type PartId } from '@ds/contracts'
 import { CameraControls, CameraControlsImpl } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
-import { Box3, MathUtils, type PerspectiveCamera, Vector3 } from 'three'
+import { Box3, MathUtils, type Object3D, type PerspectiveCamera, Vector3 } from 'three'
 import { exitDistance } from '../../car/bounds'
 import type { Car } from '../../car/Car'
 import { fitDistance, type Inset, seatFov, sideOf } from './camera'
@@ -78,7 +78,7 @@ export function CameraRig({ car, shot, inset, reducedMotion }: Props) {
         car.anchor('driver-eye', at)
         // Down a little: the controls matter more here than the sky.
         direction.set(0, -0.3, 1)
-        const part = shot.part && centreOf(car, shot.part, at)
+        const part = shot.part && nearest(car, shot.part, at)?.centre
         if (part) {
           if (part.distanceTo(at) < TOO_CLOSE)
             car.anchor('examiner-seat', at).setY(car.anchor('driver-eye', target).y)
@@ -114,15 +114,18 @@ export function CameraRig({ car, shot, inset, reducedMotion }: Props) {
           // Never lower than the point it turns about, which is above the ground.
           rig.maxPolarAngle = Math.PI / 2
           car.bounds.getCenter(at)
-          const part = shot.part && centreOf(car, shot.part, camera.position)
-          if (part) sideOf(car.bounds, part, direction)
+          const part = shot.part && nearest(car, shot.part, camera.position)
+          if (part) sideOf(car.bounds, part.centre, direction)
           else car.anchor('view-exterior', direction).sub(at).normalize()
           const whole = fitDistance(car.bounds, at, direction, tanX, tanY) * 1.05
           rig.maxDistance = whole * 1.5
           distance = whole
           if (part) {
-            car.bounds.clampPoint(part, at)
-            distance = Math.min(whole, exitDistance(car.bounds, at, direction) + 1.8)
+            car.bounds.clampPoint(part.centre, at)
+            // Room for a door or the boot lid once it is open.
+            const roomy = fitDistance(car.sweepOf(part.node), at, direction, tanX, tanY) * 1.1
+            const close = exitDistance(car.bounds, at, direction) + 1.8
+            distance = Math.min(whole, Math.max(close, roomy))
           }
         }
         position.copy(at).addScaledVector(direction, distance)
@@ -203,12 +206,12 @@ function approach(from: number, to: number, rate: number, seconds: number, close
 }
 
 const box = new Box3()
-/** Middle of a part. Of the four tyres or two mirrors, the one nearest to `near`. */
-function centreOf(car: Car, id: PartId, near: Vector3): Vector3 | null {
-  let best: Vector3 | null = null
+/** Of the four tyres or two mirrors, the one nearest to `eye`. */
+function nearest(car: Car, id: PartId, eye: Vector3) {
+  let best: { node: Object3D; centre: Vector3 } | null = null
   for (const node of car.partObjects(id)) {
     const centre = box.setFromObject(node).getCenter(new Vector3())
-    if (!best || centre.distanceTo(near) < best.distanceTo(near)) best = centre
+    if (!best || centre.distanceTo(eye) < best.centre.distanceTo(eye)) best = { node, centre }
   }
   return best
 }

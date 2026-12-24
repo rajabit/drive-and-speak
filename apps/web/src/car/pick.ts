@@ -46,7 +46,7 @@ function isSeeThrough(object: Object3D) {
 function firstHit(car: Car) {
   return raycaster
     .intersectObject(car.scene, true)
-    .find(({ object }) => partOf(object) || !isSeeThrough(object))
+    .find(({ object }) => partOf(object) || !(car.isLamp(object) || isSeeThrough(object)))
 }
 
 function screenRect(object: Object3D, camera: Camera, width: number, height: number): Rect | null {
@@ -84,8 +84,8 @@ function isInSight({ id, centre }: Target, car: Car) {
 
 /**
  * The part meant by a tap at `point` (-1 to 1 across the view). What lies exactly
- * under the finger wins if it is small itself; on a large part, a small one close
- * by wins, because nobody hits a 5 cm switch exactly.
+ * under the finger wins if it is small itself, or if the finger is on its middle.
+ * Otherwise a small part close by wins, because nobody hits a 5 cm switch exactly.
  */
 export function pickPart(
   car: Car,
@@ -100,10 +100,12 @@ export function pickPart(
   const y = ((1 - point.y) / 2) * view.height
 
   const under = hit ? partOf(hit.object) : null
+  let fromMiddle = Infinity
   if (hit && under) {
     const node = car.partObjects(under).find((part) => isWithin(hit.object, part))
     const rect = node && screenRect(node, camera, view.width, view.height)
     if (rect && size(rect) < reach * 2) return under
+    fromMiddle = (rect && distanceIfReached(rect, x, y, reach)) ?? Infinity
   }
 
   const near: (Target & { distance: number })[] = []
@@ -111,7 +113,8 @@ export function pickPart(
     const rect = screenRect(node, camera, view.width, view.height)
     if (!rect || !needsHelp(rect, reach)) continue
     const distance = distanceIfReached(rect, x, y, reach)
-    if (distance !== null) near.push({ id, rect, distance, centre: box.getCenter(new Vector3()) })
+    if (distance === null || distance > fromMiddle) continue
+    near.push({ id, rect, distance, centre: box.getCenter(new Vector3()) })
   }
   near.sort((a, b) => a.distance - b.distance)
   return near.find((target) => isInSight(target, car))?.id ?? under

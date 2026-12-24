@@ -47,7 +47,14 @@ export function createWebXrEngine({ emulate }: { emulate: boolean }): ArEngine {
     enterGrantedSession: false,
   })
   const overlay = store.getState().domOverlayRoot as HTMLElement
-  if (emulate) Object.assign(window, { arEmulator: () => store.getState().emulator })
+  if (emulate) {
+    // Its control panels fail with our version of three.js and would stop every frame.
+    store.subscribe(({ emulator }) => {
+      if (emulator?.devui) emulator.devui.render = () => {}
+    })
+    // Without panels, move the emulated headset from the console.
+    Object.assign(window, { arEmulator: () => store.getState().emulator })
+  }
   let leaving = false
 
   store.onSessionEnd(() => {

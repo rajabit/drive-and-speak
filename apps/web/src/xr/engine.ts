@@ -26,7 +26,11 @@ export type ArEngine = {
   overlay: HTMLElement
 }
 
-/** Tries the AR code on a computer: open /explore?emulate-ar while developing. */
+/**
+ * Tries the AR code on a computer: open /explore?emulate-ar while developing, then
+ * drive the headset with `arEmulator()` in the console. A browser that has its own
+ * `navigator.xr` uses that instead, unless a script deletes it before the page loads.
+ */
 const emulated = () => import.meta.env.DEV && new URLSearchParams(location.search).has('emulate-ar')
 
 /** Headsets have WebXR too, but no way to show the word card over the camera picture. */
@@ -35,6 +39,12 @@ const isAndroidPhone = () =>
 
 let search: Promise<ArEngine | null> | undefined
 
+/**
+ * iPhones have no WebXR, so they get the ordinary viewer. `@8thwall/engine-binary`
+ * 1.0.0 could become a second engine here: it starts under the site's security
+ * headers, but whether it finds a floor can only be judged on a real iPhone, and its
+ * closed licence (attribution on screen, may be withdrawn) needs the owner's consent.
+ */
 async function findArEngine(): Promise<ArEngine | null> {
   const supported =
     emulated() ||

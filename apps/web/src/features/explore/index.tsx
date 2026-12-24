@@ -124,7 +124,7 @@ export default function Explore() {
         <div
           ref={card}
           aria-live="polite"
-          className="w-full max-w-md landscape:absolute landscape:end-4 landscape:bottom-4 landscape:max-h-[calc(100dvh-6rem)] landscape:w-80 landscape:overflow-y-auto"
+          className="max-h-[calc(100dvh-10rem)] w-full max-w-md overflow-y-auto p-1 empty:p-0 landscape:absolute landscape:end-3 landscape:bottom-2 landscape:max-h-[calc(100dvh-5rem)] landscape:w-82"
         >
           {!inAr && partCard}
         </div>
