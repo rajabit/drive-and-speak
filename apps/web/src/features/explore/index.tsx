@@ -9,6 +9,7 @@ import { playLine, stopLine } from '../../audio/playLine'
 import type { Car } from '../../car/Car'
 import { CarModel } from '../../car/CarModel'
 import { Button } from '../../ui/Button'
+import { LPlate } from '../../ui/LPlate'
 import { useDocumentLocale } from '../../ui/locale'
 import { ArOverlay, ArProblemNote } from '../../xr/ArOverlay'
 import { useArEngine } from '../../xr/engine'
@@ -105,12 +106,15 @@ export default function Explore() {
         hidden={inAr}
         className="pointer-events-none absolute inset-x-0 top-0 flex flex-wrap items-start justify-between gap-2 p-4 *:pointer-events-auto"
       >
-        <Link
-          to="/"
-          className="grid min-h-12 place-items-center rounded-plate bg-paint px-4 text-lg font-semibold ring-2 ring-tarmac"
-        >
-          {t('back')}
-        </Link>
+        <div className="flex items-center gap-3">
+          <Link
+            to="/"
+            className="grid min-h-12 place-items-center rounded-plate bg-paint px-4 text-lg font-semibold ring-2 ring-tarmac"
+          >
+            {t('back')}
+          </Link>
+          <LPlate />
+        </div>
         <PartsList onChoose={chooseFromList} />
         {car && engine && !arFails && <Button onClick={engine.start}>{t('startAr')}</Button>}
         <ArProblemNote />
