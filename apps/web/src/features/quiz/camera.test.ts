@@ -27,6 +27,11 @@ describe('viewFor', () => {
     expect(distance(view)).toBeLessThan(distance(whole))
   })
 
+  it('crouches for a part under the car', () => {
+    const view = viewFor('exterior', outside, [0.48, 0.21, -1.97], 1)
+    expect(view.position[1]).toBeCloseTo(view.target[1])
+  })
+
   it('leans away from a part at the shoulder', () => {
     const headRestraint: Point = [-0.37, 1.18, -0.36]
     const view = viewFor('interior', eye, headRestraint, 1)

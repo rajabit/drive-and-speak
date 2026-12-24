@@ -30,7 +30,7 @@ export function WordCard({ word, close, children }: Props) {
             <h2 className="text-3xl leading-tight font-bold wrap-anywhere min-[24rem]:text-4xl">
               {word.word}
             </h2>
-            <p className="text-lg font-normal text-kerb">/{word.ipa}/</p>
+            <p className="text-lg font-normal wrap-anywhere text-kerb">/{word.ipa}/</p>
           </div>
           <p className="text-lg leading-snug font-normal">{word.meaningEn}</p>
           <p className="mt-2 text-lg leading-snug font-normal text-kerb">

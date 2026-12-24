@@ -1,15 +1,17 @@
 import { PART_IDS, type PartId, partSpec, ZONES } from '@ds/contracts'
-import { useRef } from 'react'
+import { type RefObject, useRef } from 'react'
 import { Button } from '../../ui/Button'
 import { partWord } from '../../ui/words'
 import { t } from './strings'
 
+type Props = { opener: RefObject<HTMLButtonElement | null>; onChoose(id: PartId): void }
+
 /** Every part by name: for finding one, and for learners who cannot tap the car. */
-export function PartsList({ onChoose }: { onChoose(id: PartId): void }) {
+export function PartsList({ opener, onChoose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   return (
     <>
-      <Button tone="plain" onClick={() => dialog.current?.showModal()}>
+      <Button ref={opener} tone="plain" onClick={() => dialog.current?.showModal()}>
         {t('parts')}
       </Button>
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: a click beside the list closes it; the keyboard has Escape */}

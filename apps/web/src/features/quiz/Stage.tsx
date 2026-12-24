@@ -46,8 +46,11 @@ function Rig({ car, questionId, part, aim, highlight }: Props) {
     // Left and right copies would average to the middle of the car: aim at the first.
     const [first] = model.partObjects(part)
     if (first) box.setFromObject(first)
-    const centre = aim && !box.isEmpty() ? (box.getCenter(new Vector3()).toArray() as Point) : null
-    const view = viewFor(zone, anchor, centre, width / height)
+    const middle = box.getCenter(new Vector3())
+    // Of the exhaust, which runs along under the car, only the end shows: at the back, to one side.
+    if (part === 'exhaust-pipe') middle.set(box.max.x, middle.y, box.min.z)
+    const shown = aim && !box.isEmpty() ? (middle.toArray() as Point) : null
+    const view = viewFor(zone, anchor, shown, width / height)
     camera.position.set(...view.position)
     camera.fov = view.fov
     camera.near = 0.05

@@ -9,6 +9,8 @@ const MIN_VIEWING = 0.7
 /** How much of the usual distance to keep when showing one part. */
 const AIM_REACH = { exterior: 0.75, 'engine-bay': 0.75 }
 const AIM_PULL = { exterior: 0.5, 'engine-bay': 1 }
+/** Height in metres below which the bumpers hide a part from someone standing. */
+const UNDER_THE_CAR = 0.25
 
 /**
  * Where the camera stands for a question.
@@ -44,6 +46,8 @@ export function viewFor(zone: Zone, anchor: Point, aim: Point | null, aspect: nu
     // Walk round to the side of the car the part is on.
     if (Math.abs(aim[0]) > 0.3) x = Math.abs(x) * Math.sign(aim[0])
     if (aim[2] < -0.5) z = -Math.abs(z)
+    // Crouch for a part that is tucked under the car.
+    if (aim[1] < UNDER_THE_CAR) y = centre[1]
   }
   // To show a part, look straight at it from closer up, so a small one can be seen and tapped.
   // Not all the way: the part should be near the middle with the rest of the car around it.

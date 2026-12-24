@@ -42,7 +42,6 @@ test('a part can be chosen from the list instead of tapping @wide', async ({ pag
 })
 
 test('the bonnet view chosen while the car is loading opens the bonnet', async ({ page }) => {
-  test.fail(true, 'Bug: the view is selected, but the bonnet stays shut once the car arrives')
   let arrive = () => {}
   const held = new Promise<void>((resolve) => {
     arrive = resolve

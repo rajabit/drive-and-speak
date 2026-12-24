@@ -4,6 +4,7 @@ import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { unlockSound } from './audio/player'
+import { NoSuchPage, PageBoundary } from './ui/Fault'
 
 // Each area loads on demand, so the home screen does not wait for three.js.
 const Home = lazy(() => import('./features/home'))
@@ -20,15 +21,18 @@ unlockSound()
 createRoot(root).render(
   <StrictMode>
     <BrowserRouter>
-      <Suspense fallback={null}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/explore" element={<Explore />} />
-          <Route path="/quiz" element={<Quiz />} />
-          <Route path="/drive" element={<Drive />} />
-          <Route path="/report" element={<Report />} />
-        </Routes>
-      </Suspense>
+      <PageBoundary>
+        <Suspense fallback={null}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/explore" element={<Explore />} />
+            <Route path="/quiz" element={<Quiz />} />
+            <Route path="/drive" element={<Drive />} />
+            <Route path="/report" element={<Report />} />
+            <Route path="*" element={<NoSuchPage />} />
+          </Routes>
+        </Suspense>
+      </PageBoundary>
     </BrowserRouter>
   </StrictMode>,
 )

@@ -67,6 +67,11 @@ export default function Explore() {
     setShot({ view })
   }
 
+  // The engine bay can be chosen while the car is still on its way.
+  useEffect(() => {
+    if (shot.view === 'engine') car?.setOpen('bonnet', true)
+  }, [car])
+
   useEffect(() => {
     const id = asked.current
     if (!car || !id) return
@@ -75,7 +80,13 @@ export default function Explore() {
   })
 
   const highlight = useMemo(() => (picked ? [picked] : []), [picked])
-  const partCard = picked && <PartCard id={picked} onClose={() => setPicked(null)} />
+  const partsButton = useRef<HTMLButtonElement>(null)
+  function closeCard() {
+    setPicked(null)
+    // The Close button goes with the card. Without this the keyboard would start again at the top.
+    partsButton.current?.focus()
+  }
+  const partCard = picked && <PartCard id={picked} onClose={closeCard} />
 
   return (
     <main className="relative h-dvh overflow-hidden bg-overcast">
@@ -123,7 +134,7 @@ export default function Explore() {
           </Link>
           <LPlate />
         </div>
-        <PartsList onChoose={chooseFromList} />
+        <PartsList opener={partsButton} onChoose={chooseFromList} />
         {car && engine && !arFails && <Button onClick={engine.start}>{t('startAr')}</Button>}
         <ArProblemNote />
       </header>
@@ -131,19 +142,19 @@ export default function Explore() {
       <div
         ref={dock}
         hidden={inAr}
-        className="pointer-events-none absolute inset-x-0 bottom-0 grid justify-items-center gap-3 p-4 *:pointer-events-auto landscape:justify-items-start"
+        className="pointer-events-none absolute inset-x-0 bottom-0 flex max-h-full flex-col items-center gap-3 p-4 *:pointer-events-auto landscape:items-start"
       >
         <div
           ref={card}
           aria-live="polite"
-          className="max-h-[calc(100dvh-10rem)] w-full max-w-md overflow-y-auto p-1 empty:p-0 landscape:absolute landscape:end-3 landscape:bottom-2 landscape:max-h-[calc(100dvh-5rem)] landscape:w-82"
+          className="max-h-[calc(100dvh-10rem)] min-h-0 w-full max-w-md overflow-y-auto p-1 empty:p-0 landscape:absolute landscape:end-3 landscape:bottom-2 landscape:max-h-[calc(100dvh-5rem)] landscape:w-82"
         >
           {!inAr && partCard}
         </div>
         {car && !picked && (
           <p className="rounded-plate bg-paint/85 px-4 py-2 text-center">{t('hint')}</p>
         )}
-        <fieldset className="flex rounded-plate bg-paint p-1 ring-2 ring-tarmac">
+        <fieldset className="flex shrink-0 flex-wrap justify-center rounded-plate bg-paint p-1 ring-2 ring-tarmac">
           <legend className="sr-only">{t('views')}</legend>
           {VIEWS.map((view) => (
             <button
