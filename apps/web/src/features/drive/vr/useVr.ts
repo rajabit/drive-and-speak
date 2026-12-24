@@ -17,6 +17,8 @@ export function useVr(): VrKit | null {
     async function load() {
       const supported = await navigator.xr?.isSessionSupported('immersive-vr').catch(() => false)
       if (!supported && !emulated()) return
+      // A desktop browser has `navigator.xr` without a headset, and the emulator will not replace it.
+      if (!supported) Reflect.deleteProperty(Navigator.prototype, 'xr')
       const [{ createVrStore }, { VrWorld }] = await Promise.all([
         import('./store'),
         import('./VrWorld'),

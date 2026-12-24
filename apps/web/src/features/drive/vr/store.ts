@@ -12,6 +12,9 @@ const pointer = {
 
 export function createVrStore(emulate: boolean) {
   return createXRStore({
+    // By default the list of controllers comes from another site, which the live site blocks.
+    // One entry is enough: every controller has a trigger.
+    baseAssetPath: new URL('/xr/', location.origin).href,
     emulate: emulate && { type: 'metaQuest3', inject: true, syntheticEnvironment: false },
     controller: pointer,
     hand: pointer,

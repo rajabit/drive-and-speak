@@ -14,9 +14,11 @@ import { paintFallback } from './fallback'
 
 /** A still has no end of its own, so a scene that waits for it goes on after this long. */
 const STILL_MS = 4000
-/** A video that shows nothing for this long counts as broken. */
+/** A picture or video that shows nothing for this long counts as broken. */
 const STALL_MS = 10_000
 const DISSOLVE_SECONDS = 0.4
+/** The first frame after a rest reports the whole rest as its length, which would skip the dissolve. */
+const LONGEST_FRAME = 0.05
 /** Only used for soft light, so a small copy is enough and saves a lot of memory. */
 const LIGHT_WIDTH = 1024
 
@@ -129,10 +131,15 @@ export class Panorama {
 
   /** Call once per frame. */
   update(seconds: number) {
-    const { dissolve } = this.uniforms
+    const { view, before, dissolve } = this.uniforms
     if (dissolve.value === 0) return
-    dissolve.value = Math.max(0, dissolve.value - seconds / DISSOLVE_SECONDS)
+    dissolve.value = Math.max(
+      0,
+      dissolve.value - Math.min(seconds, LONGEST_FRAME) / DISSOLVE_SECONDS,
+    )
     if (dissolve.value > 0) return
+    // The old picture is let go below, and drawing would load it onto the graphics card again.
+    before.value = view.value
     this.fading = null
     this.closeUnused()
   }
@@ -163,16 +170,20 @@ export class Panorama {
       loop: clip.loop,
       otherSources,
     }
-    place.still = loadImage(urls.still).then(
+    const loaded = loadImage(urls.still).then(
       (image) => {
         if (this.places.get(clipId) !== place) return
         place.picture = asPicture(new ThreeTexture(image))
         place.picture.needsUpdate = true
         place.light = asLight(new CanvasTexture(shrink(image)))
+        // Later than anyone waited for, but still better than the plain sky.
+        if (this.visible === place && !place.movie) this.present(place)
       },
-      // No picture yet: the plain sky and road stand in.
+      // No picture: the plain sky and road stand in.
       () => {},
     )
+    // On a connection that hangs, the scene goes on without its picture.
+    place.still = Promise.race([loaded, wait(STALL_MS)])
     this.places.set(clipId, place)
     return place
   }
@@ -299,6 +310,8 @@ function asLight<T extends Texture>(texture: T): T {
   texture.colorSpace = SRGBColorSpace
   return texture
 }
+
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 async function loadImage(url: string): Promise<HTMLImageElement> {
   const image = new Image()
