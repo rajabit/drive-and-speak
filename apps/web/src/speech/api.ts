@@ -1,7 +1,10 @@
 import type { AnswerResult, ApiError, PronunciationResult, SessionResponse } from '@ds/contracts'
 
+/** Longer than the API ever takes, so only a dead connection reaches it. */
+const TIMEOUT_MS = 110_000
+
 export class SpeechError extends Error {
-  constructor(readonly code: ApiError['error']['code'] | 'offline') {
+  constructor(readonly code: ApiError['error']['code'] | 'offline' | 'nothing-heard') {
     super(code)
   }
 }
@@ -9,12 +12,13 @@ export class SpeechError extends Error {
 let session: Promise<string> | null = null
 
 async function post<T>(path: string, init: RequestInit): Promise<T> {
-  const response = await fetch(path, { method: 'POST', ...init }).catch(() => {
+  const signal = AbortSignal.timeout(TIMEOUT_MS)
+  const response = await fetch(path, { method: 'POST', signal, ...init }).catch(() => {
     throw new SpeechError('offline')
   })
-  if (response.ok) return response.json()
-  const body: ApiError | null = await response.json().catch(() => null)
-  throw new SpeechError(body?.error.code ?? 'provider-failed')
+  const body = await response.json().catch(() => null)
+  if (response.ok && body) return body
+  throw new SpeechError((body as ApiError | null)?.error?.code ?? 'provider-failed')
 }
 
 function token(): Promise<string> {
@@ -31,11 +35,25 @@ async function send<T>(path: string, audio: Blob, fields: Record<string, string>
   const body = new FormData()
   body.set('audio', audio)
   for (const [name, value] of Object.entries(fields)) body.set(name, value)
-  return post<T>(path, { body, headers: { Authorization: `Bearer ${await token()}` } })
+  const attempt = async () =>
+    post<T>(path, { body, headers: { Authorization: `Bearer ${await token()}` } })
+  return attempt().catch((error) => {
+    if (!(error instanceof SpeechError && error.code === 'no-session')) throw error
+    // The session ran out while the page was open; a new one is all it takes.
+    session = null
+    return attempt()
+  })
 }
 
-export const scorePronunciation = (lineId: string, audio: Blob) =>
-  send<PronunciationResult>('/api/speech/pronunciation', audio, { lineId })
+export async function scorePronunciation(lineId: string, audio: Blob) {
+  const result = await send<PronunciationResult>('/api/speech/pronunciation', audio, { lineId })
+  if (result.words.every((word) => word.score === 0)) throw new SpeechError('nothing-heard')
+  return result
+}
 
-export const scoreAnswer = (promptId: string, audio: Blob, plate?: string) =>
-  send<AnswerResult>('/api/speech/answer', audio, { promptId, ...(plate ? { plate } : {}) })
+export async function scoreAnswer(promptId: string, audio: Blob, plate?: string) {
+  const fields = { promptId, ...(plate ? { plate } : {}) }
+  const result = await send<AnswerResult>('/api/speech/answer', audio, fields)
+  if (result.verdict === 'not-heard') throw new SpeechError('nothing-heard')
+  return result
+}
