@@ -11,6 +11,8 @@ export type ActionKind = 'clip' | 'light' | 'none'
 type PartSpec = {
   zone: Zone
   action: ActionKind
+  /** Goes back by itself: a pedal, the horn, one sweep of a wiper. Its lamps go off with it. */
+  springs?: true
   /** Lamps that switch on when the part is used. */
   lights?: readonly LightId[]
   /** Part that must be open before this one can be seen. */
@@ -46,7 +48,7 @@ export const PARTS = {
   indicator: { zone: 'exterior', action: 'light', lights: ['indicator-left'] },
   tyre: { zone: 'exterior', action: 'none' },
   'number-plate': { zone: 'exterior', action: 'none' },
-  'windscreen-wiper': { zone: 'exterior', action: 'clip' },
+  'windscreen-wiper': { zone: 'exterior', action: 'clip', springs: true },
   'fuel-cap': { zone: 'exterior', action: 'clip' },
   'exhaust-pipe': { zone: 'exterior', action: 'none' },
   bumper: { zone: 'exterior', action: 'none' },
@@ -61,24 +63,24 @@ export const PARTS = {
   'side-window': { zone: 'exterior', action: 'clip' },
   door: { zone: 'exterior', action: 'clip' },
   roof: { zone: 'exterior', action: 'none' },
-  'rear-wiper': { zone: 'exterior', action: 'clip' },
+  'rear-wiper': { zone: 'exterior', action: 'clip', springs: true },
   'l-plate': { zone: 'exterior', action: 'none' },
   // Interior
   'steering-wheel': { zone: 'interior', action: 'clip' },
   'gear-stick': { zone: 'interior', action: 'clip' },
   handbrake: { zone: 'interior', action: 'clip' },
-  accelerator: { zone: 'interior', action: 'clip' },
-  'brake-pedal': { zone: 'interior', action: 'clip', lights: ['brake'] },
-  clutch: { zone: 'interior', action: 'clip' },
+  accelerator: { zone: 'interior', action: 'clip', springs: true },
+  'brake-pedal': { zone: 'interior', action: 'clip', springs: true, lights: ['brake'] },
+  clutch: { zone: 'interior', action: 'clip', springs: true },
   dashboard: { zone: 'interior', action: 'none' },
-  speedometer: { zone: 'interior', action: 'clip' },
-  'rev-counter': { zone: 'interior', action: 'clip' },
+  speedometer: { zone: 'interior', action: 'clip', springs: true },
+  'rev-counter': { zone: 'interior', action: 'clip', springs: true },
   'fuel-gauge': { zone: 'interior', action: 'none' },
   'rear-view-mirror': { zone: 'interior', action: 'none' },
   'seat-belt': { zone: 'interior', action: 'clip' },
   'driver-seat': { zone: 'interior', action: 'clip' },
   'head-restraint': { zone: 'interior', action: 'clip' },
-  horn: { zone: 'interior', action: 'clip' },
+  horn: { zone: 'interior', action: 'clip', springs: true },
   'hazard-light-switch': { zone: 'interior', action: 'light', lights: HAZARDS },
   'rear-demister': { zone: 'interior', action: 'none' },
   'front-demister': { zone: 'interior', action: 'none' },
@@ -89,7 +91,7 @@ export const PARTS = {
     action: 'clip',
     lights: ['indicator-left', 'dash-indicator'],
   },
-  'wiper-stalk': { zone: 'interior', action: 'clip' },
+  'wiper-stalk': { zone: 'interior', action: 'clip', springs: true },
   'headlight-switch': { zone: 'interior', action: 'clip', lights: ['headlight-dipped', 'tail'] },
   'fog-light-switch': { zone: 'interior', action: 'light', lights: ['rear-fog', 'dash-fog'] },
   'main-beam-light': {
@@ -100,7 +102,7 @@ export const PARTS = {
   'abs-warning-light': { zone: 'interior', action: 'light', lights: ['dash-abs'] },
   'window-switch': { zone: 'interior', action: 'none' },
   'air-vent': { zone: 'interior', action: 'none' },
-  'bonnet-release': { zone: 'interior', action: 'clip' },
+  'bonnet-release': { zone: 'interior', action: 'clip', springs: true },
   'sat-nav': { zone: 'interior', action: 'none' },
   // Engine bay
   engine: { zone: 'engine-bay', action: 'none', behind: 'bonnet' },

@@ -46,12 +46,12 @@ the npm package; the model does not. Put these from
 | `tokenizer_config.json` |         113 |
 | `onnx/model.onnx`       | 325,532,232 |
 
-| Speaker  | Voice         |
-| -------- | ------------- |
-| narrator | `bf_emma`     |
-| examiner | `bm_george`   |
-| satnav   | `bf_isabella` |
-| learner  | `bm_fable`    |
+| Speaker  | Voice                   |
+| -------- | ----------------------- |
+| narrator | `bf_emma`, at 0.8 speed |
+| examiner | `bm_george`             |
+| satnav   | `bf_isabella`           |
+| learner  | `bm_fable`              |
 
 `manifest.json` beside the recordings lists what the tool made. It remakes a file only when its
 text or voice changed, and never overwrites or deletes a file it did not make, so a human

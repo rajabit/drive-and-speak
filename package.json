@@ -9,6 +9,7 @@
     "build": "pnpm --filter @ds/web build",
     "check": "pnpm run \"/^check:.*/\"",
     "check:types": "pnpm -r --parallel typecheck",
+    "check:tools": "tsc --noEmit -p tools",
     "check:lint": "biome check .",
     "check:test": "vitest run",
     "check:content": "tsx tools/validate-content.ts",
@@ -29,6 +30,7 @@
     "meshoptimizer": "^1.3.0",
     "tsx": "^4.23.16",
     "typescript": "^7.1.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
   }
 }
