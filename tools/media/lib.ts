@@ -1,7 +1,11 @@
 import { spawn } from 'node:child_process'
 
 /** Runs a program without a shell, so file names are never read as commands. */
-export function run(command: string, args: string[]): Promise<string> {
+export function run(
+  command: string,
+  args: string[],
+  wanted: 'out' | 'err' = 'out',
+): Promise<string> {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, { stdio: ['ignore', 'pipe', 'pipe'] })
     let out = ''
@@ -15,7 +19,7 @@ export function run(command: string, args: string[]): Promise<string> {
     })
     child.on('error', reject)
     child.on('close', (code) => {
-      if (code === 0) resolve(out)
+      if (code === 0) resolve(wanted === 'out' ? out : err)
       else reject(new Error(`${command} failed (${code}):\n${err}`))
     })
   })
