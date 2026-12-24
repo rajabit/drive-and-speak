@@ -30,14 +30,16 @@ export async function kokoroEngine(modelsDir: string): Promise<VoiceEngine> {
   return {
     id: 'kokoro-82m-v1.0-fp32',
     // British voices only; the voice files come inside the npm package.
+    // The narrator teaches A2 learners, so she speaks slower; the others talk as people do.
     voices: {
-      narrator: 'bf_emma',
+      narrator: 'bf_emma@0.8',
       examiner: 'bm_george',
       satnav: 'bf_isabella',
       learner: 'bm_fable',
     },
     async synthesize(text, voice) {
-      const audio = await tts.generate(text, { voice: voice as 'bf_emma' })
+      const [name, speed = '1'] = voice.split('@')
+      const audio = await tts.generate(text, { voice: name as 'bf_emma', speed: Number(speed) })
       return { samples: audio.audio as Float32Array, sampleRate: audio.sampling_rate }
     },
   }
