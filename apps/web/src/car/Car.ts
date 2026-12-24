@@ -10,6 +10,8 @@ import {
   type AnimationAction,
   type AnimationClip,
   AnimationMixer,
+  Box3,
+  Color,
   type Group,
   LoopOnce,
   type Material,
@@ -18,10 +20,12 @@ import {
   type Object3D,
   Vector3,
 } from 'three'
+import { outlineOf } from './outline'
 
 const BLINK_SECONDS = 0.36
 const LAMP_BRIGHTNESS = 4
-const HIGHLIGHT_COLOUR = 0x1f5fa8
+/** Motorway blue, as in tokens.css. */
+const HIGHLIGHT_COLOUR = new Color(0x1f5fa8)
 
 export type LightState = 'on' | 'off' | 'blink'
 
@@ -63,7 +67,14 @@ export class Car {
   private readonly lights = new Map<LightId, LightState>()
   private readonly openParts = new Set<PartId>()
   private readonly beforeHighlight = new Map<Mesh, Material | Material[]>()
+  private readonly outlines: Mesh[] = []
   private clock = 0
+  /** Size of the closed car, in car space. */
+  readonly bounds: Box3
+  /** White line round highlighted parts. Only for a canvas with a stencil buffer. */
+  outlined = false
+  /** Called when something starts to change, for pages that only draw when needed. */
+  onChange: (() => void) | null = null
 
   constructor(source: Group, clips: AnimationClip[]) {
     this.scene = source.clone(true)
@@ -73,6 +84,7 @@ export class Car {
       if (parsed?.kind === 'anchor') this.anchors.set(parsed.id, node)
       if (parsed?.kind === 'light') this.addLamp(parsed.id, node)
     })
+    this.bounds = new Box3().setFromObject(this.scene)
     this.mixer = new AnimationMixer(this.scene)
     for (const id of this.parts.keys()) {
       const clip = clips.find(({ name }) => name === actionClipName(id))
@@ -96,6 +108,13 @@ export class Car {
     }
   }
 
+  /** True while a part moves or a lamp flashes. */
+  get busy() {
+    for (const action of this.actions.values()) if (action.isRunning()) return true
+    for (const state of this.lights.values()) if (state === 'blink') return true
+    return false
+  }
+
   /** Call once per frame. */
   update(seconds: number) {
     this.mixer.update(seconds)
@@ -113,6 +132,7 @@ export class Car {
     if (state === 'blink') this.clock = 0
     this.lights.set(id, state)
     this.shine(id, state !== 'off')
+    this.onChange?.()
   }
 
   isOpen(id: PartId) {
@@ -131,6 +151,7 @@ export class Car {
     if (!wasPlaying) action.time = open ? 0 : action.getClip().duration
     action.enabled = true
     action.play()
+    this.onChange?.()
   }
 
   /** Presses a part and lets go: horn, pedals, wiper stalk. */
@@ -165,16 +186,28 @@ export class Car {
       mesh.material = material
     }
     this.beforeHighlight.clear()
-    for (const mesh of ids.flatMap((id) => this.partObjects(id)).flatMap(meshesIn)) {
-      if (this.lampMeshes.has(mesh) || this.beforeHighlight.has(mesh)) continue
+    for (const line of this.outlines) line.removeFromParent()
+    this.outlines.length = 0
+    this.onChange?.()
+    const meshes = new Set(ids.flatMap((id) => this.partObjects(id)).flatMap(meshesIn))
+    for (const mesh of meshes) {
+      if (this.outlined) {
+        const outline = outlineOf(mesh)
+        mesh.add(...outline)
+        this.outlines.push(...outline)
+      }
+      if (this.lampMeshes.has(mesh)) continue
       this.beforeHighlight.set(mesh, mesh.material)
       const tint = (material: Material) => {
         const copy = material.clone()
         if (copy instanceof MeshStandardMaterial) {
-          copy.emissive.set(HIGHLIGHT_COLOUR)
+          // Repainting as well as glowing keeps the part blue on white and on black.
+          copy.color.lerp(HIGHLIGHT_COLOUR, 0.8)
+          copy.emissive.copy(HIGHLIGHT_COLOUR)
           copy.emissiveMap = null
-          copy.emissiveIntensity = 0.7
+          copy.emissiveIntensity = 0.45
         }
+        if (copy.transparent) copy.opacity = Math.max(copy.opacity, 0.6)
         return copy
       }
       mesh.material = Array.isArray(mesh.material) ? mesh.material.map(tint) : tint(mesh.material)
@@ -183,6 +216,11 @@ export class Car {
 
   partObjects(id: PartId): readonly Object3D[] {
     return this.parts.get(id) ?? []
+  }
+
+  /** Every tappable node with its part; parts such as the tyres have several. */
+  *eachPart(): Generator<[PartId, Object3D]> {
+    for (const [id, nodes] of this.parts) for (const node of nodes) yield [id, node]
   }
 
   /** World position of a named point, for placing cameras and people. */
