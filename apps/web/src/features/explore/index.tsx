@@ -3,7 +3,7 @@ import { type PartId, partSpec } from '@ds/contracts'
 import { Canvas } from '@react-three/fiber'
 import { Component, type ReactNode, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { type Group, NeutralToneMapping } from 'three'
 import { playLine, stopLine } from '../../audio/playLine'
 import type { Car } from '../../car/Car'
@@ -38,6 +38,10 @@ export default function Explore() {
   const inAr = useAr((state) => state.phase !== 'off')
   const arFails = useAr((state) => state.problem === 'unsupported')
 
+  const [params] = useSearchParams()
+  /** The part a link from the report wants to see. Shown once, as soon as the car is there. */
+  const asked = useRef(params.get('part') as PartId | null)
+
   useEffect(() => stopLine, [])
 
   function choose(id: PartId) {
@@ -65,6 +69,13 @@ export default function Explore() {
     car?.setOpen('bonnet', view === 'engine')
     setShot({ view })
   }
+
+  useEffect(() => {
+    const id = asked.current
+    if (!car || !id) return
+    asked.current = null
+    if (vocabularyByPart.has(id)) chooseFromList(id)
+  })
 
   const highlight = useMemo(() => (picked ? [picked] : []), [picked])
   const partCard = picked && <PartCard id={picked} onClose={() => setPicked(null)} />

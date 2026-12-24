@@ -174,8 +174,9 @@ export class Car {
   press(id: PartId) {
     const action = this.actions.get(id)
     if (!action || this.isOpen(id)) return
-    const lights = partSpec(id).lights ?? []
+    const { lights = [], works } = partSpec(id)
     this.setOpen(id, true)
+    if (works) this.press(works as PartId)
     for (const light of lights) this.setLight(light, 'on')
     setTimeout(
       () => {

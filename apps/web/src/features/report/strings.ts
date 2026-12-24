@@ -10,6 +10,14 @@ export const useStrings = defineStrings({
     fa: 'نتیجه‌ی قبولی بعد از امتحان رانندگی مشخص می‌شود.',
     en: 'You get a pass or fail once you have taken the driving test.',
   },
+  learning: {
+    fa: 'آخرین امتحان رانندگی شما، در حالت یادگیری',
+    en: 'Your latest driving test, in Learning mode',
+  },
+  test: {
+    fa: 'آخرین امتحان رانندگی شما، در حالت امتحان',
+    en: 'Your latest driving test, in Test mode',
+  },
   nothing: { fa: 'هنوز چیزی برای گزارش نیست', en: 'Nothing to report yet' },
   nothingNote: {
     fa: 'چند سؤال تمرین کنید تا اینجا پر شود.',

@@ -58,6 +58,15 @@ describe('Car', () => {
     expect(car.sweepOf(bonnet).max.y).toBeGreaterThan(closedTop + 0.3)
   })
 
+  it('works the wipers with their stalk', () => {
+    vi.useFakeTimers()
+    car.use('wiper-stalk')
+    expect(car.isOpen('windscreen-wiper')).toBe(true)
+    vi.advanceTimersByTime(5000)
+    expect(car.isOpen('windscreen-wiper')).toBe(false)
+    vi.useRealTimers()
+  })
+
   it('lets go of the brake pedal by itself, and its lamps go off', () => {
     vi.useFakeTimers()
     const lamp = () => {

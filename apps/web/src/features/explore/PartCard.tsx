@@ -5,7 +5,7 @@ import { SpeakLine } from '../../speech/SpeakLine'
 import { useLocale } from '../../ui/locale'
 import { SignPlate } from '../../ui/SignPlate'
 import { WordCard } from '../../ui/WordCard'
-import { partName } from './partName'
+import { partWord } from '../../ui/words'
 import { useStrings } from './strings'
 
 /** The word for one part, in the viewer and in AR. */
@@ -44,7 +44,7 @@ export function PartCard({ id, onClose }: { id: PartId; onClose(): void }) {
   ) : (
     <div dir="ltr" className="relative">
       <SignPlate>
-        <h2 className="pe-10 text-3xl">{partName(id)}</h2>
+        <h2 className="pe-10 text-3xl">{partWord(id)}</h2>
         <p lang={locale} dir={locale === 'fa' ? 'rtl' : 'ltr'} className="font-normal">
           {t('soon')}
         </p>

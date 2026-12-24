@@ -1,6 +1,6 @@
 import type { LearningEvent } from '@ds/contracts'
 import { describe, expect, it } from 'vitest'
-import { buildReport } from './index'
+import { buildReport, latestTest } from './index'
 
 const base = { at: 0, source: 'drive' } as const
 
@@ -49,5 +49,16 @@ describe('buildReport', () => {
     const report = buildReport([wrong('horn'), wrong('clutch'), wrong('clutch')])
     expect(report.revise.partIds).toEqual(['clutch', 'horn'])
     expect(report.passed).toBe(false)
+  })
+})
+
+describe('latestTest', () => {
+  it('takes the last whole test and leaves practice out', () => {
+    const heard = { type: 'listened', itemId: 'a', correct: true, attempt: 1 } as const
+    const first = { ...base, ...heard, test: { id: '1', mode: 'learning' } } as const
+    const second = { ...base, ...heard, test: { id: '2', mode: 'test' } } as const
+    const practice = { ...base, ...heard, correct: false } as const
+    expect(latestTest([first, second, practice])).toEqual({ mode: 'test', events: [second] })
+    expect(latestTest([practice])).toBeNull()
   })
 })

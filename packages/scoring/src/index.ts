@@ -81,3 +81,10 @@ export function buildReport(events: LearningEvent[]): Report {
     revise: { partIds: worstFirst(weakParts), itemIds: worstFirst(weakItems) },
   }
 }
+
+/** The latest full driving test. Practice before or after it does not change its result. */
+export function latestTest(events: readonly LearningEvent[]) {
+  const test = events.findLast((event) => event.test)?.test
+  if (!test) return null
+  return { mode: test.mode, events: events.filter((event) => event.test?.id === test.id) }
+}

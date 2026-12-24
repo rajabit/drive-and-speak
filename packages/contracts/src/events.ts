@@ -21,7 +21,13 @@ export const MODE_RULES = {
 } as const satisfies Record<DriveMode, Record<string, boolean>>
 export type ModeRules = (typeof MODE_RULES)[DriveMode]
 
-type Base = { at: number; source: 'explore' | 'quiz' | 'drive'; sceneId?: string }
+type Base = {
+  at: number
+  source: 'explore' | 'quiz' | 'drive'
+  sceneId?: string
+  /** Set while the learner takes the whole test, not while practising one scene. */
+  test?: { id: string; mode: DriveMode }
+}
 
 /** Everything the report is worked out from. Features only append events. */
 export type LearningEvent = Base &

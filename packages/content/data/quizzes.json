@@ -126,7 +126,7 @@
     "id": "do-wipers",
     "type": "command",
     "level": "A2",
-    "partId": "windscreen-wiper",
+    "partId": "wiper-stalk",
     "lineId": "windscreen-wiper-1"
   },
   {
@@ -161,7 +161,7 @@
     "id": "do-rear-fog-light",
     "type": "command",
     "level": "B1",
-    "partId": "rear-fog-light",
+    "partId": "fog-light-switch",
     "lineId": "command-rear-fog-light"
   },
   {

@@ -13,6 +13,8 @@ type PartSpec = {
   action: ActionKind
   /** Goes back by itself: a pedal, the horn, one sweep of a wiper. Its lamps go off with it. */
   springs?: true
+  /** Another part that this one works. */
+  works?: string
   /** Lamps that switch on when the part is used. */
   lights?: readonly LightId[]
   /** Part that must be open before this one can be seen. */
@@ -91,7 +93,7 @@ export const PARTS = {
     action: 'clip',
     lights: ['indicator-left', 'dash-indicator'],
   },
-  'wiper-stalk': { zone: 'interior', action: 'clip', springs: true },
+  'wiper-stalk': { zone: 'interior', action: 'clip', springs: true, works: 'windscreen-wiper' },
   'headlight-switch': { zone: 'interior', action: 'clip', lights: ['headlight-dipped', 'tail'] },
   'fog-light-switch': { zone: 'interior', action: 'light', lights: ['rear-fog', 'dash-fog'] },
   'main-beam-light': {

@@ -1,6 +1,6 @@
 import { line, vocabularyByPart } from '@ds/content'
 import type { PartId, Report as ReportData } from '@ds/contracts'
-import { buildReport, PASS_MARK } from '@ds/scoring'
+import { buildReport, latestTest, PASS_MARK } from '@ds/scoring'
 import { useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { playLine } from '../../audio/playLine'
@@ -133,11 +133,11 @@ function Sheet() {
   const events = useProgress((state) => state.events)
   const [params] = useSearchParams()
   const asked = params.get('word') as PartId | null
-  const report = buildReport(events)
-  // Quiz practice alone is not a driving test, so it cannot pass or fail one.
-  const driven = events.some((event) => event.source === 'drive')
-  const passed = driven && report.passed
-  const list = revisions(report.revise)
+  // Only a whole driving test can be passed or failed, and practice does not change its result.
+  const test = latestTest(events)
+  const report = buildReport(test?.events ?? events)
+  const passed = test !== null && report.passed
+  const list = revisions(buildReport(events).revise)
   if (
     asked &&
     vocabularyByPart.has(asked) &&
@@ -150,7 +150,7 @@ function Sheet() {
   }, [asked])
 
   const verdict =
-    report.overall === null ? 'nothing' : driven ? (passed ? 'passed' : 'notPassed') : 'practice'
+    report.overall === null ? 'nothing' : test ? (passed ? 'passed' : 'notPassed') : 'practice'
 
   return (
     <main className="mx-auto grid w-full max-w-5xl content-start gap-6 px-4 pt-3 pb-8 lg:grid-cols-2 lg:gap-10 print:block">
@@ -169,6 +169,7 @@ function Sheet() {
           <LPlate size="large" peeled={passed} />
         </div>
         <p className="text-lg">{encouragement(report, t, locale === 'fa') ?? t('nothingNote')}</p>
+        {test && <p className="text-kerb">{t(test.mode)}</p>}
         {verdict === 'practice' && <p className="text-kerb">{t('practiceNote')}</p>}
 
         <ul className="divide-y-2 divide-paint">

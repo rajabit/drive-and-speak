@@ -2,7 +2,7 @@ import { vocabularyByPart } from '@ds/content'
 import { PART_IDS, type PartId, partSpec, ZONES } from '@ds/contracts'
 import { useRef } from 'react'
 import { Button } from '../../ui/Button'
-import { partName } from './partName'
+import { partWord } from '../../ui/words'
 import { useStrings } from './strings'
 
 /** Every part by name: for finding one, and for learners who cannot tap the car. */
@@ -44,7 +44,7 @@ export function PartsList({ onChoose }: { onChoose(id: PartId): void }) {
                         }}
                       >
                         <span lang="en-GB" dir="ltr" className="block text-left font-semibold">
-                          {partName(id)}
+                          {partWord(id)}
                         </span>
                         <span lang="fa" dir="rtl" className="block text-right">
                           {vocabularyByPart.get(id)?.meaningFa}
