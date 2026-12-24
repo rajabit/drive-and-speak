@@ -14,5 +14,125 @@
     "loop": true,
     "yawOffset": 0,
     "description": "Approaching a three-exit roundabout, waiting at the give-way line"
+  },
+  {
+    "id": "plate-check",
+    "kind": "still",
+    "placeholder": true,
+    "loop": true,
+    "yawOffset": 0,
+    "description": "Facing a row of parked cars"
+  },
+  {
+    "id": "leaving",
+    "kind": "still",
+    "placeholder": true,
+    "loop": true,
+    "yawOffset": 0,
+    "description": "Leaving the car park"
+  },
+  {
+    "id": "residential",
+    "kind": "still",
+    "placeholder": true,
+    "loop": true,
+    "yawOffset": 0,
+    "description": "Quiet residential street"
+  },
+  {
+    "id": "turn-left",
+    "kind": "still",
+    "placeholder": true,
+    "loop": true,
+    "yawOffset": 0,
+    "description": "End of a road, turning left"
+  },
+  {
+    "id": "turn-right",
+    "kind": "still",
+    "placeholder": true,
+    "loop": true,
+    "yawOffset": 0,
+    "description": "End of a road, turning right"
+  },
+  {
+    "id": "pull-up-left",
+    "kind": "still",
+    "placeholder": true,
+    "loop": true,
+    "yawOffset": 0,
+    "description": "Pulling up on the left and moving off"
+  },
+  {
+    "id": "roundabout-exit-1",
+    "kind": "still",
+    "placeholder": true,
+    "loop": true,
+    "yawOffset": 0,
+    "description": "Roundabout, first exit"
+  },
+  {
+    "id": "roundabout-exit-2",
+    "kind": "still",
+    "placeholder": true,
+    "loop": true,
+    "yawOffset": 0,
+    "description": "Roundabout, second exit"
+  },
+  {
+    "id": "roundabout-exit-3",
+    "kind": "still",
+    "placeholder": true,
+    "loop": true,
+    "yawOffset": 0,
+    "description": "Roundabout, third exit"
+  },
+  {
+    "id": "lights-left",
+    "kind": "still",
+    "placeholder": true,
+    "loop": true,
+    "yawOffset": 0,
+    "description": "Waiting at a red light, then turning left"
+  },
+  {
+    "id": "sat-nav-route",
+    "kind": "still",
+    "placeholder": true,
+    "loop": true,
+    "yawOffset": 0,
+    "description": "Route following the sat nav"
+  },
+  {
+    "id": "parallel-park",
+    "kind": "still",
+    "placeholder": true,
+    "loop": true,
+    "yawOffset": 0,
+    "description": "Parallel parking behind a car"
+  },
+  {
+    "id": "bay-park-reverse",
+    "kind": "still",
+    "placeholder": true,
+    "loop": true,
+    "yawOffset": 0,
+    "description": "Reversing into a parking bay"
+  },
+  {
+    "id": "bay-park-forward",
+    "kind": "still",
+    "placeholder": true,
+    "loop": true,
+    "yawOffset": 0,
+    "description": "Driving forwards into a parking bay"
+  },
+  {
+    "id": "pull-up-right",
+    "kind": "still",
+    "placeholder": true,
+    "loop": true,
+    "yawOffset": 0,
+    "description": "Pulling up on the right and reversing"
   }
 ]

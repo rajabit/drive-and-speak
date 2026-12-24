@@ -1,0 +1,224 @@
+{
+  "id": "independent-driving",
+  "number": 8,
+  "title": "Independent driving",
+  "titleFa": "رانندگی مستقل",
+  "setting": "driver-seat",
+  "examiner": "seated",
+  "start": "start-road",
+  "nodes": {
+    "start-road": {
+      "type": "clip",
+      "clipId": "residential",
+      "waitForEnd": false,
+      "next": "explain"
+    },
+    "explain": {
+      "type": "say",
+      "lineId": "s08-follow-sat-nav",
+      "next": "route"
+    },
+    "route": {
+      "type": "clip",
+      "clipId": "sat-nav-route",
+      "waitForEnd": false,
+      "next": "yards"
+    },
+    "yards": {
+      "type": "choose",
+      "lineId": "s08-200-yards-left",
+      "skill": "directions",
+      "next": "approach",
+      "options": [
+        {
+          "id": "left",
+          "label": "Left",
+          "labelFa": "چپ",
+          "correct": true
+        },
+        {
+          "id": "right",
+          "label": "Right",
+          "labelFa": "راست",
+          "correct": false
+        },
+        {
+          "id": "ahead",
+          "label": "Straight on",
+          "labelFa": "مستقیم",
+          "correct": false
+        }
+      ]
+    },
+    "approach": {
+      "type": "clip",
+      "clipId": "roundabout-approach",
+      "waitForEnd": false,
+      "next": "third"
+    },
+    "third": {
+      "type": "choose",
+      "lineId": "s08-third-exit",
+      "skill": "directions",
+      "next": "sat-exit",
+      "options": [
+        {
+          "id": "exit-1",
+          "label": "Exit 1",
+          "labelFa": "خروجی ۱",
+          "correct": false,
+          "next": "sat-wrong-1"
+        },
+        {
+          "id": "exit-2",
+          "label": "Exit 2",
+          "labelFa": "خروجی ۲",
+          "correct": false,
+          "next": "sat-wrong-2"
+        },
+        {
+          "id": "exit-3",
+          "label": "Exit 3",
+          "labelFa": "خروجی ۳",
+          "correct": true
+        }
+      ]
+    },
+    "sat-exit": {
+      "type": "clip",
+      "clipId": "roundabout-exit-3",
+      "waitForEnd": true,
+      "next": "keep"
+    },
+    "sat-wrong-1": {
+      "type": "clip",
+      "clipId": "roundabout-exit-1",
+      "waitForEnd": true,
+      "next": "keep"
+    },
+    "sat-wrong-2": {
+      "type": "clip",
+      "clipId": "roundabout-exit-2",
+      "waitForEnd": true,
+      "next": "keep"
+    },
+    "keep": {
+      "type": "choose",
+      "lineId": "s08-keep-left",
+      "skill": "directions",
+      "next": "half-mile",
+      "options": [
+        {
+          "id": "keep-left",
+          "label": "Keep left",
+          "labelFa": "سمت چپ بمانید",
+          "correct": true
+        },
+        {
+          "id": "keep-right",
+          "label": "Keep right",
+          "labelFa": "سمت راست بمانید",
+          "correct": false
+        },
+        {
+          "id": "turn-left",
+          "label": "Turn left",
+          "labelFa": "گردش به چپ",
+          "correct": false
+        }
+      ]
+    },
+    "half-mile": {
+      "type": "choose",
+      "lineId": "s08-half-mile-ahead",
+      "skill": "directions",
+      "next": "bear",
+      "options": [
+        {
+          "id": "left",
+          "label": "Left",
+          "labelFa": "چپ",
+          "correct": false
+        },
+        {
+          "id": "right",
+          "label": "Right",
+          "labelFa": "راست",
+          "correct": false
+        },
+        {
+          "id": "ahead",
+          "label": "Straight on",
+          "labelFa": "مستقیم",
+          "correct": true
+        }
+      ]
+    },
+    "bear": {
+      "type": "choose",
+      "lineId": "s08-bear-right",
+      "skill": "directions",
+      "next": "yards-right",
+      "options": [
+        {
+          "id": "bear-left",
+          "label": "Bear left",
+          "labelFa": "متمایل به چپ",
+          "correct": false
+        },
+        {
+          "id": "bear-right",
+          "label": "Bear right",
+          "labelFa": "متمایل به راست",
+          "correct": true
+        },
+        {
+          "id": "turn-back",
+          "label": "Turn back",
+          "labelFa": "برگشت",
+          "correct": false
+        }
+      ]
+    },
+    "yards-right": {
+      "type": "choose",
+      "lineId": "s08-300-yards-right",
+      "skill": "directions",
+      "next": "arrive-road",
+      "options": [
+        {
+          "id": "left",
+          "label": "Left",
+          "labelFa": "چپ",
+          "correct": false
+        },
+        {
+          "id": "right",
+          "label": "Right",
+          "labelFa": "راست",
+          "correct": true
+        },
+        {
+          "id": "ahead",
+          "label": "Straight on",
+          "labelFa": "مستقیم",
+          "correct": false
+        }
+      ]
+    },
+    "arrive-road": {
+      "type": "clip",
+      "clipId": "residential",
+      "waitForEnd": false,
+      "next": "arrive"
+    },
+    "arrive": {
+      "type": "say",
+      "lineId": "s08-destination",
+      "next": "done"
+    },
+    "done": {
+      "type": "end"
+    }
+  }
+}
