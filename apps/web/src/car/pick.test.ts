@@ -5,7 +5,7 @@ import { Box3, PerspectiveCamera, Vector2, Vector3 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { Car } from './Car'
-import { distanceIfReached, needsHelp, pickPart } from './pick'
+import { distanceIfReached, FINGER_PIXELS, needsHelp, pickPart } from './pick'
 
 const view = { width: 375, height: 812 }
 let car: Car
@@ -65,6 +65,14 @@ describe('pickPart', () => {
     const beside = tapNear(camera, 'hazard-light-switch', 0, -20)
     expect(pickPart(car, camera, beside, view, 1)).toBe('dashboard')
     expect(pickPart(car, camera, beside, view)).toBe('hazard-light-switch')
+  })
+
+  it('never gives a tap on the part asked for to a small part beside it', () => {
+    const camera = cameraAt(car.anchor('driver-eye'), middleOf('hazard-light-switch'), 80)
+    const beside = tapNear(camera, 'hazard-light-switch', 0, -20)
+    const pick = (wanted: PartId[]) => pickPart(car, camera, beside, view, FINGER_PIXELS, wanted)
+    expect(pick([])).toBe('hazard-light-switch')
+    expect(pick(['dashboard'])).toBe('dashboard')
   })
 
   it('gives a finger that covers two switches the one the question asked for', () => {

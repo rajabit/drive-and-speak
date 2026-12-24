@@ -86,8 +86,8 @@ function isInSight({ id, centre }: Target, car: Car) {
  * The part meant by a tap at `point` (-1 to 1 across the view). What lies exactly
  * under the finger wins if it is small itself, or if the finger is on its middle.
  * Otherwise a small part close by wins, because nobody hits a 5 cm switch exactly.
- * Of several close by, one of the `wanted` parts wins: controls sit so close together
- * on a phone that a finger covers two or three, and the learner should not fail by that.
+ * One of the `wanted` parts always wins, under the finger or close by: parts sit so close
+ * together on a phone that a finger covers two or three, and nobody should fail by that.
  */
 export function pickPart(
   car: Car,
@@ -103,6 +103,7 @@ export function pickPart(
   const y = ((1 - point.y) / 2) * view.height
 
   const under = hit ? partOf(hit.object) : null
+  if (under && wanted.includes(under)) return under
   let fromMiddle = Infinity
   if (hit && under) {
     const node = car.partObjects(under).find((part) => isWithin(hit.object, part))
