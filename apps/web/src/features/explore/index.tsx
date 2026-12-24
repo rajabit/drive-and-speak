@@ -157,7 +157,7 @@ export default function Explore() {
         {car && !picked && (
           <p className="rounded-plate bg-paint/85 px-4 py-2 text-center">{t('hint')}</p>
         )}
-        <fieldset className="flex shrink-0 flex-wrap justify-center rounded-plate bg-paint p-1 ring-2 ring-tarmac">
+        <fieldset className="grid w-full max-w-md shrink-0 grid-cols-[repeat(auto-fit,minmax(min(100%,6rem),1fr))] sm:flex sm:w-fit sm:max-w-full sm:flex-wrap rounded-plate bg-paint p-1 ring-2 ring-tarmac">
           <legend className="sr-only">{t('views')}</legend>
           {VIEWS.map((view) => (
             <button
