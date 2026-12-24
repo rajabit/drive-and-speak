@@ -173,14 +173,23 @@ export class Car {
   /** Presses a part and lets go: horn, pedals, wiper stalk. */
   press(id: PartId) {
     const action = this.actions.get(id)
-    if (!action) return
+    if (!action || this.isOpen(id)) return
+    const lights = partSpec(id).lights ?? []
     this.setOpen(id, true)
-    setTimeout(() => this.setOpen(id, false), action.getClip().duration * 1000 + 250)
+    for (const light of lights) this.setLight(light, 'on')
+    setTimeout(
+      () => {
+        this.setOpen(id, false)
+        for (const light of lights) this.setLight(light, 'off')
+      },
+      action.getClip().duration * 1000 + 250,
+    )
   }
 
   /** Does whatever the part does: moves it, and switches its lamps on or off. */
   use(id: PartId) {
     const spec = partSpec(id)
+    if (spec.springs) return this.press(id)
     if (spec.action === 'clip') this.setOpen(id, !this.isOpen(id))
     for (const light of spec.lights ?? []) {
       const lit = (this.lights.get(light) ?? 'off') !== 'off'

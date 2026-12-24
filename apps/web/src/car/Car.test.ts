@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Box3, Mesh, MeshStandardMaterial, Quaternion } from 'three'
 import { type GLTF, GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Car, partOf } from './Car'
 
 const boxCar = join(import.meta.dirname, 'box-car.glb')
@@ -56,6 +56,25 @@ describe('Car', () => {
     expect(bonnetTurn()).toBeCloseTo(0)
     const closedTop = new Box3().setFromObject(bonnet).max.y
     expect(car.sweepOf(bonnet).max.y).toBeGreaterThan(closedTop + 0.3)
+  })
+
+  it('lets go of the brake pedal by itself, and its lamps go off', () => {
+    vi.useFakeTimers()
+    const lamp = () => {
+      let glow = 0
+      car.scene.traverse((node) => {
+        if (node.name.startsWith('light__brake') && node instanceof Mesh)
+          glow = (node.material as MeshStandardMaterial).emissiveIntensity
+      })
+      return glow
+    }
+    car.use('brake-pedal')
+    expect(car.isOpen('brake-pedal')).toBe(true)
+    expect(lamp()).toBeGreaterThan(0)
+    vi.advanceTimersByTime(2000)
+    expect(car.isOpen('brake-pedal')).toBe(false)
+    expect(lamp()).toBe(0)
+    vi.useRealTimers()
   })
 
   it('finds the part a tapped mesh belongs to', () => {
