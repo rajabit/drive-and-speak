@@ -1,23 +1,23 @@
 import { prompts } from '@ds/content'
 import { type AnswerResult, MAX_AUDIO_SECONDS } from '@ds/contracts'
 import type { ReactNode } from 'react'
-import { defineStrings, useLocale } from '../ui/locale'
+import { defineStrings } from '../ui/strings'
 import { scoreAnswer } from './api'
 import { Tick, Warning } from './marks'
 import { SpeechControls } from './SpeechControls'
 import { useScoredRecording } from './useScoredRecording'
 
-const useStrings = defineStrings({
-  speak: { fa: 'پاسخ دهید', en: 'Answer' },
-  again: { fa: 'دوباره پاسخ دهید', en: 'Answer again' },
-  received: { fa: 'پاسخ شما دریافت شد.', en: 'Your answer was received.' },
-  correct: { fa: 'درست است', en: 'Correct' },
-  partly: { fa: 'بخشی از پاسخ درست است', en: 'Partly correct' },
-  'off-topic': { fa: 'هنوز پاسخ سؤال نیست', en: 'Not an answer yet' },
-  heard: { fa: 'این را شنیدیم', en: 'What we heard' },
-  missing: { fa: 'این هم لازم بود', en: 'This was missing' },
-  extra: { fa: 'این را هم می‌شود گفت', en: 'You could also say' },
-  model: { fa: 'پاسخ نمونه', en: 'Model answer' },
+const t = defineStrings({
+  speak: 'Answer',
+  again: 'Answer again',
+  received: 'Your answer was received.',
+  correct: 'Correct',
+  partly: 'Partly correct',
+  'off-topic': 'Not an answer yet',
+  heard: 'What we heard',
+  missing: 'This was missing',
+  extra: 'You could also say',
+  model: 'Model answer',
 })
 
 type Props = {
@@ -36,7 +36,6 @@ export function SpeakAnswer(props: Props) {
 }
 
 function OneAnswer({ promptId, plate, showFeedback, onScored }: Props) {
-  const t = useStrings()
   const speech = useScoredRecording({
     maxSeconds: MAX_AUDIO_SECONDS,
     score: (audio) => scoreAnswer(promptId, audio, plate),
@@ -61,8 +60,6 @@ function OneAnswer({ promptId, plate, showFeedback, onScored }: Props) {
 type FeedbackProps = { promptId: string; plate?: string; result: AnswerResult }
 
 function AnswerFeedback({ promptId, plate, result }: FeedbackProps) {
-  const t = useStrings()
-  const locale = useLocale((state) => state.locale)
   const prompt = prompts.get(promptId)
   // A missed point is shown as something to say: its first example is always good English.
   const missed = (required: boolean) =>
@@ -83,7 +80,7 @@ function AnswerFeedback({ promptId, plate, result }: FeedbackProps) {
           {result.verdict === 'correct' ? <Tick /> : <Warning />}
           {result.verdict !== 'not-heard' && t(result.verdict)}
         </p>
-        <p>{locale === 'fa' ? result.feedbackFa : result.feedback}</p>
+        <p>{result.feedback}</p>
       </div>
       <Part title={t('heard')}>
         <English>{result.transcript}</English>
@@ -93,13 +90,6 @@ function AnswerFeedback({ promptId, plate, result }: FeedbackProps) {
       {prompt && (
         <Part title={t('model')}>
           <English>{model}</English>
-          {locale === 'fa' && (
-            <p>
-              {plate
-                ? prompt.modelAnswerFa.replace('…', `\u2066${plate}\u2069`)
-                : prompt.modelAnswerFa}
-            </p>
-          )}
         </Part>
       )}
     </div>
@@ -131,9 +121,5 @@ function Examples({ title, sentences }: { title: string; sentences: string[] }) 
 }
 
 function English({ children }: { children: ReactNode }) {
-  return (
-    <p dir="ltr" lang="en-GB" className="font-sans text-lg">
-      {children}
-    </p>
-  )
+  return <p className="font-sans text-lg">{children}</p>
 }

@@ -6,7 +6,7 @@ import { Box3, NeutralToneMapping, type PerspectiveCamera, Vector3 } from 'three
 import type { Car } from '../../car/Car'
 import { CarModel } from '../../car/CarModel'
 import { type Point, viewFor } from './camera'
-import { useStrings } from './strings'
+import { t } from './strings'
 
 const ANCHORS: Record<Zone, AnchorId> = {
   exterior: 'view-exterior',
@@ -98,7 +98,6 @@ function Arrived({ onReady }: { onReady(): void }) {
 }
 
 export default function Stage(props: Props) {
-  const t = useStrings()
   const [ready, setReady] = useState(false)
   const [onReady] = useState(() => () => setReady(true))
 

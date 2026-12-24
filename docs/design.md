@@ -28,10 +28,9 @@ Colour is never the only signal: pair it with a word or a shape.
 
 ## Type
 
-Hanken Grotesk for English, close in spirit to the Transport lettering on real signs. Estedad for
-Persian, with similar weight and openness. The word being learned is the largest thing on screen.
-Phonetics sit beside it in regular weight, never monospace. No all-caps labels, no small headings
-above headings.
+Hanken Grotesk, close in spirit to the Transport lettering on real signs. The word being learned is
+the largest thing on screen. Phonetics sit beside it in regular weight, never monospace. No all-caps
+labels, no small headings above headings.
 
 ## Layout
 
@@ -55,7 +54,7 @@ Controls stay within thumb reach. On wide screens the plate moves to the side, a
 
 ## Words
 
-Interface in Persian by default, English on request. Plain verbs, sentence case. Buttons say what
+Everything is in simple English. Plain verbs, sentence case. Buttons say what
 happens: "Speak", "Listen again", "Next scene". Errors say what to do next. A low score says which
 sound to work on and offers another try.
 

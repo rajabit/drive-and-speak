@@ -11,7 +11,6 @@ const line = (id: string, text: string, speaker: Line['speaker'] = 'narrator'): 
   id,
   text,
   speaker,
-  fa: '-',
 })
 const probe = (file: string, entry: string) =>
   execFileSync('ffprobe', ['-v', 'error', '-show_entries', entry, '-of', 'csv=p=0', file])

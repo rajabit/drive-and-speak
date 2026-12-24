@@ -10,7 +10,6 @@ import type { Car } from '../../car/Car'
 import { CarModel } from '../../car/CarModel'
 import { Button } from '../../ui/Button'
 import { LPlate } from '../../ui/LPlate'
-import { useDocumentLocale } from '../../ui/locale'
 import { ArOverlay, ArProblemNote } from '../../xr/ArOverlay'
 import { useArEngine } from '../../xr/engine'
 import { useAr } from '../../xr/state'
@@ -18,7 +17,7 @@ import { CameraRig, type Shot, type View } from './CameraRig'
 import { PartCard } from './PartCard'
 import { PartsList } from './PartsList'
 import { CarShadow, Daylight, Surroundings } from './Stage'
-import { useStrings } from './strings'
+import { t } from './strings'
 import { useInset } from './useInset'
 import { useMediaQuery } from './useMediaQuery'
 
@@ -26,8 +25,6 @@ const VIEWS: View[] = ['outside', 'seat', 'engine']
 const VIEW_OF_ZONE = { exterior: 'outside', interior: 'seat', 'engine-bay': 'engine' } as const
 
 export default function Explore() {
-  useDocumentLocale()
-  const t = useStrings()
   const [car, setCar] = useState<Car | null>(null)
   const place = useRef<Group>(null)
   const [picked, setPicked] = useState<PartId | null>(null)
@@ -181,7 +178,6 @@ class ShowError extends Component<{ children: ReactNode }, { failed: boolean }> 
 }
 
 function Broken() {
-  const t = useStrings()
   return (
     <div
       role="alert"

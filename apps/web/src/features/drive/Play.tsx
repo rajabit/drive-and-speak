@@ -5,7 +5,6 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { useProgress } from '../../progress/store'
 import { Button } from '../../ui/Button'
 import { LPlate } from '../../ui/LPlate'
-import { useLocale } from '../../ui/locale'
 import { SignPlate } from '../../ui/SignPlate'
 import { startGyroscope, useCountdown, usePageHidden } from './browser'
 import { createDriveMachine } from './engine/machine'
@@ -28,7 +27,7 @@ import type { LookHandle } from './scene/LookAround'
 import { Panorama, type ScreenSize } from './scene/Panorama'
 import { Stage } from './scene/Stage'
 import { chooseViewpoint } from './scene/viewpoint'
-import { useStrings } from './strings'
+import { t } from './strings'
 import { useVoice } from './useVoice'
 import type { VrKit } from './vr/useVr'
 
@@ -58,8 +57,6 @@ type Props = {
 }
 
 export function Play({ mode, start, practice, vr, onLeave, onFinished }: Props) {
-  const t = useStrings()
-  const locale = useLocale((state) => state.locale)
   const rules = MODE_RULES[mode]
   const [machine] = useState(() =>
     createDriveMachine({
@@ -164,7 +161,6 @@ export function Play({ mode, start, practice, vr, onLeave, onFinished }: Props) 
 
   // Controls
   const hud = useHud({
-    t,
     rules,
     state,
     node,
@@ -205,7 +201,6 @@ export function Play({ mode, start, practice, vr, onLeave, onFinished }: Props) 
     setCanTurnPhone(works)
   }
 
-  const count = (value: number) => value.toLocaleString(locale === 'fa' ? 'fa-IR' : 'en-GB')
   const small = 'min-h-11 px-3 py-1.5 text-base'
 
   return (
@@ -241,7 +236,7 @@ export function Play({ mode, start, practice, vr, onLeave, onFinished }: Props) 
           {t('leave')}
         </Button>
         <p className="rounded-plate bg-paint flex min-h-11 items-center px-3 font-semibold">
-          {t('scene')} {count(scene.number)} {t('of')} {count(scenes.length)}
+          {t('scene')} {scene.number} {t('of')} {scenes.length}
         </p>
         <span className="grow" />
         {rules.instantFeedback && <LPlate />}
@@ -273,14 +268,7 @@ export function Play({ mode, start, practice, vr, onLeave, onFinished }: Props) 
           {state === 'intro' ? (
             <SignPlate kind="route">
               <h1 className="text-2xl">{scene.title}</h1>
-              <p lang="fa" dir="rtl" className="mt-1 font-normal">
-                {scene.titleFa}
-              </p>
-              {!ready && (
-                <p dir="auto" className="mt-2 text-base font-normal">
-                  {t('loading')}
-                </p>
-              )}
+              {!ready && <p className="mt-2 text-base font-normal">{t('loading')}</p>}
             </SignPlate>
           ) : (
             // Leaving the page stops a recording, so nothing is recorded that nobody sees.

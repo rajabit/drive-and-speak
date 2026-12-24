@@ -5,7 +5,6 @@
     "ipa": "ˈbɒn.ɪt",
     "level": "A2",
     "meaningEn": "The metal cover over the engine of a car. Americans call it the hood.",
-    "meaningFa": "کاپوت",
     "wordLineId": "word-bonnet",
     "sentenceLineIds": ["bonnet-open-please", "bonnet-lift"],
     "commandLineId": "command-open-bonnet"
@@ -16,7 +15,6 @@
     "ipa": "buːt",
     "level": "A2",
     "meaningEn": "The space at the back of a car for bags. Americans call it the trunk.",
-    "meaningFa": "صندوق عقب",
     "wordLineId": "word-boot",
     "sentenceLineIds": ["boot-1", "boot-2"],
     "commandLineId": "command-open-boot"
@@ -27,7 +25,6 @@
     "ipa": "ˈwɪnd.skriːn",
     "level": "A2",
     "meaningEn": "The big glass at the front of a car. Americans call it the windshield.",
-    "meaningFa": "شیشه جلو",
     "wordLineId": "word-windscreen",
     "sentenceLineIds": ["windscreen-1", "windscreen-2"]
   },
@@ -37,7 +34,6 @@
     "ipa": "ˈwɪŋ ˌmɪr.ə",
     "level": "A2",
     "meaningEn": "A small mirror on the side of a car, to see behind you.",
-    "meaningFa": "آینه بغل",
     "wordLineId": "word-wing-mirror",
     "sentenceLineIds": ["wing-mirror-1", "wing-mirror-2"]
   },
@@ -47,7 +43,6 @@
     "ipa": "ˈhed.laɪts",
     "level": "A2",
     "meaningEn": "The big lamps at the front of a car that help you see at night.",
-    "meaningFa": "چراغ‌های جلو",
     "wordLineId": "word-headlight",
     "sentenceLineIds": ["headlight-1", "headlight-2"],
     "commandLineId": "headlight-1"
@@ -58,7 +53,6 @@
     "ipa": "ˈbreɪk ˌlaɪts",
     "level": "A2",
     "meaningEn": "Red lamps at the back that come on when you slow down or stop.",
-    "meaningFa": "چراغ ترمز",
     "wordLineId": "word-brake-light",
     "sentenceLineIds": ["brake-light-1", "brake-light-2"],
     "commandLineId": "command-brake-lights"
@@ -69,7 +63,6 @@
     "ipa": "ˈɪn.dɪ.keɪ.təz",
     "level": "A2",
     "meaningEn": "Orange lamps that flash to show which way you will turn. Americans call them turn signals.",
-    "meaningFa": "چراغ راهنما",
     "wordLineId": "word-indicator",
     "sentenceLineIds": ["indicator-1", "indicator-2"],
     "commandLineId": "command-left-indicator"
@@ -80,7 +73,6 @@
     "ipa": "ˈtaɪ.əz",
     "level": "A2",
     "meaningEn": "The black rubber rings around the wheels. Americans spell it tire.",
-    "meaningFa": "لاستیک‌ها",
     "wordLineId": "word-tyre",
     "sentenceLineIds": ["tyre-1", "tyre-2"]
   },
@@ -90,7 +82,6 @@
     "ipa": "ˈnʌm.bə ˌpleɪt",
     "level": "A2",
     "meaningEn": "A flat sign with the car's letters and numbers. Americans call it a license plate.",
-    "meaningFa": "پلاک ماشین",
     "wordLineId": "word-number-plate",
     "sentenceLineIds": ["number-plate-1", "number-plate-2"]
   },
@@ -100,7 +91,6 @@
     "ipa": "ˈwɪnd.skriːn ˌwaɪ.pəz",
     "level": "A2",
     "meaningEn": "Long thin arms that clear rain off the front glass.",
-    "meaningFa": "برف‌پاک‌کن",
     "wordLineId": "word-windscreen-wiper",
     "sentenceLineIds": ["windscreen-wiper-1", "windscreen-wiper-2"],
     "commandLineId": "windscreen-wiper-1"
@@ -111,7 +101,6 @@
     "ipa": "ˈfjuː.əl ˌkæp",
     "level": "B1",
     "meaningEn": "The lid you take off before you put petrol or diesel in the car.",
-    "meaningFa": "درِ باک",
     "wordLineId": "word-fuel-cap",
     "sentenceLineIds": ["fuel-cap-1", "fuel-cap-2"],
     "commandLineId": "fuel-cap-1"
@@ -122,7 +111,6 @@
     "ipa": "ɪɡˈzɔːst ˌpaɪp",
     "level": "B1",
     "meaningEn": "The tube at the back of a car where smoke comes out.",
-    "meaningFa": "لوله اگزوز",
     "wordLineId": "word-exhaust-pipe",
     "sentenceLineIds": ["exhaust-pipe-1", "exhaust-pipe-2"]
   },
@@ -132,7 +120,6 @@
     "ipa": "ˈbʌm.pə",
     "level": "B1",
     "meaningEn": "The strong bar at the front or back that protects the car in a small crash.",
-    "meaningFa": "سپر",
     "wordLineId": "word-bumper",
     "sentenceLineIds": ["bumper-1", "bumper-2"]
   },
@@ -142,7 +129,6 @@
     "ipa": "ˈdɔː ˌhæn.dəl",
     "level": "A2",
     "meaningEn": "The part you hold and pull to open a car door.",
-    "meaningFa": "دستگیره در",
     "wordLineId": "word-door-handle",
     "sentenceLineIds": ["door-handle-1", "door-handle-2"]
   },
@@ -152,7 +138,6 @@
     "ipa": "ˌrɪə ˈwɪn.dəʊ",
     "level": "A2",
     "meaningEn": "The glass at the back of a car.",
-    "meaningFa": "شیشه عقب",
     "wordLineId": "word-rear-window",
     "sentenceLineIds": ["rear-window-1", "rear-window-2"]
   },
@@ -162,7 +147,6 @@
     "ipa": "ˈteɪl ˌlaɪts",
     "level": "B1",
     "meaningEn": "Red lamps at the back that stay on when you drive in the dark.",
-    "meaningFa": "چراغ‌های عقب",
     "wordLineId": "word-tail-light",
     "sentenceLineIds": ["tail-light-1", "tail-light-2"],
     "commandLineId": "command-tail-lights"
@@ -173,7 +157,6 @@
     "ipa": "ˌrɪə ˈfɒɡ ˌlaɪt",
     "level": "B1",
     "meaningEn": "A very bright red lamp at the back, for thick fog.",
-    "meaningFa": "مه‌شکن عقب",
     "wordLineId": "word-rear-fog-light",
     "sentenceLineIds": ["rear-fog-light-1", "rear-fog-light-2"],
     "commandLineId": "command-rear-fog-light"
@@ -184,7 +167,6 @@
     "ipa": "rɪˈvɜː.sɪŋ ˌlaɪt",
     "level": "B1",
     "meaningEn": "A white lamp at the back that comes on when the car goes backwards.",
-    "meaningFa": "چراغ دنده عقب",
     "wordLineId": "word-reversing-light",
     "sentenceLineIds": ["reversing-light-1", "reversing-light-2"],
     "commandLineId": "command-reversing-light"
@@ -195,7 +177,6 @@
     "ipa": "ˈtaɪ.ə ˌtred",
     "level": "B2",
     "meaningEn": "The pattern of lines cut into the rubber of a wheel, which grips the road.",
-    "meaningFa": "آج لاستیک",
     "wordLineId": "word-tyre-tread",
     "sentenceLineIds": ["tyre-tread-1", "tyre-tread-2"]
   },
@@ -205,7 +186,6 @@
     "ipa": "ˈvælv ˌkæp",
     "level": "B2",
     "meaningEn": "A tiny lid on a tyre, where you put the air in.",
-    "meaningFa": "درِ والف",
     "wordLineId": "word-valve-cap",
     "sentenceLineIds": ["valve-cap-1", "valve-cap-2"]
   },
@@ -215,7 +195,6 @@
     "ipa": "wiːl",
     "level": "A2",
     "meaningEn": "A round part that turns and lets the car move along the road.",
-    "meaningFa": "چرخ",
     "wordLineId": "word-wheel",
     "sentenceLineIds": ["wheel-1", "wheel-2"]
   },
@@ -225,7 +204,6 @@
     "ipa": "ˌsaɪd ˈwɪn.dəʊ",
     "level": "A2",
     "meaningEn": "The glass in a car door or next to a seat.",
-    "meaningFa": "شیشه بغل",
     "wordLineId": "word-side-window",
     "sentenceLineIds": ["side-window-1", "side-window-2"],
     "commandLineId": "command-open-side-window"
@@ -236,7 +214,6 @@
     "ipa": "dɔː",
     "level": "A2",
     "meaningEn": "The part you open to get in or out of a car.",
-    "meaningFa": "درِ ماشین",
     "wordLineId": "word-door",
     "sentenceLineIds": ["door-1", "door-2"],
     "commandLineId": "command-open-door"
@@ -247,7 +224,6 @@
     "ipa": "ruːf",
     "level": "A2",
     "meaningEn": "The top of a car, over your head.",
-    "meaningFa": "سقف",
     "wordLineId": "word-roof",
     "sentenceLineIds": ["roof-1", "roof-2"]
   },
@@ -257,7 +233,6 @@
     "ipa": "ˌrɪə ˈwaɪ.pə",
     "level": "B1",
     "meaningEn": "The arm that clears water off the glass at the back.",
-    "meaningFa": "برف‌پاک‌کن عقب",
     "wordLineId": "word-rear-wiper",
     "sentenceLineIds": ["rear-wiper-1", "rear-wiper-2"],
     "commandLineId": "command-rear-wiper"
@@ -268,7 +243,6 @@
     "ipa": "ˈel ˌpleɪt",
     "level": "B1",
     "meaningEn": "A white sign with a red L that shows the driver is still learning.",
-    "meaningFa": "تابلوی آموزشی (L)",
     "wordLineId": "word-l-plate",
     "sentenceLineIds": ["l-plate-1", "l-plate-2"]
   },
@@ -278,7 +252,6 @@
     "ipa": "ˈstɪə.rɪŋ ˌwiːl",
     "level": "A2",
     "meaningEn": "The round part the driver turns to go left or right.",
-    "meaningFa": "فرمان",
     "wordLineId": "word-steering-wheel",
     "sentenceLineIds": ["steering-wheel-1", "steering-wheel-2"],
     "commandLineId": "command-turn-steering-wheel"
@@ -289,7 +262,6 @@
     "ipa": "ˈɡɪə ˌstɪk",
     "level": "B1",
     "meaningEn": "The short bar you move to change gear. Americans call it the gear shift.",
-    "meaningFa": "دسته دنده",
     "wordLineId": "word-gear-stick",
     "sentenceLineIds": ["gear-stick-1", "gear-stick-2"],
     "commandLineId": "gear-stick-1"
@@ -300,7 +272,6 @@
     "ipa": "ˈhænd.breɪk",
     "level": "A2",
     "meaningEn": "The lever that holds the car still when you are parked.",
-    "meaningFa": "ترمز دستی",
     "wordLineId": "word-handbrake",
     "sentenceLineIds": ["handbrake-1", "handbrake-2"],
     "commandLineId": "handbrake-1"
@@ -311,7 +282,6 @@
     "ipa": "əkˈsel.ə.reɪ.tə",
     "level": "B1",
     "meaningEn": "The right-hand pedal that makes the car go faster. Americans call it the gas pedal.",
-    "meaningFa": "پدال گاز",
     "wordLineId": "word-accelerator",
     "sentenceLineIds": ["accelerator-1", "accelerator-2"],
     "commandLineId": "accelerator-1"
@@ -322,7 +292,6 @@
     "ipa": "ˈbreɪk ˌped.əl",
     "level": "A2",
     "meaningEn": "The part you press with your foot to slow down or stop.",
-    "meaningFa": "پدال ترمز",
     "wordLineId": "word-brake-pedal",
     "sentenceLineIds": ["brake-pedal-1", "brake-pedal-2"],
     "commandLineId": "brake-pedal-1"
@@ -333,7 +302,6 @@
     "ipa": "klʌtʃ",
     "level": "B1",
     "meaningEn": "The left pedal you press when you change gear.",
-    "meaningFa": "کلاچ",
     "wordLineId": "word-clutch",
     "sentenceLineIds": ["clutch-1", "clutch-2"],
     "commandLineId": "clutch-1"
@@ -344,7 +312,6 @@
     "ipa": "ˈdæʃ.bɔːd",
     "level": "A2",
     "meaningEn": "The front panel inside a car, with the dials and lights.",
-    "meaningFa": "داشبورد",
     "wordLineId": "word-dashboard",
     "sentenceLineIds": ["dashboard-1", "dashboard-2"]
   },
@@ -354,7 +321,6 @@
     "ipa": "spiːˈdɒm.ɪ.tə",
     "level": "B1",
     "meaningEn": "The dial that shows how fast you are going.",
-    "meaningFa": "سرعت‌سنج (کیلومتر)",
     "wordLineId": "word-speedometer",
     "sentenceLineIds": ["speedometer-1", "speedometer-2"],
     "commandLineId": "command-show-speedometer"
@@ -365,7 +331,6 @@
     "ipa": "ˈrev ˌkaʊn.tə",
     "level": "B2",
     "meaningEn": "The dial that shows how hard the engine is working.",
-    "meaningFa": "دور موتور",
     "wordLineId": "word-rev-counter",
     "sentenceLineIds": ["rev-counter-1", "rev-counter-2"],
     "commandLineId": "command-show-rev-counter"
@@ -376,7 +341,6 @@
     "ipa": "ˈfjuː.əl ˌɡeɪdʒ",
     "level": "B1",
     "meaningEn": "The dial that shows how much petrol or diesel is left.",
-    "meaningFa": "آمپر بنزین",
     "wordLineId": "word-fuel-gauge",
     "sentenceLineIds": ["fuel-gauge-1", "fuel-gauge-2"]
   },
@@ -386,7 +350,6 @@
     "ipa": "ˌrɪə.vjuː ˈmɪr.ə",
     "level": "A2",
     "meaningEn": "The mirror in the middle, at the top of the front glass, to see behind.",
-    "meaningFa": "آینه وسط",
     "wordLineId": "word-rear-view-mirror",
     "sentenceLineIds": ["rear-view-mirror-1", "rear-view-mirror-2"]
   },
@@ -396,7 +359,6 @@
     "ipa": "ˈsiːt ˌbelt",
     "level": "A2",
     "meaningEn": "The strap across your body that keeps you safe in your seat.",
-    "meaningFa": "کمربند ایمنی",
     "wordLineId": "word-seat-belt",
     "sentenceLineIds": ["seat-belt-1", "seat-belt-2"],
     "commandLineId": "seat-belt-1"
@@ -407,7 +369,6 @@
     "ipa": "ˌdraɪ.vəz ˈsiːt",
     "level": "A2",
     "meaningEn": "The place where the person who drives the car sits.",
-    "meaningFa": "صندلی راننده",
     "wordLineId": "word-driver-seat",
     "sentenceLineIds": ["driver-seat-1", "driver-seat-2"],
     "commandLineId": "command-move-driver-seat"
@@ -418,7 +379,6 @@
     "ipa": "ˈhed rɪˌstreɪnt",
     "level": "B2",
     "meaningEn": "The soft part above a seat that protects your head and neck in a crash.",
-    "meaningFa": "پشت‌سری صندلی",
     "wordLineId": "word-head-restraint",
     "sentenceLineIds": ["head-restraint-1", "head-restraint-2"],
     "commandLineId": "head-restraint-1"
@@ -429,7 +389,6 @@
     "ipa": "hɔːn",
     "level": "A2",
     "meaningEn": "The part you press to make a loud warning sound.",
-    "meaningFa": "بوق",
     "wordLineId": "word-horn",
     "sentenceLineIds": ["horn-sound", "horn-warn"],
     "commandLineId": "horn-sound"
@@ -440,7 +399,6 @@
     "ipa": "ˈhæz.əd ˌlaɪts",
     "level": "B1",
     "meaningEn": "All the orange lamps flashing together, to warn people of a problem.",
-    "meaningFa": "فلاشر",
     "wordLineId": "word-hazard-light-switch",
     "sentenceLineIds": ["hazard-light-switch-1", "hazard-light-switch-2"],
     "commandLineId": "hazard-light-switch-1"
@@ -451,7 +409,6 @@
     "ipa": "ˌrɪə diːˈmɪs.tə",
     "level": "B2",
     "meaningEn": "A heater that clears the mist from the back glass.",
-    "meaningFa": "گرمکن شیشه عقب",
     "wordLineId": "word-rear-demister",
     "sentenceLineIds": ["rear-demister-1", "rear-demister-2"]
   },
@@ -461,7 +418,6 @@
     "ipa": "ˌfrʌnt diːˈmɪs.tə",
     "level": "B2",
     "meaningEn": "A control that blows air to clear the mist from the front glass.",
-    "meaningFa": "بخارگیر شیشه جلو",
     "wordLineId": "word-front-demister",
     "sentenceLineIds": ["front-demister-1", "front-demister-2"]
   },
@@ -471,7 +427,6 @@
     "ipa": "ˈɡlʌv kəmˌpɑːt.mənt",
     "level": "B1",
     "meaningEn": "The small cupboard in front of the passenger seat.",
-    "meaningFa": "محفظه داشبورد",
     "wordLineId": "word-glove-compartment",
     "sentenceLineIds": ["glove-compartment-1", "glove-compartment-2"],
     "commandLineId": "command-open-glove-compartment"
@@ -482,7 +437,6 @@
     "ipa": "ɪɡˈnɪʃ.ən",
     "level": "B1",
     "meaningEn": "The part that starts the engine when you turn a key or press a button.",
-    "meaningFa": "سوئیچ (استارت)",
     "wordLineId": "word-ignition",
     "sentenceLineIds": ["ignition-1", "ignition-2"],
     "commandLineId": "ignition-1"
@@ -493,7 +447,6 @@
     "ipa": "ˈɪn.dɪ.keɪ.tə ˌstɔːk",
     "level": "B2",
     "meaningEn": "The thin lever next to the steering wheel that works the turn signals.",
-    "meaningFa": "دسته راهنما",
     "wordLineId": "word-indicator-stalk",
     "sentenceLineIds": ["indicator-stalk-1", "indicator-stalk-2"],
     "commandLineId": "indicator-stalk-1"
@@ -504,7 +457,6 @@
     "ipa": "ˈwaɪ.pə ˌstɔːk",
     "level": "B2",
     "meaningEn": "The thin lever by the steering wheel that works the wipers.",
-    "meaningFa": "دسته برف‌پاک‌کن",
     "wordLineId": "word-wiper-stalk",
     "sentenceLineIds": ["wiper-stalk-1", "wiper-stalk-2"],
     "commandLineId": "command-move-wiper-stalk"
@@ -515,7 +467,6 @@
     "ipa": "ˈhed.laɪt ˌswɪtʃ",
     "level": "A2",
     "meaningEn": "The control you turn to put the front lamps on or off.",
-    "meaningFa": "کلید چراغ‌ها",
     "wordLineId": "word-headlight-switch",
     "sentenceLineIds": ["headlight-switch-1", "headlight-switch-2"],
     "commandLineId": "command-turn-headlight-switch"
@@ -526,7 +477,6 @@
     "ipa": "ˈfɒɡ laɪt ˌswɪtʃ",
     "level": "B1",
     "meaningEn": "The button that turns the fog lamps on or off.",
-    "meaningFa": "کلید مه‌شکن",
     "wordLineId": "word-fog-light-switch",
     "sentenceLineIds": ["fog-light-switch-1", "fog-light-switch-2"],
     "commandLineId": "command-fog-light-switch"
@@ -537,7 +487,6 @@
     "ipa": "ˌmeɪn ˈbiːm",
     "level": "B2",
     "meaningEn": "The brightest setting of the front lamps. A blue light shows it is on.",
-    "meaningFa": "نور بالا",
     "wordLineId": "word-main-beam-light",
     "sentenceLineIds": ["main-beam-light-1", "main-beam-light-2"],
     "commandLineId": "command-main-beam"
@@ -548,7 +497,6 @@
     "ipa": "ˌeɪ.biːˈes ˈwɔː.nɪŋ ˌlaɪt",
     "level": "B2",
     "meaningEn": "A light that tells you the anti-lock brakes may have a fault.",
-    "meaningFa": "چراغ هشدار ABS",
     "wordLineId": "word-abs-warning-light",
     "sentenceLineIds": ["abs-warning-light-1", "abs-warning-light-2"],
     "commandLineId": "command-show-abs-light"
@@ -559,7 +507,6 @@
     "ipa": "ˈwɪn.dəʊ ˌswɪtʃ",
     "level": "A2",
     "meaningEn": "The button that makes a car window go up or down.",
-    "meaningFa": "کلید شیشه‌بالابر",
     "wordLineId": "word-window-switch",
     "sentenceLineIds": ["window-switch-1", "window-switch-2"]
   },
@@ -569,7 +516,6 @@
     "ipa": "ˈeə ˌvents",
     "level": "B1",
     "meaningEn": "Small openings where warm or cold air comes into the car.",
-    "meaningFa": "دریچه‌های هوا",
     "wordLineId": "word-air-vent",
     "sentenceLineIds": ["air-vent-1", "air-vent-2"]
   },
@@ -579,7 +525,6 @@
     "ipa": "ˈbɒn.ɪt rɪˌliːs",
     "level": "B2",
     "meaningEn": "The handle inside the car that unlocks the cover over the engine.",
-    "meaningFa": "دستگیره کاپوت",
     "wordLineId": "word-bonnet-release",
     "sentenceLineIds": ["bonnet-release-1", "bonnet-release-2"],
     "commandLineId": "command-pull-bonnet-release"
@@ -590,7 +535,6 @@
     "ipa": "ˈsæt ˌnæv",
     "level": "A2",
     "meaningEn": "A small screen that shows the map and tells you which way to go.",
-    "meaningFa": "مسیریاب",
     "wordLineId": "word-sat-nav",
     "sentenceLineIds": ["sat-nav-1", "sat-nav-2"]
   },
@@ -600,7 +544,6 @@
     "ipa": "ˈen.dʒɪn",
     "level": "A2",
     "meaningEn": "The machine under the bonnet that makes the car go.",
-    "meaningFa": "موتور",
     "wordLineId": "word-engine",
     "sentenceLineIds": ["engine-1", "engine-2"]
   },
@@ -610,7 +553,6 @@
     "ipa": "ˈen.dʒɪn ˌɔɪl",
     "level": "B1",
     "meaningEn": "The thick liquid that helps the parts of the motor move smoothly.",
-    "meaningFa": "روغن موتور",
     "wordLineId": "word-engine-oil",
     "sentenceLineIds": ["engine-oil-1", "engine-oil-2"]
   },
@@ -620,7 +562,6 @@
     "ipa": "ˈdɪp.stɪk",
     "level": "B2",
     "meaningEn": "A thin metal stick you pull out to see how much oil there is.",
-    "meaningFa": "گیج روغن",
     "wordLineId": "word-dipstick",
     "sentenceLineIds": ["dipstick-1", "dipstick-2"],
     "commandLineId": "command-pull-out-dipstick"
@@ -631,7 +572,6 @@
     "ipa": "ˈkuː.lənt ˌrez.ə.vwɑː",
     "level": "B2",
     "meaningEn": "The plastic tank that holds the liquid that stops the engine getting too hot.",
-    "meaningFa": "مخزن آب رادیاتور",
     "wordLineId": "word-coolant-reservoir",
     "sentenceLineIds": ["coolant-reservoir-1", "coolant-reservoir-2"]
   },
@@ -641,7 +581,6 @@
     "ipa": "ˈbreɪk ˌfluː.ɪd",
     "level": "B2",
     "meaningEn": "The liquid that carries the force from your foot to the brakes.",
-    "meaningFa": "روغن ترمز",
     "wordLineId": "word-brake-fluid",
     "sentenceLineIds": ["brake-fluid-1", "brake-fluid-2"]
   },
@@ -651,7 +590,6 @@
     "ipa": "ˈwɒʃ.ə ˌfluː.ɪd",
     "level": "B1",
     "meaningEn": "The soapy water that is sprayed to clean the front glass.",
-    "meaningFa": "آب شیشه‌شور",
     "wordLineId": "word-washer-fluid",
     "sentenceLineIds": ["washer-fluid-1", "washer-fluid-2"]
   },
@@ -661,7 +599,6 @@
     "ipa": "ˈbæt.ər.i",
     "level": "A2",
     "meaningEn": "The box that gives the car electricity to start.",
-    "meaningFa": "باتری",
     "wordLineId": "word-battery",
     "sentenceLineIds": ["battery-1", "battery-2"]
   }

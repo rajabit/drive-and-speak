@@ -2,14 +2,13 @@ import { type ReactNode, useEffect, useState } from 'react'
 import { Button } from '../ui/Button'
 import type { ArEngine } from './engine'
 import { type ArSize, updateAr, useAr } from './state'
-import { useStrings } from './strings'
+import { t } from './strings'
 
 const SIZES: ArSize[] = ['real', 'table']
 const HELP_AFTER_MS = 9000
 
 /** Buttons and advice over the camera picture. `children` is the word card. */
 export function ArOverlay({ engine, children }: { engine: ArEngine; children: ReactNode }) {
-  const t = useStrings()
   const { phase, size } = useAr()
   const advice = useAdvice()
 
@@ -85,7 +84,6 @@ function useAdvice() {
 
 /** Says in the ordinary viewer why AR did not start or stopped. */
 export function ArProblemNote() {
-  const t = useStrings()
   const problem = useAr((state) => state.problem)
   if (!problem) return null
   return (

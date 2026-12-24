@@ -11,8 +11,7 @@
   --color-kerb: #50585f; /* quiet text; dark enough on overcast */
   --color-paint: #ffffff; /* road paint: plates */
   --color-overcast: #dfe6ea; /* sky: page background */
-  --font-sans: "Hanken Grotesk Variable", "Estedad Variable", system-ui, sans-serif;
-  --font-fa: "Estedad Variable", "Hanken Grotesk Variable", system-ui, sans-serif;
+  --font-sans: "Hanken Grotesk Variable", system-ui, sans-serif;
   --radius-plate: 0.625rem;
 }
 
@@ -20,14 +19,6 @@ html {
   font-family: var(--font-sans);
   color: var(--color-tarmac);
   background: var(--color-overcast);
-}
-/* Set per element: English inside the Persian page keeps the sign lettering, and the reverse. */
-:lang(en) {
-  font-family: var(--font-sans);
-}
-:lang(fa) {
-  font-family: var(--font-fa);
-  letter-spacing: 0;
 }
 html,
 body,

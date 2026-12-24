@@ -6,35 +6,25 @@ import { Link, useSearchParams } from 'react-router'
 import { playLine } from '../../audio/playLine'
 import { useProgress } from '../../progress/store'
 import { Button, buttonClass } from '../../ui/Button'
-import { formatNumber, formatPercent } from '../../ui/format'
 import { LPlate } from '../../ui/LPlate'
-import { useLocale } from '../../ui/locale'
 import { Page } from '../../ui/Page'
 import { SignPlate } from '../../ui/SignPlate'
 import { partWord } from '../../ui/words'
 import { type Revision, revisions, SKILLS, strongestAndWeakest } from './model'
-import { useStrings } from './strings'
+import { t } from './strings'
 
 /** One sentence that says what is going well and what to do next. */
-function encouragement(report: ReportData, t: ReturnType<typeof useStrings>, fa: boolean) {
+function encouragement(report: ReportData) {
   if (report.overall === null) return null
   const { strong, weak } = strongestAndWeakest(report.skills)
   if (strong && weak && (report.skills[weak] as number) < PASS_MARK)
-    return fa
-      ? `${t(strong)} شما خوب پیش می‌رود؛ حالا کمی بیشتر روی ${t(weak)} کار کنید.`
-      : `${t(strong)} is going well; now give ${t(weak).toLowerCase()} a bit more practice.`
+    return `${t(strong)} is going well; now give ${t(weak).toLowerCase()} a bit more practice.`
   if (report.overall >= PASS_MARK)
-    return fa
-      ? 'آفرین! همین‌طور ادامه دهید تا انگلیسیِ پشت فرمان برایتان طبیعی شود.'
-      : 'Well done! Carry on like this and English behind the wheel will feel natural.'
-  return fa
-    ? 'هر بار تمرین یک قدم جلوتر است؛ از کلمه‌های پایین شروع کنید.'
-    : 'Every try moves you on; start with the words below.'
+    return 'Well done! Carry on like this and English behind the wheel will feel natural.'
+  return 'Every try moves you on; start with the words below.'
 }
 
 function Skill({ name, score }: { name: string; score: number | null }) {
-  const t = useStrings()
-  const locale = useLocale((state) => state.locale)
   return (
     <li className="break-inside-avoid py-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3">
@@ -45,7 +35,7 @@ function Skill({ name, score }: { name: string; score: number | null }) {
           <span className="font-semibold">
             <span aria-hidden="true">{score >= PASS_MARK ? '✓ ' : '! '}</span>
             {t(score >= PASS_MARK ? 'good' : 'more')}
-            <span className="ms-3 text-2xl font-bold">{formatPercent(score, locale)}</span>
+            <span className="ms-3 text-2xl font-bold">{score}%</span>
           </span>
         )}
       </div>
@@ -70,7 +60,6 @@ const linkClass =
   'no-print inline-flex min-h-11 items-center font-semibold text-motorway underline underline-offset-4'
 
 function Entry({ entry, focused }: { entry: Revision; focused: boolean }) {
-  const t = useStrings()
   const word = entry.kind === 'word' ? vocabularyByPart.get(entry.partId) : undefined
   const sentenceId = word?.sentenceLineIds[0]
   const sentence = entry.kind === 'sentence' ? entry : sentenceId ? line(sentenceId) : undefined
@@ -84,29 +73,12 @@ function Entry({ entry, focused }: { entry: Revision; focused: boolean }) {
     >
       {partId && (
         <p className="flex flex-wrap items-baseline gap-x-3">
-          <bdi lang="en-GB" className="text-2xl font-bold wrap-anywhere">
-            {partWord(partId)}
-          </bdi>
-          {word && (
-            <>
-              <bdi lang="en-GB" className="text-kerb">
-                /{word.ipa}/
-              </bdi>
-              <span lang="fa">{word.meaningFa}</span>
-            </>
-          )}
+          <span className="text-2xl font-bold wrap-anywhere">{partWord(partId)}</span>
+          {word && <span className="text-kerb">/{word.ipa}/</span>}
         </p>
       )}
-      {sentence && (
-        <>
-          <p dir="ltr" lang="en-GB" className="text-start text-lg rtl:text-right">
-            {sentence.text}
-          </p>
-          <p lang="fa" dir="rtl" className="text-kerb ltr:text-left">
-            {sentence.fa}
-          </p>
-        </>
-      )}
+      {word && <p>{word.meaningEn}</p>}
+      {sentence && <p className="text-lg">“{sentence.text}”</p>}
       <div className="flex flex-wrap gap-x-5">
         {audio && (
           <button
@@ -128,8 +100,6 @@ function Entry({ entry, focused }: { entry: Revision; focused: boolean }) {
 }
 
 function Sheet() {
-  const t = useStrings()
-  const locale = useLocale((state) => state.locale)
   const events = useProgress((state) => state.events)
   const [params] = useSearchParams()
   const asked = params.get('word') as PartId | null
@@ -157,18 +127,18 @@ function Sheet() {
       <div className="grid content-start gap-4">
         <div className="flex items-center gap-4">
           <SignPlate kind={passed ? 'route' : 'local'} className="min-w-0 grow !px-6">
-            <div lang={locale} dir={locale === 'fa' ? 'rtl' : 'ltr'}>
+            <div>
               <h2 className="text-2xl leading-snug font-bold sm:text-3xl">{t(verdict)}</h2>
               {report.overall !== null && (
                 <p className="text-xl">
-                  {t('overall')}: {formatPercent(report.overall, locale)}
+                  {t('overall')}: {report.overall}%
                 </p>
               )}
             </div>
           </SignPlate>
           <LPlate size="large" peeled={passed} />
         </div>
-        <p className="text-lg">{encouragement(report, t, locale === 'fa') ?? t('nothingNote')}</p>
+        <p className="text-lg">{encouragement(report) ?? t('nothingNote')}</p>
         {test && <p className="text-kerb">{t(test.mode)}</p>}
         {verdict === 'practice' && <p className="text-kerb">{t('practiceNote')}</p>}
 
@@ -179,8 +149,7 @@ function Sheet() {
         </ul>
         <p className="text-sm text-kerb">
           <span aria-hidden="true" className="me-2 inline-block h-4 w-0.5 bg-stop align-middle" />
-          {t('passMark')}: {formatNumber(PASS_MARK, locale)}
-          {locale === 'fa' ? '٪' : '%'}
+          {t('passMark')}: {PASS_MARK}%
         </p>
 
         <div className="no-print flex flex-wrap gap-2">
@@ -221,7 +190,6 @@ function Sheet() {
 }
 
 export default function Report() {
-  const t = useStrings()
   const loaded = useProgress((state) => state.loaded)
   return (
     <Page title={t('title')}>

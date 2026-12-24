@@ -3,9 +3,9 @@ import { CanvasTexture, SRGBColorSpace } from 'three'
 
 /** Metres to canvas pixels: about as sharp as a headset can show at arm's length and beyond. */
 const DETAIL = 900
-const FONT = '"Hanken Grotesk Variable", "Estedad Variable", sans-serif'
+const FONT = '"Hanken Grotesk Variable", sans-serif'
 
-export type SignText = { text: string; rtl?: boolean; size?: number; light?: boolean }
+export type SignText = { text: string; size?: number }
 export type SignColours = { back: string; front: string }
 
 // The same colours as tokens.css, which a painted sign cannot read.
@@ -28,10 +28,7 @@ type Props = {
   onSelect?: (() => void) | undefined
 }
 
-/**
- * A road sign with text inside the 3D scene. It is painted on a canvas because
- * the browser then shapes and orders Persian text correctly.
- */
+/** A road sign with text inside the 3D scene, painted on a canvas in the page's own typeface. */
 export function VrSign({
   lines,
   colours,
@@ -69,13 +66,12 @@ function paintSign(lines: SignText[], colours: SignColours, width: number, minHe
   const pen = canvas.getContext('2d') as CanvasRenderingContext2D
   const wide = Math.round(width * DETAIL)
   const padding = 0.028 * DETAIL
-  const rows = lines.flatMap(({ text, rtl = false, size = 0.045, light = false }) => {
-    const font = `${light ? 400 : 650} ${size * DETAIL}px ${FONT}`
+  const rows = lines.flatMap(({ text, size = 0.045 }) => {
+    const font = `650 ${size * DETAIL}px ${FONT}`
     pen.font = font
     return wrap(pen, text, wide - padding * 2).map((row) => ({
       row,
       font,
-      rtl,
       step: size * DETAIL * 1.35,
     }))
   })
@@ -98,9 +94,8 @@ function paintSign(lines: SignText[], colours: SignColours, width: number, minHe
   pen.textAlign = 'center'
   pen.textBaseline = 'middle'
   let y = (tall - textHeight) / 2
-  for (const { row, font, rtl, step } of rows) {
+  for (const { row, font, step } of rows) {
     pen.font = font
-    pen.direction = rtl ? 'rtl' : 'ltr'
     pen.fillText(row, wide / 2, y + step / 2)
     y += step
   }

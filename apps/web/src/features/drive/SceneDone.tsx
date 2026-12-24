@@ -1,7 +1,7 @@
 import type { Scene } from '@ds/contracts'
 import { Button } from '../../ui/Button'
 import { SignPlate } from '../../ui/SignPlate'
-import { useStrings } from './strings'
+import { t } from './strings'
 
 type Props = {
   scene: Scene
@@ -12,7 +12,6 @@ type Props = {
 
 /** After one practised scene. */
 export function SceneDone({ scene, next, onPractise, onAllScenes }: Props) {
-  const t = useStrings()
   return (
     <div className="mx-auto grid min-h-dvh max-w-xl content-center gap-5 px-5 py-6">
       <SignPlate kind="route">

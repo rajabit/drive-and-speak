@@ -1,24 +1,24 @@
 import type { PronunciationResult } from '@ds/contracts'
-import { defineStrings, useLocale } from '../ui/locale'
+import { defineStrings } from '../ui/strings'
 import { scorePronunciation } from './api'
 import { Tick, Warning } from './marks'
 import { SpeechControls } from './SpeechControls'
 import { SOUND_TIPS } from './sounds'
 import { useScoredRecording } from './useScoredRecording'
 
-const useStrings = defineStrings({
-  speak: { fa: 'تکرار کنید', en: 'Speak' },
-  again: { fa: 'یک بار دیگر بگویید', en: 'Say it again' },
-  allGood: { fa: 'همه کلمه‌ها واضح بودند.', en: 'Every word was clear.' },
-  someWeak: { fa: 'روی کلمه‌های علامت‌دار کار کنید.', en: 'Work on the marked words.' },
-  score: { fa: 'امتیاز', en: 'Score' },
-  good: { fa: 'خوب', en: 'good' },
-  weak: { fa: 'نیاز به تمرین', en: 'needs work' },
-  sound: { fa: 'این صدا را تمرین کنید:', en: 'Practise this sound:' },
-  inWord: { fa: 'در کلمه', en: 'in' },
+const t = defineStrings({
+  speak: 'Speak',
+  again: 'Say it again',
+  allGood: 'Every word was clear.',
+  someWeak: 'Work on the marked words.',
+  score: 'Score',
+  good: 'good',
+  weak: 'needs work',
+  sound: 'Practise this sound:',
+  inWord: 'in',
 })
 
-/** SpeechSuper calls 70 and up "good, intelligible". */
+/** SpeechSuper calls 70 and up "good, intelligible"; the marks for Gemini follow that. */
 const GOOD_SCORE = 70
 /** Enough for the longest line, and the most that word scoring accepts. */
 const MAX_SECONDS = 20
@@ -32,7 +32,6 @@ export function SpeakLine(props: Props) {
 }
 
 function OneLine({ lineId, onScored }: Props) {
-  const t = useStrings()
   const speech = useScoredRecording({
     maxSeconds: MAX_SECONDS,
     score: (audio) => scorePronunciation(lineId, audio),
@@ -46,8 +45,6 @@ function OneLine({ lineId, onScored }: Props) {
 }
 
 function LineResult({ result }: { result: PronunciationResult }) {
-  const t = useStrings()
-  const locale = useLocale((state) => state.locale)
   const weak = weakestSound(result)
   const allGood = result.words.every((word) => word.score >= GOOD_SCORE)
   return (
@@ -55,10 +52,10 @@ function LineResult({ result }: { result: PronunciationResult }) {
       <p className="flex flex-wrap justify-between gap-x-4 font-semibold">
         <span>{t(allGood ? 'allGood' : 'someWeak')}</span>
         <span>
-          {t('score')} {result.overall.toLocaleString(locale)}
+          {t('score')} {result.overall}
         </span>
       </p>
-      <ul dir="ltr" lang="en-GB" className="flex flex-wrap gap-2 font-sans text-xl">
+      <ul className="flex flex-wrap gap-2 font-sans text-xl">
         {result.words.map((word, i) => {
           const good = word.score >= GOOD_SCORE
           return (
@@ -70,9 +67,7 @@ function LineResult({ result }: { result: PronunciationResult }) {
             >
               {good ? <Tick /> : <Warning />}
               {word.text}
-              <span className="sr-only" lang={locale}>
-                {t(good ? 'good' : 'weak')}
-              </span>
+              <span className="sr-only">{t(good ? 'good' : 'weak')}</span>
             </li>
           )
         })}
@@ -80,16 +75,10 @@ function LineResult({ result }: { result: PronunciationResult }) {
       {weak && (
         <div className="grid gap-1">
           <p>
-            {t('sound')}{' '}
-            <bdi dir="ltr" lang="en-GB" className="font-sans text-xl font-semibold">
-              /{weak.ipa}/
-            </bdi>{' '}
-            {t('inWord')}{' '}
-            <bdi dir="ltr" lang="en-GB" className="font-sans font-semibold">
-              {weak.word}
-            </bdi>
+            {t('sound')} <span className="font-sans text-xl font-semibold">/{weak.ipa}/</span>{' '}
+            {t('inWord')} <span className="font-sans font-semibold">{weak.word}</span>
           </p>
-          {SOUND_TIPS[weak.ipa] && <p>{SOUND_TIPS[weak.ipa]?.[locale]}</p>}
+          {SOUND_TIPS[weak.ipa] && <p>{SOUND_TIPS[weak.ipa]}</p>}
         </div>
       )}
     </div>

@@ -7,5 +7,5 @@ const port = Number(process.env.API_PORT ?? 8790)
 const hostname = process.env.API_HOST ?? '127.0.0.1'
 const speech = speechFromEnv(process.env)
 serve({ fetch: createApp(speech).fetch, port, hostname }, () =>
-  console.log(`API on http://${hostname}:${port} (${speech.kind} speech scores)`),
+  console.log(`API on http://${hostname}:${port} (speech scores: ${speech.by})`),
 )

@@ -17,7 +17,7 @@ const TYPES = ['find-part', 'command', 'fill-gap', 'pronounce', 'name-part'] as 
 function quiz(type: Quiz['type'], partId: PartId, id = `${type}-${partId}`): Quiz {
   const base = { id, level: 'A2' as const, partId }
   if (type === 'fill-gap')
-    return { ...base, type, before: '', after: '', answer: 'a', distractors: ['b', 'c'], fa: '' }
+    return { ...base, type, before: '', after: '', answer: 'a', distractors: ['b', 'c'] }
   if (type === 'name-part') return { ...base, type, distractorPartIds: ['boot', 'roof'] }
   return { ...base, type, lineId: `line-${id}` }
 }

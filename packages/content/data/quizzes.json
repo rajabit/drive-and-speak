@@ -21,8 +21,7 @@
     "before": "Could you open the ",
     "after": ", please? I need to check the oil.",
     "answer": "bonnet",
-    "distractors": ["boot", "bumper"],
-    "fa": "ممکن است لطفاً کاپوت را باز کنید؟ باید روغن را بررسی کنم."
+    "distractors": ["boot", "bumper"]
   },
   {
     "id": "say-horn",
@@ -172,8 +171,7 @@
     "before": "I can't see the road well because the ",
     "after": " is dirty.",
     "answer": "windscreen",
-    "distractors": ["boot", "roof"],
-    "fa": "جاده را خوب نمی‌بینم چون شیشه جلو کثیف است."
+    "distractors": ["boot", "roof"]
   },
   {
     "id": "gap-number-plate",
@@ -183,8 +181,7 @@
     "before": "The car's letters and numbers are on the ",
     "after": ".",
     "answer": "number plate",
-    "distractors": ["steering wheel", "seat belt"],
-    "fa": "حروف و شماره‌های ماشین روی پلاک است."
+    "distractors": ["steering wheel", "seat belt"]
   },
   {
     "id": "gap-handbrake",
@@ -194,8 +191,7 @@
     "before": "You've parked on a hill, so pull up the ",
     "after": " before you get out.",
     "answer": "handbrake",
-    "distractors": ["bonnet", "horn"],
-    "fa": "در سربالایی پارک کرده‌اید، پس قبل از پیاده شدن ترمز دستی را بکشید."
+    "distractors": ["bonnet", "horn"]
   },
   {
     "id": "gap-speedometer",
@@ -205,8 +201,7 @@
     "before": "You're going too fast. Look at the ",
     "after": ".",
     "answer": "speedometer",
-    "distractors": ["fuel gauge", "dipstick"],
-    "fa": "دارید خیلی تند می‌روید. سرعت‌سنج را نگاه کنید."
+    "distractors": ["fuel gauge", "dipstick"]
   },
   {
     "id": "gap-glove-compartment",
@@ -216,8 +211,7 @@
     "before": "I keep my sunglasses in the ",
     "after": ", in front of the passenger seat.",
     "answer": "glove compartment",
-    "distractors": ["exhaust pipe", "coolant reservoir"],
-    "fa": "عینک آفتابی‌ام را در داشبورد، جلوی صندلی سرنشین، نگه می‌دارم."
+    "distractors": ["exhaust pipe", "coolant reservoir"]
   },
   {
     "id": "gap-washer-fluid",
@@ -227,8 +221,7 @@
     "before": "The glass is dirty and nothing sprays out. We need more ",
     "after": ".",
     "answer": "washer fluid",
-    "distractors": ["brake fluid", "engine oil"],
-    "fa": "شیشه کثیف است و چیزی پاشیده نمی‌شود. آب شیشه‌شور لازم داریم."
+    "distractors": ["brake fluid", "engine oil"]
   },
   {
     "id": "gap-brake-fluid",
@@ -238,8 +231,7 @@
     "before": "When you press the pedal to stop, ",
     "after": " carries the force to the wheels.",
     "answer": "brake fluid",
-    "distractors": ["washer fluid", "coolant"],
-    "fa": "وقتی برای توقف پدال را فشار می‌دهید، روغن ترمز نیرو را به چرخ‌ها می‌رساند."
+    "distractors": ["washer fluid", "coolant"]
   },
   {
     "id": "gap-head-restraint",
@@ -249,8 +241,7 @@
     "before": "To protect your neck in a crash, set the ",
     "after": " at the correct height.",
     "answer": "head restraint",
-    "distractors": ["number plate", "fuel gauge"],
-    "fa": "برای محافظت از گردن در تصادف، پشت‌سری را در ارتفاع درست تنظیم کنید."
+    "distractors": ["number plate", "fuel gauge"]
   },
   {
     "id": "gap-l-plate",
@@ -260,8 +251,7 @@
     "before": "She hasn't passed her test yet, so her car needs an ",
     "after": " on the front and back.",
     "answer": "L-plate",
-    "distractors": ["exhaust pipe", "air vent"],
-    "fa": "او هنوز در امتحان قبول نشده، پس ماشینش باید جلو و عقب تابلوی L داشته باشد."
+    "distractors": ["exhaust pipe", "air vent"]
   },
   {
     "id": "say-tyre",

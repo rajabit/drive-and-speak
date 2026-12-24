@@ -6,14 +6,12 @@ export type DriveMode = 'learning' | 'test'
 export const MODE_RULES = {
   learning: {
     subtitles: true,
-    translation: true,
     replay: true,
     showAnswer: true,
     instantFeedback: true,
   },
   test: {
     subtitles: false,
-    translation: false,
     replay: false,
     showAnswer: false,
     instantFeedback: false,

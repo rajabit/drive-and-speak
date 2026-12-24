@@ -1,13 +1,11 @@
-import { vocabularyByPart } from '@ds/content'
 import { PART_IDS, type PartId, partSpec, ZONES } from '@ds/contracts'
 import { useRef } from 'react'
 import { Button } from '../../ui/Button'
 import { partWord } from '../../ui/words'
-import { useStrings } from './strings'
+import { t } from './strings'
 
 /** Every part by name: for finding one, and for learners who cannot tap the car. */
 export function PartsList({ onChoose }: { onChoose(id: PartId): void }) {
-  const t = useStrings()
   const dialog = useRef<HTMLDialogElement>(null)
   return (
     <>
@@ -37,18 +35,13 @@ export function PartsList({ onChoose }: { onChoose(id: PartId): void }) {
                     <li key={id}>
                       <button
                         type="button"
-                        className="h-full min-h-12 w-full rounded-plate bg-overcast px-3 py-2 hover:outline-2"
+                        className="h-full min-h-12 w-full rounded-plate bg-overcast px-3 py-2 text-left font-semibold hover:outline-2"
                         onClick={() => {
                           dialog.current?.close()
                           onChoose(id)
                         }}
                       >
-                        <span lang="en-GB" dir="ltr" className="block text-left font-semibold">
-                          {partWord(id)}
-                        </span>
-                        <span lang="fa" dir="rtl" className="block text-right">
-                          {vocabularyByPart.get(id)?.meaningFa}
-                        </span>
+                        {partWord(id)}
                       </button>
                     </li>
                   ))}

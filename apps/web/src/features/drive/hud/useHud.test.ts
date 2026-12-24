@@ -29,7 +29,6 @@ const node = scenes[5]?.nodes['which-exit']
 if (!node) throw new Error('Scene 6 has changed')
 const nothing = () => {}
 const base: HudInput = {
-  t: (key) => key,
   rules: MODE_RULES.learning,
   state: 'choosing',
   node,
@@ -54,7 +53,6 @@ describe('buildHud', () => {
   it('helps while learning', () => {
     const hud = buildHud(base)
     expect(hud.sign?.text).toBe('At the roundabout, take the second exit.')
-    expect(hud.sign?.fa).toBeTruthy()
     expect(hud.choices.map(({ state }) => state)).toEqual(['wrong', 'open', 'open'])
     expect(hud.actions.map(({ id }) => id)).toEqual(['replay', 'answer'])
     expect(buildHud({ ...base, answerShown: true }).actions.map(({ id }) => id)).toEqual([
@@ -67,7 +65,7 @@ describe('buildHud', () => {
     const hud = buildHud({ ...base, rules: MODE_RULES.test, mistakes: [] })
     expect(hud.sign).toBeNull()
     expect(hud.actions).toEqual([])
-    expect(hud.choices.every(({ fa, state }) => fa === null && state === 'open')).toBe(true)
+    expect(hud.choices.every(({ state }) => state === 'open')).toBe(true)
   })
 
   it('shows the plate beside the model answer', () => {

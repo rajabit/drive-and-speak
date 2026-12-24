@@ -9,7 +9,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "1.25.0",
     "@ds/content": "workspace:*",
     "@ds/contracts": "workspace:*",
     "@hono/node-server": "^2.2.0",

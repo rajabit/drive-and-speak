@@ -239,7 +239,7 @@ describe('limits', () => {
     expect(limits.remaining(visitor)).toBe(2)
     expect(log).toHaveBeenLastCalledWith('The recording could not be read as audio')
 
-    failure = new SpeechFailure('provider-failed', 'Claude answered 500')
+    failure = new SpeechFailure('provider-failed', 'Gemini answered 500')
     expect(await code(await say(auth))).toBe('provider-failed')
     expect(limits.remaining(visitor)).toBe(1)
     vi.restoreAllMocks()

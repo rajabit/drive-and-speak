@@ -8,7 +8,7 @@ type Request = {
   key: string
 }
 
-/** Time to read a subtitle with its translation, which can take longer than hearing it. */
+/** Time to read a subtitle, which can take a learner longer than hearing it. */
 const readingTime = (text: string) => 1200 + text.length * 45
 /** Some browsers never report the end of a line. The test must not get stuck on one. */
 const longestTime = (text: string) => 8000 + text.length * 160

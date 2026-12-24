@@ -1,8 +1,8 @@
-import { defineStrings } from './locale'
+import { defineStrings } from './strings'
 
-const useStrings = defineStrings({
-  on: { fa: 'تابلوی L، نشانه‌ی حالت یادگیری', en: 'L-plate: Learning mode' },
-  off: { fa: 'تابلوی L برداشته شد', en: 'L-plate taken off' },
+const t = defineStrings({
+  on: 'L-plate: Learning mode',
+  off: 'L-plate taken off',
 })
 
 const SIZES = { small: 'size-8', large: 'size-28' }
@@ -18,7 +18,6 @@ export function LPlate({
   size?: keyof typeof SIZES
   peeled?: boolean
 }) {
-  const t = useStrings()
   return (
     <span
       role="img"

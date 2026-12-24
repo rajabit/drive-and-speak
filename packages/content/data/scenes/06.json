@@ -2,7 +2,6 @@
   "id": "roundabouts",
   "number": 6,
   "title": "Roundabouts and junctions",
-  "titleFa": "میدان‌ها و تقاطع‌ها",
   "setting": "driver-seat",
   "examiner": "seated",
   "start": "approach",
@@ -22,20 +21,17 @@
         {
           "id": "exit-1",
           "label": "Exit 1",
-          "labelFa": "خروجی ۱",
           "correct": false,
           "next": "first-wrong-1"
         },
         {
           "id": "exit-2",
           "label": "Exit 2",
-          "labelFa": "خروجی ۲",
           "correct": true
         },
         {
           "id": "exit-3",
           "label": "Exit 3",
-          "labelFa": "خروجی ۳",
           "correct": false,
           "next": "first-wrong-3"
         }
@@ -74,19 +70,16 @@
         {
           "id": "left",
           "label": "Left",
-          "labelFa": "چپ",
           "correct": true
         },
         {
           "id": "right",
           "label": "Right",
-          "labelFa": "راست",
           "correct": false
         },
         {
           "id": "ahead",
           "label": "Straight on",
-          "labelFa": "مستقیم",
           "correct": false
         }
       ]
@@ -106,21 +99,18 @@
         {
           "id": "exit-1",
           "label": "Exit 1",
-          "labelFa": "خروجی ۱",
           "correct": false,
           "next": "second-wrong-1"
         },
         {
           "id": "exit-2",
           "label": "Exit 2",
-          "labelFa": "خروجی ۲",
           "correct": false,
           "next": "second-wrong-2"
         },
         {
           "id": "exit-3",
           "label": "Exit 3",
-          "labelFa": "خروجی ۳",
           "correct": true
         }
       ]
@@ -158,19 +148,16 @@
         {
           "id": "left",
           "label": "Left",
-          "labelFa": "چپ",
           "correct": false
         },
         {
           "id": "right",
           "label": "Right",
-          "labelFa": "راست",
           "correct": true
         },
         {
           "id": "ahead",
           "label": "Straight on",
-          "labelFa": "مستقیم",
           "correct": false
         }
       ]
@@ -190,19 +177,16 @@
         {
           "id": "town",
           "label": "Town centre",
-          "labelFa": "مرکز شهر",
           "correct": true
         },
         {
           "id": "hospital",
           "label": "Hospital",
-          "labelFa": "بیمارستان",
           "correct": false
         },
         {
           "id": "station",
           "label": "Station",
-          "labelFa": "ایستگاه قطار",
           "correct": false
         }
       ]

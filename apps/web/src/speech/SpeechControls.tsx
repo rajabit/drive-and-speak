@@ -1,65 +1,36 @@
 import { type ReactNode, useRef } from 'react'
 import { Button } from '../ui/Button'
-import { defineStrings, useLocale } from '../ui/locale'
+import { defineStrings } from '../ui/strings'
 import { ConsentReminder, ConsentRequest, useConsent } from './consent'
 import { Warning } from './marks'
 import type { Problem, ScoredRecording } from './useScoredRecording'
 
-const useStrings = defineStrings({
-  done: { fa: 'تمام شد', en: 'Done' },
-  cancel: { fa: 'لغو', en: 'Cancel' },
-  asking: {
-    fa: 'مرورگر برای میکروفون اجازه می‌خواهد. اجازه بدهید تا ضبط شروع شود.',
-    en: 'Your browser is asking to use the microphone. Allow it to start recording.',
-  },
-  recording: { fa: 'در حال ضبط. صحبت کنید.', en: 'Recording. Speak now.' },
-  hurry: { fa: 'وقت ضبط رو به پایان است.', en: 'Recording is about to stop.' },
-  left: { fa: 'ثانیه مانده', en: 'seconds left' },
-  scoring: { fa: 'در حال بررسی صدای شما…', en: 'Checking your recording…' },
+const t = defineStrings({
+  done: 'Done',
+  cancel: 'Cancel',
+  asking: 'Your browser is asking to use the microphone. Allow it to start recording.',
+  recording: 'Recording. Speak now.',
+  hurry: 'Recording is about to stop.',
+  left: 'seconds left',
+  scoring: 'Checking your recording…',
 })
 
 /** What went wrong and what to do about it. */
-const useProblems = defineStrings<Problem>({
-  blocked: {
-    fa: 'این صفحه اجازه استفاده از میکروفون را ندارد. در تنظیمات سایت، کنار نشانی صفحه، میکروفون را مجاز کنید و دوباره امتحان کنید.',
-    en: 'This page may not use your microphone. Allow it in the site settings next to the page address, then try again.',
-  },
-  'no-microphone': {
-    fa: 'میکروفون در دسترس نیست. اگر برنامه دیگری از آن استفاده می‌کند، آن را ببندید؛ یا یک میکروفون وصل کنید و دوباره امتحان کنید.',
-    en: 'No microphone is available. Close any other app that is using it, or plug one in, then try again.',
-  },
-  'nothing-heard': {
-    fa: 'صدایی شنیده نشد. به میکروفون نزدیک‌تر شوید و دوباره امتحان کنید.',
-    en: "We didn't hear anything. Move closer to the microphone and try again.",
-  },
-  offline: {
-    fa: 'ارتباط با سرور برقرار نشد. اینترنتتان را بررسی کنید و دوباره امتحان کنید.',
-    en: "We couldn't reach the server. Check your internet connection and try again.",
-  },
-  'visitor-limit': {
-    fa: 'تمرین‌های ضبطیِ امروزتان تمام شد. فردا دوباره می‌توانید ضبط کنید؛ تا آن موقع گوش کنید و با صدای بلند تکرار کنید.',
-    en: "You have used all of today's recordings. You can record again tomorrow. Until then, listen and repeat aloud.",
-  },
-  'daily-budget': {
-    fa: 'امروز ظرفیت نمره دادن برای همه پر شده است. فردا دوباره امتحان کنید؛ بقیه تمرین‌ها کار می‌کنند.',
-    en: 'Scoring is full for everyone today. Try again tomorrow. The other exercises still work.',
-  },
-  'provider-failed': {
-    fa: 'سرویس نمره‌دهی جواب نداد. کمی صبر کنید و دوباره امتحان کنید.',
-    en: "The scoring service didn't answer. Wait a moment, then try again.",
-  },
-  'no-session': {
-    fa: 'ارتباط شما با سرور قطع شده است. صفحه را دوباره باز کنید و ادامه دهید.',
-    en: 'Your visit has timed out. Reload the page to carry on.',
-  },
-  'bad-request': {
-    fa: 'صدای ضبط‌شده خوانده نشد. دوباره ضبط کنید.',
-    en: "We couldn't read that recording. Please record it again.",
-  },
-  'unknown-id': {
-    fa: 'این تمرین فعلاً نمره داده نمی‌شود. سراغ تمرین بعدی بروید.',
-    en: "This exercise can't be scored right now. Go on to the next one.",
-  },
+const problems = defineStrings<Problem>({
+  blocked:
+    'This page may not use your microphone. Allow it in the site settings next to the page address, then try again.',
+  'no-microphone':
+    'No microphone is available. Close any other app that is using it, or plug one in, then try again.',
+  'nothing-heard': "We didn't hear anything. Move closer to the microphone and try again.",
+  offline: "We couldn't reach the server. Check your internet connection and try again.",
+  'visitor-limit':
+    "You have used all of today's recordings. You can record again tomorrow. Until then, listen and repeat aloud.",
+  'daily-budget':
+    'Scoring is full for everyone today. Try again tomorrow. The other exercises still work.',
+  'provider-failed': "The scoring service didn't answer. Wait a moment, then try again.",
+  'no-session': 'Your visit has timed out. Reload the page to carry on.',
+  'bad-request': "We couldn't read that recording. Please record it again.",
+  'unknown-id': "This exercise can't be scored right now. Go on to the next one.",
 })
 
 const HURRY_SECONDS = 5
@@ -77,8 +48,6 @@ type Props<T> = {
 
 /** Button, consent, recording, waiting and problems: everything around a scored recording. */
 export function SpeechControls<T>({ speech, label, children, once = false }: Props<T>) {
-  const t = useStrings()
-  const problems = useProblems()
   const consented = useConsent((state) => state.given)
   const button = useRef<HTMLButtonElement>(null)
   const { phase, problem, secondsLeft } = speech
@@ -155,15 +124,13 @@ export function SpeechControls<T>({ speech, label, children, once = false }: Pro
 
 /** Road markings that fill up with the voice. Screen readers get the status text instead. */
 function Meter({ level, secondsLeft }: { level: number; secondsLeft: number }) {
-  const t = useStrings()
-  const locale = useLocale((state) => state.locale)
   const lit = Math.round(level * DASHES)
   return (
     <div aria-hidden="true" className="grid gap-2 rounded-plate bg-tarmac p-4 text-paint">
       <div className="flex items-center justify-between gap-3">
         <span className="size-4 rounded-full bg-stop ring-2 ring-paint" />
         <span className="tabular-nums">
-          {secondsLeft.toLocaleString(locale)} {t('left')}
+          {secondsLeft} {t('left')}
         </span>
       </div>
       <div className="flex gap-1.5">

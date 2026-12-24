@@ -14,14 +14,7 @@ function NoticeLine({ notice }: { notice: Notice }) {
   const { mark, look } = NOTICE[notice.tone]
   return (
     <div className={`w-fit rounded-plate px-4 py-2 font-semibold ${look}`}>
-      {notice.english && (
-        <p dir="ltr" lang="en-GB">
-          {mark} {notice.english}
-        </p>
-      )}
-      <p>
-        {!notice.english && mark} {notice.text}
-      </p>
+      {mark} {notice.text}
     </div>
   )
 }
@@ -37,8 +30,6 @@ function ChoiceSign({ choice, ...button }: { choice: Choice; disabled: boolean; 
   return (
     <button
       type="button"
-      dir="ltr"
-      lang="en-GB"
       className={`flex min-h-16 flex-col items-center justify-center rounded-plate px-2.5 py-2.5 text-center text-base leading-tight font-semibold outline-2 -outline-offset-5 disabled:opacity-70 ${CHOICE[choice.state]}`}
       {...button}
     >
@@ -52,11 +43,6 @@ function ChoiceSign({ choice, ...button }: { choice: Choice; disabled: boolean; 
         {choice.state === 'answer' && '✓ '}
         {choice.label}
       </span>
-      {choice.fa && (
-        <span lang="fa" dir="rtl" className="text-sm font-normal">
-          {choice.fa}
-        </span>
-      )}
     </button>
   )
 }
@@ -91,11 +77,6 @@ export function Hud({ hud }: { hud: HudModel }) {
           {sign && (
             <SignPlate kind={sign.fromSatNav ? 'motorway' : 'local'}>
               <p className="text-xl leading-snug">{sign.text}</p>
-              {sign.fa && (
-                <p lang="fa" dir="rtl" className="mt-1 font-normal">
-                  {sign.fa}
-                </p>
-              )}
             </SignPlate>
           )}
           {modelAnswer && (
@@ -108,15 +89,12 @@ export function Hud({ hud }: { hud: HudModel }) {
                   </span>
                 )}
               </p>
-              <p lang="fa" dir="rtl" className="mt-1 font-normal">
-                {modelAnswer.fa}
-              </p>
             </SignPlate>
           )}
           {notice && <NoticeLine notice={notice} />}
         </div>
         {choices.length > 0 && (
-          <div dir="ltr" className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-3 gap-2">
             {choices.map((choice) => (
               <ChoiceSign
                 key={choice.id}

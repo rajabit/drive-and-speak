@@ -1,18 +1,15 @@
 import { line, prompts } from '@ds/content'
 import type { AnswerResult, ModeRules, SceneNode } from '@ds/contracts'
 import { useMemo } from 'react'
-import type { Translate } from '../strings'
+import { t } from '../strings'
 
 export type Notice = {
   tone: 'wrong' | 'right' | 'info'
   text: string
-  /** The same in English, when it is also something the learner hears. */
-  english?: string
 }
 export type Choice = {
   id: string
   label: string
-  fa: string | null
   /** Points where the road goes, when the choice is a direction. */
   arrow: string | null
   state: 'open' | 'wrong' | 'answer'
@@ -21,7 +18,7 @@ export type Action = { id: string; label: string; main: boolean; run(): void }
 
 /** What to show, worked out once and drawn twice: on the page, and on signs inside a headset. */
 export type HudModel = {
-  sign: { text: string; fa: string | null; fromSatNav: boolean } | null
+  sign: { text: string; fromSatNav: boolean } | null
   notice: Notice | null
   choices: Choice[]
   canChoose: boolean
@@ -34,7 +31,7 @@ export type HudModel = {
     showFeedback: boolean
     onScored(result: AnswerResult): void
   } | null
-  modelAnswer: { text: string; fa: string; plate: string | null } | null
+  modelAnswer: { text: string; plate: string | null } | null
   actions: Action[]
 }
 
@@ -52,7 +49,6 @@ export type DriveState =
   | 'finished'
 
 export type HudInput = {
-  t: Translate
   rules: ModeRules
   state: DriveState
   node: SceneNode
@@ -79,7 +75,6 @@ export function useHud(input: HudInput): HudModel {
   return useMemo(
     () => buildHud(input),
     [
-      input.t,
       input.rules,
       input.state,
       input.node,
@@ -97,7 +92,7 @@ export function useHud(input: HudInput): HudModel {
 export const INCORRECT_LINE = 's06-incorrect'
 
 export function buildHud(input: HudInput): HudModel {
-  const { t, rules, state, node, lineId, answerShown, promptId, send } = input
+  const { rules, state, node, lineId, answerShown, promptId, send } = input
   const spoken = lineId ? line(lineId) : null
   const answering = state === 'answering'
   const asking = answering || state === 'tapping' || state === 'choosing'
@@ -119,7 +114,6 @@ export function buildHud(input: HudInput): HudModel {
       rules.subtitles && spoken && state !== 'intro'
         ? {
             text: spoken.text,
-            fa: rules.translation ? spoken.fa : null,
             fromSatNav: spoken.speaker === 'satnav',
           }
         : null,
@@ -128,7 +122,6 @@ export function buildHud(input: HudInput): HudModel {
       ? inRoadOrder(node.options).map((option) => ({
           id: option.id,
           label: option.label,
-          fa: rules.translation ? option.labelFa : null,
           arrow: node.skill === 'directions' ? arrowOf(option.id) : null,
           state: input.mistakes.includes(option.id)
             ? 'wrong'
@@ -154,7 +147,6 @@ export function buildHud(input: HudInput): HudModel {
       prompt && answerShown && !input.answered
         ? {
             text: prompt.modelAnswer,
-            fa: prompt.modelAnswerFa,
             plate: prompt.slot ? input.plate : null,
           }
         : null,
@@ -162,13 +154,11 @@ export function buildHud(input: HudInput): HudModel {
   }
 }
 
-function noticeFor({ t, rules, state, node, lineId, ...input }: HudInput): Notice | null {
+function noticeFor({ rules, state, node, lineId, ...input }: HudInput): Notice | null {
   const info = (text: string): Notice => ({ tone: 'info', text })
   switch (state) {
-    case 'correcting': {
-      const { text, fa } = line(INCORRECT_LINE)
-      return { tone: 'wrong', text: fa, english: text }
-    }
+    case 'correcting':
+      return { tone: 'wrong', text: line(INCORRECT_LINE).text }
     case 'confirming':
       return { tone: 'right', text: t('correct') }
     case 'saying': {

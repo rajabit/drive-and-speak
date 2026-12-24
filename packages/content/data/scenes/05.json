@@ -2,7 +2,6 @@
   "id": "residential-streets",
   "number": 5,
   "title": "Residential streets",
-  "titleFa": "خیابان‌های مسکونی",
   "setting": "driver-seat",
   "examiner": "seated",
   "start": "start-road",
@@ -22,19 +21,16 @@
         {
           "id": "left",
           "label": "Left",
-          "labelFa": "چپ",
           "correct": false
         },
         {
           "id": "right",
           "label": "Right",
-          "labelFa": "راست",
           "correct": false
         },
         {
           "id": "ahead",
           "label": "Straight on",
-          "labelFa": "مستقیم",
           "correct": true
         }
       ]
@@ -54,19 +50,16 @@
         {
           "id": "left",
           "label": "Left",
-          "labelFa": "چپ",
           "correct": true
         },
         {
           "id": "right",
           "label": "Right",
-          "labelFa": "راست",
           "correct": false
         },
         {
           "id": "ahead",
           "label": "Straight on",
-          "labelFa": "مستقیم",
           "correct": false
         }
       ]
@@ -86,19 +79,16 @@
         {
           "id": "first-left",
           "label": "1st left",
-          "labelFa": "اولی سمت چپ",
           "correct": false
         },
         {
           "id": "first-right",
           "label": "1st right",
-          "labelFa": "اولی سمت راست",
           "correct": true
         },
         {
           "id": "second-right",
           "label": "2nd right",
-          "labelFa": "دومی سمت راست",
           "correct": false
         }
       ]
@@ -118,19 +108,16 @@
         {
           "id": "left",
           "label": "Left",
-          "labelFa": "چپ",
           "correct": false
         },
         {
           "id": "right",
           "label": "Right",
-          "labelFa": "راست",
           "correct": false
         },
         {
           "id": "ahead",
           "label": "Straight on",
-          "labelFa": "مستقیم",
           "correct": true
         }
       ]
@@ -150,19 +137,16 @@
         {
           "id": "stop-left",
           "label": "Stop on left",
-          "labelFa": "توقف سمت چپ",
           "correct": true
         },
         {
           "id": "stop-right",
           "label": "Stop on right",
-          "labelFa": "توقف سمت راست",
           "correct": false
         },
         {
           "id": "turn-left",
           "label": "Turn left",
-          "labelFa": "گردش به چپ",
           "correct": false
         }
       ]
@@ -182,19 +166,16 @@
         {
           "id": "move",
           "label": "Move off",
-          "labelFa": "حرکت",
           "correct": true
         },
         {
           "id": "wait",
           "label": "Stay parked",
-          "labelFa": "ماندن در توقف",
           "correct": false
         },
         {
           "id": "reverse",
           "label": "Reverse",
-          "labelFa": "دنده عقب",
           "correct": false
         }
       ]

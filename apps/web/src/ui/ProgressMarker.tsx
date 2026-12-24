@@ -1,7 +1,6 @@
-import { formatNumber } from './format'
-import { defineStrings, useLocale } from './locale'
+import { defineStrings } from './strings'
 
-const useStrings = defineStrings({ of: { fa: 'از', en: 'of' } })
+const t = defineStrings({ of: 'of' })
 
 export type StepState = 'done' | 'missed' | 'current' | 'ahead'
 
@@ -15,13 +14,10 @@ const STEPS: Record<StepState, string> = {
 
 /** Where the learner is, as a route number and a row of road markings. */
 export function ProgressMarker({ current, steps }: { current: number; steps: StepState[] }) {
-  const t = useStrings()
-  const locale = useLocale((state) => state.locale)
   return (
     <div className="flex items-center gap-3 rounded-plate bg-route px-4 py-2 text-white">
       <p className="shrink-0 font-semibold">
-        <span className="text-xl text-number">{formatNumber(current, locale)}</span> {t('of')}{' '}
-        {formatNumber(steps.length, locale)}
+        <span className="text-xl text-number">{current}</span> {t('of')} {steps.length}
       </p>
       <div aria-hidden="true" className="flex h-4 min-w-0 grow items-center gap-1">
         {steps.map((state, index) => (

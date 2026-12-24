@@ -2,7 +2,6 @@
 import type { AnswerResult, PronunciationResult } from '@ds/contracts'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { useLocale } from '../ui/locale'
 import { SpeechError, scoreAnswer, scorePronunciation } from './api'
 import { useConsent } from './consent'
 import { recordMicrophone } from './microphone'
@@ -39,7 +38,6 @@ const answer: AnswerResult = {
   metKeyPointIds: ['pedal-feel'],
   missedKeyPointIds: ['test-moving-off', 'no-pulling'],
   feedback: 'Good start.',
-  feedbackFa: 'شروع خوبی بود.',
   remaining: 5,
 }
 
@@ -58,7 +56,6 @@ const press = (name: string) =>
   })
 
 beforeEach(() => {
-  useLocale.setState({ locale: 'en' })
   useConsent.setState({ given: true })
   microphone()
 })

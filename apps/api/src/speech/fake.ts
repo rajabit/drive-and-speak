@@ -1,6 +1,6 @@
 import type { SpeechProvider } from './provider'
 
-/** Spellings with a sound Persian speakers often need to practise, so there is one to show. */
+/** Spellings with a sound many learners need to practise, so there is one to show. */
 const HARD_SOUNDS: [RegExp, string][] = [
   [/^th(e|is|at)|ther/i, 'ð'],
   [/th/i, 'θ'],
@@ -12,6 +12,7 @@ const HARD_SOUNDS: [RegExp, string][] = [
 /** Believable, repeatable scores for development and tests. Used when no keys are set. */
 export const fakeSpeech: SpeechProvider = {
   kind: 'fake',
+  by: 'made up',
   async scorePronunciation(_audio, line) {
     const words = line.text.replace(/[^\w' -]/g, '').split(/\s+/)
     const scored = words.map((text, i) => {
@@ -31,7 +32,6 @@ export const fakeSpeech: SpeechProvider = {
       metKeyPointIds: prompt.keyPoints.map((point) => point.id),
       missedKeyPointIds: [],
       feedback: 'Test score: speech services are not connected yet.',
-      feedbackFa: 'نمره آزمایشی: سرویس گفتار هنوز وصل نشده است.',
     }
   },
 }

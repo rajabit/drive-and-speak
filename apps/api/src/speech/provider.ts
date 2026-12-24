@@ -4,9 +4,14 @@ export type Recording = { bytes: Uint8Array; mimeType: string }
 export type LineScore = Omit<PronunciationResult, 'remaining'>
 export type AnswerScore = Omit<AnswerResult, 'remaining'>
 
+/** Scores a recording of a known line, word by word. */
+export type PronunciationScorer = (recording: Uint8Array, line: Line) => Promise<LineScore>
+
 /** Scores recordings. The rest of the API does not know which services are behind it. */
 export interface SpeechProvider {
   readonly kind: 'live' | 'fake'
+  /** Who gives the scores, for the line the server prints when it starts. */
+  readonly by: string
   /** A recording with no voice in it scores 0 for every word. */
   scorePronunciation(audio: Recording, line: Line): Promise<LineScore>
   /** `plate` is the number plate shown on screen, when the prompt asks the learner to read one. */

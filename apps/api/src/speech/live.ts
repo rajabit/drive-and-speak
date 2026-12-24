@@ -1,19 +1,20 @@
 import { decode, isSilent } from './audio'
 import { type Grader, judge } from './grade'
 import { gradePlate } from './plate'
-import type { AnswerScore, SpeechProvider } from './provider'
-import type { speechSuper } from './speechsuper'
+import type { AnswerScore, PronunciationScorer, SpeechProvider } from './provider'
 import type { Transcriber } from './transcribe'
 
 type Services = {
-  pronunciation: ReturnType<typeof speechSuper>
+  by: string
+  pronunciation: PronunciationScorer
   transcribe: Transcriber
   grade: Grader
 }
 
-export function liveSpeech({ pronunciation, transcribe, grade }: Services): SpeechProvider {
+export function liveSpeech({ by, pronunciation, transcribe, grade }: Services): SpeechProvider {
   return {
     kind: 'live',
+    by,
     scorePronunciation: (audio, line) => pronunciation(audio.bytes, line),
     async gradeAnswer(audio, prompt, plate) {
       const notHeard: AnswerScore = {
@@ -24,7 +25,6 @@ export function liveSpeech({ pronunciation, transcribe, grade }: Services): Spee
         metKeyPointIds: [],
         missedKeyPointIds: prompt.keyPoints.map((point) => point.id),
         feedback: 'We could not hear any words. Move closer to the microphone and try again.',
-        feedbackFa: 'صدایی شنیده نشد. به میکروفون نزدیک‌تر شوید و دوباره امتحان کنید.',
       }
       const pcm = await decode(audio.bytes)
       if (isSilent(pcm)) return notHeard

@@ -10,7 +10,6 @@ export const LineSchema = z.object({
   id,
   speaker: z.enum(['narrator', 'examiner', 'satnav', 'learner']),
   text: z.string().min(1),
-  fa: z.string().min(1),
 })
 export type Line = z.infer<typeof LineSchema>
 
@@ -21,7 +20,6 @@ export const VocabularyItemSchema = z.object({
   ipa: z.string().min(1),
   level: LevelSchema,
   meaningEn: z.string().min(1),
-  meaningFa: z.string().min(1),
   /** Line that says the word alone. */
   wordLineId: id,
   /** First sentence is the one shown on the word card. */
@@ -45,7 +43,6 @@ export const SpokenPromptSchema = z.object({
   id,
   question: z.string().min(1),
   modelAnswer: z.string().min(1),
-  modelAnswerFa: z.string().min(1),
   keyPoints: z.array(KeyPointSchema).min(1),
   /** The learner reads a plate the app generated; it is sent with the recording. */
   slot: z.literal('number-plate').optional(),
@@ -78,7 +75,6 @@ export const QuizSchema = z.discriminatedUnion('type', [
     after: z.string(),
     answer: z.string(),
     distractors: z.array(z.string()).min(2),
-    fa: z.string(),
   }),
   z.object({ ...quizBase, type: z.literal('pronounce'), lineId: id }),
   /** A part glows with no label; choose its name. */
@@ -117,7 +113,6 @@ export const SceneNodeSchema = z.discriminatedUnion('type', [
         z.object({
           id,
           label: z.string(),
-          labelFa: z.string(),
           correct: z.boolean(),
           /** Where the car goes when this is chosen; falls back to `next`. */
           next: id.optional(),
@@ -143,7 +138,6 @@ export const SceneSchema = z.object({
   id,
   number: z.number().int().min(1).max(10),
   title: z.string(),
-  titleFa: z.string(),
   setting: z.enum(['outside', 'driver-seat']),
   examiner: z.enum(['standing', 'seated', 'absent']),
   start: id,

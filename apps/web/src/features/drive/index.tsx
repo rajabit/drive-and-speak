@@ -3,14 +3,13 @@ import type { DriveMode, Scene } from '@ds/contracts'
 import { useCallback, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { Button } from '../../ui/Button'
-import { useDocumentLocale } from '../../ui/locale'
 import { CarBoundary } from './CarBoundary'
 import { type Run, startRun } from './engine/run'
 import { Play } from './Play'
 import { SceneDone } from './SceneDone'
 import { StartSheet } from './StartSheet'
 import { askedQuestions, savedRun } from './saved'
-import { useStrings } from './strings'
+import { t } from './strings'
 import { useVr } from './vr/useVr'
 
 type Screen =
@@ -28,8 +27,6 @@ const play = (mode: DriveMode, run: Run, practised: Scene | null = null): Screen
 })
 
 export default function Drive() {
-  const t = useStrings()
-  useDocumentLocale()
   const navigate = useNavigate()
   const [search] = useSearchParams()
   const vr = useVr()

@@ -3,9 +3,8 @@ import type { DriveMode, Scene } from '@ds/contracts'
 import { Link } from 'react-router'
 import { Button } from '../../ui/Button'
 import { LPlate } from '../../ui/LPlate'
-import { useLocale } from '../../ui/locale'
 import type { SavedRun } from './saved'
-import { useStrings } from './strings'
+import { t } from './strings'
 
 type Props = {
   /** The mode chosen on the home screen, or null to offer both. */
@@ -18,9 +17,6 @@ type Props = {
 
 /** Before the test: what it is, how to take it, and where the learner stopped last time. */
 export function StartSheet({ mode, saved, onResume, onStart, onPractise }: Props) {
-  const t = useStrings()
-  const locale = useLocale((state) => state.locale)
-  const count = (value: number) => value.toLocaleString(locale === 'fa' ? 'fa-IR' : 'en-GB')
   const savedScene =
     saved && scenes.find(({ id }) => id === saved.run.sceneIds[saved.run.sceneIndex])
 
@@ -36,7 +32,7 @@ export function StartSheet({ mode, saved, onResume, onStart, onPractise }: Props
 
       {savedScene && (
         <Button className="w-full" onClick={onResume}>
-          {t('resume')}: {t('scene')} {count(savedScene.number)} {t('of')} {count(scenes.length)}
+          {t('resume')}: {t('scene')} {savedScene.number} {t('of')} {scenes.length}
         </Button>
       )}
 
@@ -68,16 +64,9 @@ export function StartSheet({ mode, saved, onResume, onStart, onPractise }: Props
                   className="flex min-h-14 w-full items-center gap-4 py-2 text-start hover:bg-paint"
                 >
                   <span className="w-8 shrink-0 text-center font-bold text-route">
-                    {count(scene.number)}
+                    {scene.number}
                   </span>
-                  <span className="grid leading-snug">
-                    <span lang="en-GB" className="font-semibold">
-                      <bdi dir="ltr">{scene.title}</bdi>
-                    </span>
-                    <span lang="fa" className="text-base">
-                      <bdi>{scene.titleFa}</bdi>
-                    </span>
-                  </span>
+                  <span className="leading-snug font-semibold">{scene.title}</span>
                 </button>
               </li>
             ))}

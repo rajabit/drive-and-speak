@@ -1,4 +1,3 @@
-import '@fontsource-variable/estedad'
 import '@fontsource-variable/hanken-grotesk'
 import './ui/tokens.css'
 import { lazy, StrictMode, Suspense } from 'react'

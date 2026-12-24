@@ -1,6 +1,6 @@
 # Drive & Speak
 
-Web app that teaches British English to Persian speakers (A2–B2). Learners explore a
+Web app that teaches British English to learners at A2–B2. Everything on screen is English. Learners explore a
 right-hand-drive car (AR on Android, 3D viewer elsewhere), then take a simulated UK driving
 test in 360°. Speech is scored by AI. No accounts: progress stays on the device.
 
@@ -25,14 +25,16 @@ test in 360°. Speech is scored by AI. No accounts: progress stays on the device
 - `apps/web/src/car` – `CarModel` and `Car` (`use`, `setOpen`, `press`, `setLight`, `highlight`).
 - `apps/web/src/{ui,audio,speech,progress}` – shared building blocks.
 - `apps/web/src/features/*` – one folder per area; features do not import each other.
-- `apps/api` – holds the keys. The browser sends ids, never reference text or grading rules.
+- `apps/api` – holds the keys. Gemini checks speech, with SpeechSuper for pronunciation when it has
+  keys; `SPEECH_CONFIG_FILE` can point at the LinguaCulture `.env` so keys are not copied. The browser sends ids, never reference text or grading rules.
 
 ## Rules
 
 - Car space: metres, Y up, faces +Z, **driver on the right = negative X**. GLB names use
   double underscores (`part__bonnet`); see `packages/contracts/src/parts.ts`.
 - British English everywhere in lessons: bonnet, boot, tyre, windscreen, indicator.
-- English lesson text is always `dir="ltr"`, also inside the Persian interface.
+- English only: no other language in the interface, the lessons or the feedback. Explain a word with
+  its simple English meaning (`meaningEn`).
 - `WordCard`, `SpeakLine`, `SpeakAnswer`, `CarModel` and `playLine` are shared. Their props are fixed;
   only the owner changes how they look and work.
 - Text marked `TODO` in the content waits for the lesson writer.

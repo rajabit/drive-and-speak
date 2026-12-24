@@ -1,9 +1,9 @@
 import { createHash, randomUUID } from 'node:crypto'
-import type { Line } from '@ds/contracts'
 import { z } from 'zod'
 import { decode, isSilent, SAMPLE_RATE, toWav } from './audio'
-import { type HttpOptions, postForm, TemporaryFault } from './http'
-import { type LineScore, SpeechFailure } from './provider'
+import { type HttpOptions, post, TemporaryFault } from './http'
+import { bare, nothingSaid, wordsOf } from './line'
+import { type LineScore, type PronunciationScorer, SpeechFailure } from './provider'
 
 const URL = 'https://api.speechsuper.com'
 /** The service refuses longer recordings of a single word. */
@@ -36,10 +36,10 @@ const NO_VOICE = 1001
 export type SpeechSuperKeys = { appKey: string; secretKey: string }
 
 /** Scores a recording of a known line against British pronunciation, down to single sounds. */
-export function speechSuper(keys: SpeechSuperKeys, http: HttpOptions = {}) {
-  return async (recording: Uint8Array, line: Line): Promise<LineScore> => {
-    const text = line.text.replaceAll('’', "'").trim()
-    const words = text.split(/\s+/)
+export function speechSuper(keys: SpeechSuperKeys, http: HttpOptions = {}): PronunciationScorer {
+  return async (recording, line) => {
+    const words = wordsOf(line)
+    const text = words.join(' ')
     const single = words.length === 1
     const pcm = await decode(recording, single ? MAX_WORD_SECONDS : undefined)
     if (isSilent(pcm)) return nothingSaid(words)
@@ -48,12 +48,12 @@ export function speechSuper(keys: SpeechSuperKeys, http: HttpOptions = {}) {
     const form = new FormData()
     form.set('text', JSON.stringify(request(keys, coreType, single ? bare(text) : text)))
     form.set('audio', new Blob([new Uint8Array(toWav(pcm))]), 'audio.wav')
-    return postForm(
+    return post(
       {
         service: 'SpeechSuper',
         url: `${URL}/${coreType}`,
         headers: { 'Request-Index': '0' },
-        form,
+        body: form,
         read: (body) => readResult(body, words),
       },
       http,
@@ -118,11 +118,3 @@ function readResult(body: unknown, words: string[]): LineScore {
       })),
   }
 }
-
-const nothingSaid = (words: string[]): LineScore => ({
-  overall: 0,
-  words: words.map((word) => ({ text: bare(word), score: 0, phonemes: [] })),
-})
-
-/** The word without the punctuation around it. */
-const bare = (word: string) => word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '')

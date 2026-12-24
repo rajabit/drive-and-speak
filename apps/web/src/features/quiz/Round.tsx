@@ -13,7 +13,7 @@ import { partWord } from '../../ui/words'
 import type { Result } from '.'
 import { choicesFor } from './round'
 import Stage from './Stage'
-import { useStrings } from './strings'
+import { t } from './strings'
 
 const PROMPTS = {
   'find-part': 'findPart',
@@ -45,7 +45,6 @@ function Choices({
   answer: Answer
   onChoose(choice: string): void
 }) {
-  const t = useStrings()
   const correct = quiz.type === 'fill-gap' ? quiz.answer : quiz.partId
   const shown = answer.solved || answer.wrong.length > 0
   return (
@@ -64,9 +63,7 @@ function Choices({
               // Struck-out choices stay readable: a line and a word say it, not fading.
               className={`flex-col !gap-0 !px-3 disabled:!opacity-100 ${isAnswer ? '!bg-route !text-white !ring-route' : isWrong ? '!text-stop line-through !ring-stop' : answer.solved ? '!text-kerb !ring-kerb' : ''}`}
             >
-              <span dir="ltr" lang="en-GB">
-                {quiz.type === 'name-part' ? partWord(choice as PartId) : choice}
-              </span>
+              <span>{quiz.type === 'name-part' ? partWord(choice as PartId) : choice}</span>
               {(isAnswer || isWrong) && (
                 <span className="text-sm font-normal">
                   <span aria-hidden="true">{isAnswer ? '✓ ' : '✗ '}</span>
@@ -82,7 +79,6 @@ function Choices({
 }
 
 export function Round({ round, onDone }: { round: Quiz[]; onDone(results: Result[]): void }) {
-  const t = useStrings()
   const record = useProgress((state) => state.record)
   const car = useRef<Car>(null)
   const [index, setIndex] = useState(0)
@@ -221,12 +217,12 @@ export function Round({ round, onDone }: { round: Quiz[]; onDone(results: Result
             ) : (
               <p className="text-xl leading-snug sm:text-3xl">{line(quiz.lineId).text}</p>
             )}
-            {/* The Persian of a gap sentence names the missing word, so it waits for a try. */}
+            {/* The meaning gives the missing word away, so it waits for a try. */}
             {(answer.solved ||
               (quiz.type === 'fill-gap' && missed) ||
               quiz.type === 'pronounce') && (
-              <p lang="fa" dir="rtl" className="mt-2 text-end text-lg font-normal">
-                {quiz.type === 'fill-gap' ? quiz.fa : line(quiz.lineId).fa}
+              <p className="mt-2 text-lg leading-snug font-normal">
+                {vocabularyByPart.get(quiz.partId)?.meaningEn}
               </p>
             )}
           </SignPlate>
@@ -261,15 +257,13 @@ export function Round({ round, onDone }: { round: Quiz[]; onDone(results: Result
                   ) : (
                     <>
                       {t('wrong')}{' '}
-                      <bdi lang="en-GB">
-                        {quiz.type === 'fill-gap' ? quiz.answer : partWord(quiz.partId)}
-                      </bdi>
+                      <span>{quiz.type === 'fill-gap' ? quiz.answer : partWord(quiz.partId)}</span>
                     </>
                   )}
                 </p>
                 {lastTapped && (
                   <p className="font-normal text-tarmac">
-                    {t('youTapped')} <bdi lang="en-GB">{partWord(lastTapped)}</bdi>
+                    {t('youTapped')} <span>{partWord(lastTapped)}</span>
                     {'. '}
                     {t('tapShown')}
                   </p>

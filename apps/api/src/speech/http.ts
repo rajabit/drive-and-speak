@@ -13,13 +13,14 @@ type Call<T> = {
   service: string
   url: string
   headers: Record<string, string>
-  form: FormData
+  /** A form, or JSON as text. */
+  body: FormData | string
   /** Reads the reply; throws when it is not what the service promises. */
   read(body: unknown): T
 }
 
-/** Sends a form to a speech service. Tries once more when the fault looks temporary. */
-export async function postForm<T>(call: Call<T>, options: HttpOptions = {}): Promise<T> {
+/** Asks a speech service. Tries once more when the fault looks temporary. */
+export async function post<T>(call: Call<T>, options: HttpOptions = {}): Promise<T> {
   try {
     return await tryOnce(call, options)
   } catch (error) {
@@ -42,7 +43,7 @@ async function tryOnce<T>(call: Call<T>, options: HttpOptions): Promise<T> {
     response = await send(call.url, {
       method: 'POST',
       headers: call.headers,
-      body: call.form,
+      body: call.body,
       signal: AbortSignal.timeout(timeoutMs),
     })
     // Error pages can be plain text; the status says enough about those.

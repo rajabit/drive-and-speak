@@ -2,17 +2,17 @@
  * Tries live scoring with real keys, to see whether the marks make sense. Costs money: every line
  * it prints is one scored answer.
  *
- * On text, to test only how Claude grades (needs ANTHROPIC_API_KEY). Uses each prompt's own
+ * On text, to test only how Gemini grades. Uses each prompt's own
  * example answers, learner grammar included, and three answers that must not pass:
  *   pnpm --filter @ds/api exec tsx --env-file=.env scripts/try-speech.ts text [prompt-id]
  *
- * On a folder of recordings, to test everything (needs all four keys):
+ * On a folder of recordings, to test everything:
  *   pnpm --filter @ds/api exec tsx --env-file=.env scripts/try-speech.ts ~/recordings
  * Name each file <prompt or line id>.<kind>.<anything>, with kind good, other-words, poor,
  * off-topic or silent. For the number plate, put the plate third:
  *   tell-me-1-a.other-words.webm   horn-sound.poor.m4a   s02-read-number-plate.good.LB25XKD.webm
  *
- * Add --model claude-sonnet-5-6 to compare another Claude model, and --words to print what was
+ * Add --model gemini-3.5-flash-lite to compare another Gemini model, and --words to print what was
  * heard and the feedback.
  */
 import { execFileSync } from 'node:child_process'
@@ -21,14 +21,15 @@ import { basename, extname, join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { lines, prompts } from '@ds/content'
 import type { SpokenPrompt } from '@ds/contracts'
-import { speechFromEnv } from '../src/speech'
-import { claudeGrader, GRADER_MODEL, judge } from '../src/speech/grade'
+import { speechFromEnv, speechSettings } from '../src/speech'
+import { DEFAULT_MODEL, gemini } from '../src/speech/gemini'
+import { geminiGrader, judge } from '../src/speech/grade'
 import type { AnswerScore } from '../src/speech/provider'
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
-    model: { type: 'string', default: GRADER_MODEL },
+    model: { type: 'string' },
     words: { type: 'boolean', default: false },
   },
 })
@@ -52,14 +53,15 @@ function report(name: string, expected: AnswerScore['verdict'][], result: Answer
   if (!right) console.log(`    expected ${expected.join(' or ')}`)
   if (result.missedKeyPointIds.length > 0)
     console.log(`    missing: ${result.missedKeyPointIds.join(', ')}`)
-  if (values.words)
-    console.log(`    "${result.transcript}"\n    ${result.feedback}\n    ${result.feedbackFa}`)
+  if (values.words) console.log(`    "${result.transcript}"\n    ${result.feedback}`)
 }
 
 async function tryText() {
-  const apiKey = process.env.ANTHROPIC_API_KEY?.trim()
-  if (!apiKey) throw new Error('Set ANTHROPIC_API_KEY in apps/api/.env')
-  const grade = claudeGrader({ apiKey, model: values.model })
+  const setting = speechSettings(process.env)
+  const apiKey = setting('GEMINI_API_KEY')
+  if (!apiKey) throw new Error('GEMINI_API_KEY is empty')
+  const model = values.model ?? (setting('GEMINI_CHAT_MODEL') || DEFAULT_MODEL)
+  const grade = geminiGrader(gemini({ apiKey, model }))
   for (const prompt of prompts.values()) {
     // Number plates are checked in code; the unit tests cover them.
     if (prompt.slot || (only && prompt.id !== only)) continue
@@ -95,7 +97,7 @@ function asBrowserWould(path: string): Buffer {
 
 async function tryFolder(folder: string) {
   const speech = speechFromEnv(process.env, values.model)
-  if (speech.kind === 'fake') throw new Error('Fill in the four speech keys in apps/api/.env first')
+  if (speech.kind === 'fake') throw new Error(`These scores would be ${speech.by}`)
   for (const file of (await readdir(folder)).sort()) {
     const [id = '', kind = '', plate = ''] = basename(file, extname(file)).split('.')
     const line = lines.get(id)

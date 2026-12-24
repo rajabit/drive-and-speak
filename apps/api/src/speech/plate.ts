@@ -121,15 +121,12 @@ export function plateErrors(transcript: string, plate: string): number {
 const FEEDBACK = {
   correct: {
     feedback: 'You read the number plate correctly.',
-    feedbackFa: 'پلاک را درست خواندید.',
   },
   partly: {
     feedback: 'Nearly right. Read it again slowly, one letter or number at a time.',
-    feedbackFa: 'تقریباً درست بود. دوباره و آرام بخوانید و حرف‌ها و عددها را یکی‌یکی بگویید.',
   },
   'off-topic': {
     feedback: 'That was not the number plate. Say each letter and number, one at a time.',
-    feedbackFa: 'این پلاکِ آن ماشین نبود. حرف‌ها و عددها را یکی‌یکی بگویید.',
   },
 }
 

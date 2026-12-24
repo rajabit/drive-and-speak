@@ -5,7 +5,7 @@ import { PASS_MARK } from '@ds/scoring'
 export type Revision =
   | { kind: 'word'; partId: PartId }
   /** A sentence or question that belongs to no single part. */
-  | { kind: 'sentence'; id: string; text: string; fa: string; lineId?: string }
+  | { kind: 'sentence'; id: string; text: string; lineId?: string }
 
 function partOfItem(itemId: string): PartId | undefined {
   const word = vocabulary.find((v) =>
@@ -26,14 +26,12 @@ export function revisions(revise: Report['revise']): Revision[] {
     }
     const line = lines.get(itemId)
     const prompt = prompts.get(itemId)
-    if (line)
-      sentences.push({ kind: 'sentence', id: itemId, text: line.text, fa: line.fa, lineId: itemId })
+    if (line) sentences.push({ kind: 'sentence', id: itemId, text: line.text, lineId: itemId })
     else if (prompt)
       sentences.push({
         kind: 'sentence',
         id: itemId,
         text: prompt.modelAnswer,
-        fa: prompt.modelAnswerFa,
       })
   }
   return [...[...parts].map((partId) => ({ kind: 'word' as const, partId })), ...sentences]

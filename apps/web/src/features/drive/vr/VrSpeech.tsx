@@ -2,14 +2,13 @@ import { MAX_AUDIO_SECONDS } from '@ds/contracts'
 import { scoreAnswer } from '../../../speech/api'
 import { useScoredRecording } from '../../../speech/useScoredRecording'
 import type { HudModel } from '../hud/useHud'
-import { useStrings } from '../strings'
+import { t } from '../strings'
 import { RED, VrSign, WHITE } from './VrSign'
 
-type Props = { speech: NonNullable<HudModel['speech']>; width: number; rtl: boolean }
+type Props = { speech: NonNullable<HudModel['speech']>; width: number }
 
 /** `SpeakAnswer` for the headset, where the page and its buttons cannot be seen. */
-export function VrSpeech({ speech, width, rtl }: Props) {
-  const t = useStrings()
+export function VrSpeech({ speech, width }: Props) {
   const { promptId, plate, onScored } = speech
   const recording = useScoredRecording({
     maxSeconds: MAX_AUDIO_SECONDS,
@@ -24,13 +23,11 @@ export function VrSpeech({ speech, width, rtl }: Props) {
       ? t('consentFirst')
       : problem
         ? t('speechProblem')
-        : speech.showFeedback && result?.feedbackFa
+        : speech.showFeedback && result?.feedback
   return (
     <>
       <VrSign
-        lines={[
-          { text: `● ${t(busy ? 'sending' : phase === 'recording' ? 'stop' : 'speak')}`, rtl },
-        ]}
+        lines={[{ text: `● ${t(busy ? 'sending' : phase === 'recording' ? 'stop' : 'speak')}` }]}
         colours={RED}
         width={width}
         minHeight={0.11}
@@ -39,7 +36,7 @@ export function VrSpeech({ speech, width, rtl }: Props) {
       />
       {remark && (
         <VrSign
-          lines={[{ text: remark, rtl, size: 0.032 }]}
+          lines={[{ text: remark, size: 0.032 }]}
           colours={WHITE}
           width={width}
           position={[0, 0.14, 0]}

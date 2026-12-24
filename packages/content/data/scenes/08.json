@@ -2,7 +2,6 @@
   "id": "independent-driving",
   "number": 8,
   "title": "Independent driving",
-  "titleFa": "رانندگی مستقل",
   "setting": "driver-seat",
   "examiner": "seated",
   "start": "start-road",
@@ -33,19 +32,16 @@
         {
           "id": "left",
           "label": "Left",
-          "labelFa": "چپ",
           "correct": true
         },
         {
           "id": "right",
           "label": "Right",
-          "labelFa": "راست",
           "correct": false
         },
         {
           "id": "ahead",
           "label": "Straight on",
-          "labelFa": "مستقیم",
           "correct": false
         }
       ]
@@ -65,21 +61,18 @@
         {
           "id": "exit-1",
           "label": "Exit 1",
-          "labelFa": "خروجی ۱",
           "correct": false,
           "next": "sat-wrong-1"
         },
         {
           "id": "exit-2",
           "label": "Exit 2",
-          "labelFa": "خروجی ۲",
           "correct": false,
           "next": "sat-wrong-2"
         },
         {
           "id": "exit-3",
           "label": "Exit 3",
-          "labelFa": "خروجی ۳",
           "correct": true
         }
       ]
@@ -111,19 +104,16 @@
         {
           "id": "keep-left",
           "label": "Keep left",
-          "labelFa": "سمت چپ بمانید",
           "correct": true
         },
         {
           "id": "keep-right",
           "label": "Keep right",
-          "labelFa": "سمت راست بمانید",
           "correct": false
         },
         {
           "id": "turn-left",
           "label": "Turn left",
-          "labelFa": "گردش به چپ",
           "correct": false
         }
       ]
@@ -137,19 +127,16 @@
         {
           "id": "left",
           "label": "Left",
-          "labelFa": "چپ",
           "correct": false
         },
         {
           "id": "right",
           "label": "Right",
-          "labelFa": "راست",
           "correct": false
         },
         {
           "id": "ahead",
           "label": "Straight on",
-          "labelFa": "مستقیم",
           "correct": true
         }
       ]
@@ -163,19 +150,16 @@
         {
           "id": "bear-left",
           "label": "Bear left",
-          "labelFa": "متمایل به چپ",
           "correct": false
         },
         {
           "id": "bear-right",
           "label": "Bear right",
-          "labelFa": "متمایل به راست",
           "correct": true
         },
         {
           "id": "turn-back",
           "label": "Turn back",
-          "labelFa": "برگشت",
           "correct": false
         }
       ]
@@ -189,19 +173,16 @@
         {
           "id": "left",
           "label": "Left",
-          "labelFa": "چپ",
           "correct": false
         },
         {
           "id": "right",
           "label": "Right",
-          "labelFa": "راست",
           "correct": true
         },
         {
           "id": "ahead",
           "label": "Straight on",
-          "labelFa": "مستقیم",
           "correct": false
         }
       ]

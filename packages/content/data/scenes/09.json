@@ -2,7 +2,6 @@
   "id": "manoeuvres",
   "number": 9,
   "title": "Parking and manoeuvres",
-  "titleFa": "پارک و مانور",
   "setting": "driver-seat",
   "examiner": "seated",
   "start": "road",
@@ -40,19 +39,16 @@
         {
           "id": "reverse-park",
           "label": "Reverse park",
-          "labelFa": "پارک دنده عقب",
           "correct": false
         },
         {
           "id": "turn-round",
           "label": "Turn round",
-          "labelFa": "دور زدن",
           "correct": false
         },
         {
           "id": "emergency-stop",
           "label": "Emergency stop",
-          "labelFa": "توقف اضطراری",
           "correct": true
         }
       ]
@@ -119,19 +115,16 @@
         {
           "id": "bay",
           "label": "In a bay",
-          "labelFa": "در جای‌پارک",
           "correct": false
         },
         {
           "id": "behind",
           "label": "Behind the car",
-          "labelFa": "پشت ماشین",
           "correct": true
         },
         {
           "id": "in-front",
           "label": "In front of the car",
-          "labelFa": "جلوی ماشین",
           "correct": false
         }
       ]
@@ -161,19 +154,16 @@
         {
           "id": "parallel",
           "label": "Park behind car",
-          "labelFa": "پارک پشت ماشین",
           "correct": false
         },
         {
           "id": "reverse",
           "label": "Reverse into bay",
-          "labelFa": "دنده عقب در جای‌پارک",
           "correct": true
         },
         {
           "id": "forwards",
           "label": "Drive in forwards",
-          "labelFa": "ورود از جلو",
           "correct": false
         }
       ]
@@ -187,19 +177,16 @@
         {
           "id": "end",
           "label": "End bay only",
-          "labelFa": "فقط آخری",
           "correct": false
         },
         {
           "id": "left",
           "label": "Left side only",
-          "labelFa": "فقط سمت چپ",
           "correct": false
         },
         {
           "id": "any",
           "label": "Any bay",
-          "labelFa": "هر کدام",
           "correct": true
         }
       ]
@@ -219,19 +206,16 @@
         {
           "id": "forwards",
           "label": "Drive in forwards",
-          "labelFa": "ورود از جلو",
           "correct": true
         },
         {
           "id": "reverse",
           "label": "Reverse into bay",
-          "labelFa": "دنده عقب در جای‌پارک",
           "correct": false
         },
         {
           "id": "road",
           "label": "Stop on the road",
-          "labelFa": "توقف کنار خیابان",
           "correct": false
         }
       ]
@@ -261,19 +245,16 @@
         {
           "id": "right-forward",
           "label": "Right, then drive on",
-          "labelFa": "راست، بعد حرکت به جلو",
           "correct": false
         },
         {
           "id": "right-reverse",
           "label": "Right, then reverse",
-          "labelFa": "راست، بعد دنده عقب",
           "correct": true
         },
         {
           "id": "left-reverse",
           "label": "Left, then reverse",
-          "labelFa": "چپ، بعد دنده عقب",
           "correct": false
         }
       ]
@@ -287,19 +268,16 @@
         {
           "id": "junction",
           "label": "To the junction",
-          "labelFa": "تا تقاطع",
           "correct": false
         },
         {
           "id": "two",
           "label": "2 car lengths",
-          "labelFa": "دو طول ماشین",
           "correct": true
         },
         {
           "id": "ten",
           "label": "10 car lengths",
-          "labelFa": "ده طول ماشین",
           "correct": false
         }
       ]

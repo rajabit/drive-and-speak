@@ -41,7 +41,6 @@ export const AnswerResultSchema = z.object({
   metKeyPointIds: z.array(z.string()),
   missedKeyPointIds: z.array(z.string()),
   feedback: z.string(),
-  feedbackFa: z.string(),
   remaining: z.number().int().nonnegative(),
 })
 export type AnswerResult = z.infer<typeof AnswerResultSchema>

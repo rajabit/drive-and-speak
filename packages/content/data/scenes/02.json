@@ -2,7 +2,6 @@
   "id": "eyesight-check",
   "number": 2,
   "title": "Eyesight check",
-  "titleFa": "بررسی بینایی",
   "setting": "outside",
   "examiner": "standing",
   "start": "intro",

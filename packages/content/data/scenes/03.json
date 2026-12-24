@@ -2,7 +2,6 @@
   "id": "tell-me-question",
   "number": 3,
   "title": "Tell me question",
-  "titleFa": "سؤال «بگویید»",
   "setting": "outside",
   "examiner": "standing",
   "start": "intro",
