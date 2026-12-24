@@ -16,17 +16,24 @@ const MANIFEST = 'manifest.json'
 /** What this tool made: the only files it will ever overwrite or delete. */
 type Manifest = Record<string, { from: string; file: string }>
 
-/** The written form of some official questions is not something to read out. */
+/** The text as the voice should read it: some spellings mislead it, some are not for reading out. */
 export function speakable(text: string): string {
-  return text
-    .replace(/[‘’]/g, "'")
-    .replace(/[“”]/g, '"')
-    .replace(/\(s\)/g, 's')
-    .replace(/\b([a-z]+)\/([a-z]+)\b/gi, '$1 or $2')
-    .replace(/\s*[–—]\s*/g, ', ')
-    .replace(/…/g, '...')
-    .replace(/\s+/g, ' ')
-    .trim()
+  return (
+    text
+      .replace(/[‘’]/g, "'")
+      .replace(/[“”]/g, '"')
+      // Without these the voice says "DEM-ister", and "use" and "close" as in "of use" and "close by".
+      // The lessons only have the verbs.
+      .replace(/\bdemist/gi, 'dee-mist')
+      .replace(/\buse\b/gi, 'yooz')
+      .replace(/\bclose the\b/gi, 'cloze the')
+      .replace(/\(s\)/g, 's')
+      .replace(/\b([a-z]+)\/([a-z]+)\b/gi, '$1 or $2')
+      .replace(/\s*[–—]\s*/g, ', ')
+      .replace(/…/g, '...')
+      .replace(/\s+/g, ' ')
+      .trim()
+  )
 }
 
 const hash = (data: string | Uint8Array) => createHash('sha256').update(data).digest('hex')
