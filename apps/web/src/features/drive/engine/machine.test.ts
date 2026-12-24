@@ -186,6 +186,16 @@ describe('controls in the car', () => {
     expect(game.record).toHaveBeenCalledWith(expect.objectContaining({ correct: true, attempt: 2 }))
   })
 
+  it('lets the learner go on once the answer was shown', () => {
+    const game = atTheMirrors('learning')
+    game.send({ type: 'CONTINUE' })
+    expect(game.state).toBe('tapping')
+    game.send({ type: 'SHOW_ANSWER' })
+    game.send({ type: 'CONTINUE' })
+    expect(game.state).toBe('finished')
+    expect(game.record).not.toHaveBeenCalled()
+  })
+
   it('never shows the answer in a test', () => {
     const game = atTheMirrors('test')
     game.send({ type: 'SHOW_ANSWER' })

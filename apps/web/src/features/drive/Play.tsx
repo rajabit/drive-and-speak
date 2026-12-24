@@ -190,6 +190,10 @@ export function Play({ mode, start, practice, vr, onLeave, onFinished }: Props) 
   })
 
   const look = useRef<LookHandle>(null)
+  // Every scene starts looking at the road, wherever the last one ended.
+  useEffect(() => {
+    if (scene) look.current?.recentre()
+  }, [scene])
   const [gyroscope, setGyroscope] = useState(false)
   const [canTurnPhone, setCanTurnPhone] = useState(
     () => 'DeviceOrientationEvent' in window && matchMedia('(pointer: coarse)').matches,
@@ -219,6 +223,7 @@ export function Play({ mode, start, practice, vr, onLeave, onFinished }: Props) 
           examiner={scene.examiner}
           examinerSpeaks={speaking && isExaminer(spokenId)}
           highlight={highlight}
+          shown={(run.answerShown && answers[0]) || null}
           used={used}
           inUse={inUse}
           bonnetOpen={bonnetOpen}

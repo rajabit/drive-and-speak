@@ -24,7 +24,7 @@ export function viewpoint(name: ViewpointName, driverEye: Viewpoint['position'])
     case 'driver':
       return { position: driverEye, yaw: 0, pitch: -8, zoom: 1 }
     case 'beside':
-      return { position: [-2.7, EYE_HEIGHT, -2.4], yaw: -22, pitch: -9, zoom: 1 }
+      return { position: [-2.7, EYE_HEIGHT, -2.4], yaw: -30, pitch: -9, zoom: 1 }
     case 'behind':
       return { position: [0, EYE_HEIGHT, -6.5], yaw: 0, pitch: -12, zoom: 2.6 }
     case 'bonnet':

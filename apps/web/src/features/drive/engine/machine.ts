@@ -120,6 +120,13 @@ export function createDriveMachine(deps: DriveDeps) {
       moveTo(optionOf(context, event.optionId)?.next ?? nodeAs(context, 'choose').next),
   )
 
+  const takeRightWay = assign<Run, EventOf<'CONTINUE'>, undefined, DriveEvent, never>(
+    ({ context }) => {
+      const { options, next } = nodeAs(context, 'choose')
+      return moveTo(options.find(({ correct }) => correct)?.next ?? next)
+    },
+  )
+
   return machine.createMachine({
     id: 'drive',
     context: ({ input }) => input,
@@ -265,6 +272,12 @@ export function createDriveMachine(deps: DriveDeps) {
       received: { on: { CONTINUE: { target: 'routing', actions: ['forgetLine', 'follow'] } } },
       tapping: {
         on: {
+          // The answer was shown: the learner may go on, for example past a control they cannot reach.
+          CONTINUE: {
+            guard: ({ context }) => context.answerShown,
+            target: 'routing',
+            actions: ['forgetLine', 'follow'],
+          },
           TAPPED: [
             {
               guard: ({ context, event }) =>
@@ -285,6 +298,11 @@ export function createDriveMachine(deps: DriveDeps) {
       },
       choosing: {
         on: {
+          CONTINUE: {
+            guard: ({ context }) => context.answerShown,
+            target: 'routing',
+            actions: ['forgetLine', takeRightWay],
+          },
           CHOSE: [
             {
               guard: ({ context, event }) =>

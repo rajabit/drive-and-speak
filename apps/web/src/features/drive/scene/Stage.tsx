@@ -1,6 +1,7 @@
 import type { PartId, Scene } from '@ds/contracts'
 import { Canvas } from '@react-three/fiber'
-import { type Ref, Suspense, useCallback, useMemo, useState } from 'react'
+import { type RefObject, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { Box3, Vector3 } from 'three'
 import type { Car } from '../../../car/Car'
 import type { HudModel } from '../hud/useHud'
 import type { VrKit } from '../vr/useVr'
@@ -16,7 +17,7 @@ const DRIVER_EYE = [-0.37, 1.2, -0.12] as const
 const EXAMINER_SEAT = [0.37, 0.55, -0.1] as const
 
 type Props = {
-  look: Ref<LookHandle>
+  look: RefObject<LookHandle | null>
   panorama: Panorama
   /** A 360° video costs so much that everything else is drawn a little less sharply. */
   playsVideo: boolean
@@ -25,6 +26,8 @@ type Props = {
   examiner: Scene['examiner']
   examinerSpeaks: boolean
   highlight: readonly PartId[]
+  /** Part the learner asked to be shown. */
+  shown: PartId | null
   used: { partId: PartId } | null
   inUse: readonly PartId[]
   bonnetOpen: boolean
@@ -38,10 +41,12 @@ type Props = {
 
 /** The street, the car and the learner's eyes. */
 export function Stage(props: Props) {
-  const { look, panorama, playsVideo, view, gyroscope, examiner, vr, inVr, onReady } = props
+  const { look, panorama, playsVideo, view, gyroscope, examiner, shown, vr, inVr, onReady } = props
   const [anchors, setAnchors] = useState({ eye: DRIVER_EYE, seat: EXAMINER_SEAT } as Anchors)
+  const [car, setCar] = useState<Car | null>(null)
   const receiveCar = useCallback(
     (car: Car) => {
+      setCar(car)
       car.scene.updateMatrixWorld()
       setAnchors({
         eye: car.anchor('driver-eye').toArray(),
@@ -52,6 +57,15 @@ export function Stage(props: Props) {
     [onReady],
   )
   const place = useMemo(() => viewpoint(view, anchors.eye), [view, anchors])
+
+  useEffect(() => {
+    const [object] = (shown && car?.partObjects(shown)) || []
+    if (!object) return
+    const { current } = look
+    current?.turnTo(new Box3().setFromObject(object).getCenter(new Vector3()))
+    // Turned for the learner, so also turned back to the road for them.
+    return () => current?.recentre()
+  }, [shown, car, look])
 
   const world = (
     <>

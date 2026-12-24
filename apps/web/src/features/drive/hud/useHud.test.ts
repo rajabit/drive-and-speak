@@ -57,6 +57,10 @@ describe('buildHud', () => {
     expect(hud.sign?.fa).toBeTruthy()
     expect(hud.choices.map(({ state }) => state)).toEqual(['wrong', 'open', 'open'])
     expect(hud.actions.map(({ id }) => id)).toEqual(['replay', 'answer'])
+    expect(buildHud({ ...base, answerShown: true }).actions.map(({ id }) => id)).toEqual([
+      'next',
+      'replay',
+    ])
   })
 
   it('gives nothing away in a test', () => {

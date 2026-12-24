@@ -108,7 +108,7 @@ export function buildHud(input: HudInput): HudModel {
   const actions: Action[] = []
   const add = (id: string, label: string, run: () => void, main = false) =>
     actions.push({ id, label, main, run })
-  if (answering && input.answered) add('next', t('next'), send.next, true)
+  if (asking && (answering ? input.answered : answerShown)) add('next', t('next'), send.next, true)
   if (rules.replay && lineId && (asking || state === 'saying'))
     add('replay', t('replay'), send.replay)
   if (rules.showAnswer && asking && !answerShown) add('answer', t('showAnswer'), send.showAnswer)

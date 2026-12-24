@@ -1,4 +1,5 @@
-import { useEffect, useMemo } from 'react'
+import { useThree } from '@react-three/fiber'
+import { useEffect, useMemo, useState } from 'react'
 import { Box3, CanvasTexture, SRGBColorSpace } from 'three'
 import type { Car } from '../../../car/Car'
 
@@ -7,10 +8,20 @@ const WIDTH = 0.52
 const HEIGHT = 0.111
 /** Pixels per metre; enough to stay sharp when the learner leans in. */
 const DETAIL = 2000
+const FONT = `800 ${HEIGHT * DETAIL * 0.82}px "Hanken Grotesk Variable", sans-serif`
 
 /** A yellow rear plate with a made-up registration, laid over the car's own. */
 export function NumberPlate({ car, text }: { car: Car; text: string }) {
-  const texture = useMemo(() => paintPlate(text), [text])
+  const invalidate = useThree((state) => state.invalidate)
+  const [fontReady, setFontReady] = useState(() => document.fonts.check(FONT, text))
+  // Painted again when the font arrives
+  const texture = useMemo(() => paintPlate(text), [text, fontReady])
+  useEffect(() => {
+    document.fonts.load(FONT, text).finally(() => {
+      setFontReady(true)
+      invalidate()
+    })
+  }, [text, invalidate])
   useEffect(() => () => texture.dispose(), [texture])
 
   const [x, y, z] = useMemo(() => {
@@ -41,7 +52,7 @@ function paintPlate(text: string) {
     pen.lineWidth = 6
     pen.strokeRect(8, 8, width - 16, height - 16)
     pen.fillStyle = '#111111'
-    pen.font = `800 ${height * 0.82}px "Hanken Grotesk Variable", sans-serif`
+    pen.font = FONT
     pen.textAlign = 'center'
     pen.textBaseline = 'middle'
     pen.fillText(text, width / 2, height * 0.54, width - 60)

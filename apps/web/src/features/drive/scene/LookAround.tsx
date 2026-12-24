@@ -16,7 +16,11 @@ const KEYS: Record<string, [turn: number, tilt: number]> = {
   ArrowDown: [0, -1],
 }
 
-export type LookHandle = { recentre(): void }
+export type LookHandle = {
+  recentre(): void
+  /** Turns the head towards a point in the scene, when the learner asked to be shown something. */
+  turnTo(point: Vector3): void
+}
 
 type Props = {
   ref?: Ref<LookHandle>
@@ -45,8 +49,17 @@ export function LookAround({ ref, viewpoint, gyroscope }: Props) {
         phone.current.ahead = null
         invalidate()
       },
+      turnTo(point) {
+        const { x, y, z } = heading.subVectors(point, camera.position)
+        const { current } = look
+        // The shorter way round.
+        const turn = Math.atan2(-x, z) - current.aimYaw
+        current.aimYaw += Math.atan2(Math.sin(turn), Math.cos(turn))
+        current.aimPitch = MathUtils.clamp(Math.atan2(y, Math.hypot(x, z)), -MAX_PITCH, MAX_PITCH)
+        invalidate()
+      },
     }),
-    [viewpoint, invalidate],
+    [viewpoint, camera, invalidate],
   )
 
   // A new viewpoint is a cut, not a flight: being moved by something else makes people feel sick.
