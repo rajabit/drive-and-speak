@@ -1,0 +1,35 @@
+{
+  "id": "tell-me-question",
+  "number": 3,
+  "title": "Tell me question",
+  "titleFa": "سؤال «بگویید»",
+  "setting": "outside",
+  "examiner": "standing",
+  "start": "intro",
+  "nodes": {
+    "intro": {
+      "type": "clip",
+      "clipId": "car-park",
+      "waitForEnd": false,
+      "next": "explain"
+    },
+    "explain": {
+      "type": "say",
+      "lineId": "s03-safety-intro",
+      "next": "question"
+    },
+    "question": {
+      "type": "safety-question",
+      "kind": "tell-me",
+      "next": "thanks"
+    },
+    "thanks": {
+      "type": "say",
+      "lineId": "s02-thank-you",
+      "next": "done"
+    },
+    "done": {
+      "type": "end"
+    }
+  }
+}

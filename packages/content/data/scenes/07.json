@@ -1,0 +1,36 @@
+{
+  "id": "show-me-question",
+  "number": 7,
+  "title": "Show me question",
+  "titleFa": "سؤال «نشان بدهید»",
+  "setting": "driver-seat",
+  "examiner": "seated",
+  "start": "road",
+  "nodes": {
+    "road": {
+      "type": "clip",
+      "clipId": "residential",
+      "waitForEnd": false,
+      "next": "question"
+    },
+    "question": {
+      "type": "safety-question",
+      "kind": "show-me",
+      "next": "thanks"
+    },
+    "thanks": {
+      "type": "say",
+      "lineId": "s02-thank-you",
+      "next": "carry-on"
+    },
+    "carry-on": {
+      "type": "clip",
+      "clipId": "residential",
+      "waitForEnd": false,
+      "next": "done"
+    },
+    "done": {
+      "type": "end"
+    }
+  }
+}

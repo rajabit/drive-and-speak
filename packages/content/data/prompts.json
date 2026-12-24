@@ -12,5 +12,523 @@
         "required": true
       }
     ]
+  },
+  {
+    "id": "tell-me-1-a",
+    "question": "Tell me how you’d check that the brakes are working before starting a journey.",
+    "modelAnswer": "Brakes should not feel spongy or slack. Brakes should be tested as you set off. Vehicle should not pull to one side.",
+    "modelAnswerFa": "ترمزها نباید شل یا اسفنجی باشند. باید همان اول راه افتادن ترمزها را امتحان کرد. ماشین نباید به یک طرف بکشد.",
+    "keyPoints": [
+      {
+        "id": "pedal-feel",
+        "description": "The brake pedal should feel firm, not soft, spongy or slack",
+        "examples": [
+          "The brakes should not feel spongy or slack.",
+          "I'd press the pedal and check it isn't soft.",
+          "The pedal must be feel hard, not loose."
+        ],
+        "required": true
+      },
+      {
+        "id": "test-moving-off",
+        "description": "Tests the brakes as they set off",
+        "examples": [
+          "I'd test the brakes as I set off.",
+          "When I start moving, I try the brakes.",
+          "After move off, I check brake is working."
+        ],
+        "required": true
+      },
+      {
+        "id": "no-pulling",
+        "description": "The car should not pull to one side when braking",
+        "examples": [
+          "The car should not pull to one side.",
+          "I'd make sure it goes straight when I brake.",
+          "Car not go to left or right when braking."
+        ],
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "tell-me-2-a",
+    "question": "Tell me where you’d find the information for the recommended tyre pressures for this car and how tyre pressures should be checked.",
+    "modelAnswer": "Manufacturer’s guide, use a reliable pressure gauge, check and adjust pressures when tyres are cold, don’t forget spare tyre, remember to refit valve caps.",
+    "modelAnswerFa": "در دفترچه راهنمای سازنده خودرو؛ از یک فشارسنج مطمئن استفاده کنید؛ فشار باد را وقتی لاستیک‌ها سرد هستند اندازه بگیرید و تنظیم کنید؛ لاستیک زاپاس را فراموش نکنید؛ یادتان باشد درپوش والف‌ها را دوباره ببندید.",
+    "keyPoints": [
+      {
+        "id": "where-to-find",
+        "description": "The recommended pressures are in the manufacturer's guide or handbook",
+        "examples": [
+          "I'd look in the manufacturer's guide.",
+          "It's in the car's handbook.",
+          "The information is in the book of the car.",
+          "You can find it in the owner's manual."
+        ],
+        "required": true
+      },
+      {
+        "id": "gauge-cold",
+        "description": "Checks with a pressure gauge while the tyres are cold, and adjusts if needed",
+        "examples": [
+          "I'd use a reliable pressure gauge when the tyres are cold.",
+          "Check with a gauge before driving, when tyre is cold.",
+          "I measure the air with a pressure tool while the tyres are still cold and add air if it needs."
+        ],
+        "required": true
+      },
+      {
+        "id": "spare-and-caps",
+        "description": "Remembers the spare tyre and puts the valve caps back",
+        "examples": [
+          "Don't forget the spare tyre and put the valve caps back.",
+          "I also check the spare one.",
+          "After that I close the valve caps again."
+        ],
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "tell-me-3-a",
+    "question": "Tell me how you make sure your head restraint is correctly adjusted so it provides the best protection in the event of a crash.",
+    "modelAnswer": "The head restraint should be adjusted so the rigid part of the head restraint is at least as high as the eye or top of the ears, and as close to the back of the head as is comfortable. Note: Some restraints might not be adjustable.",
+    "modelAnswerFa": "پشت‌سری باید طوری تنظیم شود که قسمت سفت آن دست‌کم هم‌سطح چشم‌ها یا بالای گوش‌ها باشد و تا جایی که راحت هستید به پشت سرتان نزدیک باشد. توجه: بعضی پشت‌سری‌ها قابل تنظیم نیستند.",
+    "keyPoints": [
+      {
+        "id": "height",
+        "description": "The rigid part is at least as high as the eyes or the top of the ears",
+        "examples": [
+          "The hard part should be at least as high as my eyes.",
+          "I'd move it up to the top of my ears.",
+          "It must be same level with eye or higher."
+        ],
+        "required": true
+      },
+      {
+        "id": "close",
+        "description": "It is as close to the back of the head as is comfortable",
+        "examples": [
+          "It should be close to the back of my head.",
+          "As near to my head as is comfortable.",
+          "Not far from head, but I am comfortable."
+        ],
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "tell-me-4-a",
+    "question": "Tell me how you’d check the tyres to ensure that they have sufficient tread depth and that their general condition is safe to use on the road.",
+    "modelAnswer": "No cuts and bulges, 1.6mm of tread depth across the central three-quarters of the breadth of the tyre, and around the entire outer circumference of the tyre.",
+    "modelAnswerFa": "لاستیک نباید بریدگی یا برآمدگی داشته باشد؛ عمق آج باید دست‌کم ۱٫۶ میلی‌متر باشد، در سه‌چهارم میانی پهنای لاستیک و دورتادور محیط بیرونی آن.",
+    "keyPoints": [
+      {
+        "id": "damage",
+        "description": "There are no cuts or bulges on the tyre",
+        "examples": [
+          "I'd make sure there are no cuts or bulges.",
+          "Look for any damage, like a cut or a lump.",
+          "The tyre not have cuts and no bubble on it."
+        ],
+        "required": true
+      },
+      {
+        "id": "depth",
+        "description": "The tread is at least 1.6 millimetres deep",
+        "examples": [
+          "The tread must be at least 1.6 millimetres deep.",
+          "Minimum is one point six mm.",
+          "Tread depth should be 1.6 or more."
+        ],
+        "required": true
+      },
+      {
+        "id": "across-around",
+        "description": "The depth is right across the central three-quarters and all the way round",
+        "examples": [
+          "Across the middle three quarters and all the way round.",
+          "I check it around the whole tyre.",
+          "In the centre part of tyre, all around it."
+        ],
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "tell-me-5-a",
+    "question": "Tell me how you’d check that the headlights and tail lights are working. You don’t need to exit the vehicle.",
+    "modelAnswer": "Explain you’d operate the switch (turn on ignition if necessary), then walk round vehicle (as this is a ‘tell me’ question, you don’t need to physically check the lights).",
+    "modelAnswerFa": "توضیح دهید که کلید چراغ‌ها را می‌زنید (در صورت لزوم سوئیچ را باز می‌کنید) و بعد دور ماشین می‌چرخید (چون این یک سؤال «بگویید» است، لازم نیست چراغ‌ها را واقعاً بررسی کنید).",
+    "keyPoints": [
+      {
+        "id": "switch-on",
+        "description": "Switches the lights on, turning on the ignition if necessary",
+        "examples": [
+          "I'd turn on the ignition and switch on the lights.",
+          "I use the light switch.",
+          "First I put the lights on."
+        ],
+        "required": true
+      },
+      {
+        "id": "walk-round",
+        "description": "Walks round the car to look at the lights",
+        "examples": [
+          "Then I'd walk round the car and check them.",
+          "I get out and look at front and back.",
+          "After, I going around the car to see the lights."
+        ],
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "tell-me-6-a",
+    "question": "Tell me how you’d know if there was a problem with your anti-lock braking system.",
+    "modelAnswer": "Warning light should illuminate if there is a fault with the anti-lock braking system.",
+    "modelAnswerFa": "اگر سیستم ترمز ضدقفل خراب باشد، چراغ هشدار روشن می‌شود.",
+    "keyPoints": [
+      {
+        "id": "warning-light",
+        "description": "A warning light on the dashboard comes on if there is a fault",
+        "examples": [
+          "A warning light would come on.",
+          "The ABS light on the dashboard stays on if there's a problem.",
+          "If it has problem, the ABS lamp is turn on.",
+          "I'd see the ABS warning light."
+        ],
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "tell-me-7-a",
+    "question": "Tell me how you’d check the direction indicators are working. You don’t need to exit the vehicle.",
+    "modelAnswer": "Explain you’d operate the switch (turn on ignition if necessary), and then walk round vehicle (as this is a ‘tell me’ question, you don’t need to physically check the lights).",
+    "modelAnswerFa": "توضیح دهید که دسته راهنما را می‌زنید (در صورت لزوم سوئیچ را باز می‌کنید) و بعد دور ماشین می‌چرخید (چون این یک سؤال «بگویید» است، لازم نیست چراغ‌ها را واقعاً بررسی کنید).",
+    "keyPoints": [
+      {
+        "id": "switch-on",
+        "description": "Switches on the indicators or hazard lights, turning on the ignition if necessary",
+        "examples": [
+          "I'd switch on the indicators.",
+          "I'd put the hazard lights on.",
+          "I move the indicator stalk, with ignition on."
+        ],
+        "required": true
+      },
+      {
+        "id": "walk-round",
+        "description": "Walks round the car to look at the lights",
+        "examples": [
+          "Then I'd walk round the car and check them.",
+          "I go outside and look at all indicators.",
+          "After I walking around car and see they flash."
+        ],
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "tell-me-8-a",
+    "question": "Tell me how you’d check the brake lights are working on this car.",
+    "modelAnswer": "Explain you’d operate the brake pedal, make use of reflections in windows or doors, or ask someone to help.",
+    "modelAnswerFa": "توضیح دهید که پدال ترمز را فشار می‌دهید، از بازتاب نور در شیشه‌ها یا درها کمک می‌گیرید یا از کسی می‌خواهید کمکتان کند.",
+    "keyPoints": [
+      {
+        "id": "press-pedal",
+        "description": "Presses the brake pedal",
+        "examples": [
+          "I'd press the brake pedal.",
+          "I push the brake.",
+          "Put my foot on brake pedal."
+        ],
+        "required": true
+      },
+      {
+        "id": "see-lights",
+        "description": "Sees the lights in a reflection or asks someone to look",
+        "examples": [
+          "I'd ask someone to help me.",
+          "I can see the reflection in a window or a door.",
+          "My friend look behind the car and tell me."
+        ],
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "tell-me-9-a",
+    "question": "Tell me how you’d check the power-assisted steering is working before starting a journey.",
+    "modelAnswer": "If the steering becomes heavy, the system may not be working properly. Before starting a journey, 2 simple checks can be made. Gentle pressure on the steering wheel, maintained while the engine is started, should result in a slight but noticeable movement as the system begins to operate. Alternatively turning the steering wheel just after moving off will give an immediate indication that the power assistance is functioning.",
+    "modelAnswerFa": "اگر فرمان سنگین شود، ممکن است سیستم درست کار نکند. قبل از شروع سفر می‌شود دو بررسی ساده انجام داد. اگر موقع روشن کردن موتور فرمان را آرام فشار بدهید و نگه دارید، با شروع کار سیستم باید کمی حرکت کند. راه دیگر این است که درست بعد از راه افتادن فرمان را بچرخانید؛ همان لحظه معلوم می‌شود که فرمان هیدرولیک کار می‌کند.",
+    "keyPoints": [
+      {
+        "id": "check",
+        "description": "Describes a check: gentle pressure on the wheel while starting the engine gives a slight movement, or turning the wheel just after moving off feels light",
+        "examples": [
+          "I'd hold gentle pressure on the steering wheel and start the engine. It should move a little.",
+          "Just after moving off, I turn the wheel and it should feel easy.",
+          "When I start engine, I push the wheel a bit and it must to move."
+        ],
+        "required": true
+      },
+      {
+        "id": "heavy",
+        "description": "Heavy steering means the system may have a fault",
+        "examples": [
+          "If the steering is heavy, something is wrong.",
+          "Heavy wheel means the system has problem."
+        ],
+        "required": false
+      }
+    ]
+  },
+  {
+    "id": "tell-me-10-a",
+    "question": "Tell me how you’d switch on the rear fog light(s) and explain when you’d use it/them. You don’t need to exit the vehicle.",
+    "modelAnswer": "Operate switch (turn on dipped headlights and ignition if necessary). Check warning light is on. Explain use.",
+    "modelAnswerFa": "کلید را بزنید (در صورت لزوم چراغ نور پایین و سوئیچ را هم روشن کنید). ببینید چراغ هشدار روشن شده باشد. توضیح دهید چه وقت از آن استفاده می‌کنید.",
+    "keyPoints": [
+      {
+        "id": "switch-on",
+        "description": "Operates the fog light switch, with dipped headlights and ignition on if necessary",
+        "examples": [
+          "I'd switch on the dipped headlights and press the fog light switch.",
+          "I turn on ignition and use the fog light button.",
+          "First lights on, then I push the fog switch."
+        ],
+        "required": true
+      },
+      {
+        "id": "check-light",
+        "description": "Checks that the warning light on the dashboard is on",
+        "examples": [
+          "I'd check the warning light is on.",
+          "A light on the dashboard shows it is working.",
+          "I see the orange fog lamp sign on dashboard."
+        ],
+        "required": true
+      },
+      {
+        "id": "when",
+        "description": "Uses it when visibility is very poor, for example less than 100 metres in thick fog",
+        "examples": [
+          "I'd use it when I can't see more than 100 metres.",
+          "Only in thick fog.",
+          "When the visibility is very bad because of fog."
+        ],
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "tell-me-11-a",
+    "question": "Tell me how you switch your headlight from dipped to main beam and explain how you’d know the main beam is on.",
+    "modelAnswer": "Operate switch (with ignition or engine on if necessary), check with main beam warning light.",
+    "modelAnswerFa": "کلید را بزنید (در صورت لزوم با سوئیچ باز یا موتور روشن) و از روی چراغ هشدار نور بالا مطمئن شوید.",
+    "keyPoints": [
+      {
+        "id": "operate",
+        "description": "Uses the switch or stalk to change to main beam, with ignition or engine on if necessary",
+        "examples": [
+          "I'd turn on the ignition and use the light switch.",
+          "I push the stalk for main beam.",
+          "With engine on, I changing the switch to main beam."
+        ],
+        "required": true
+      },
+      {
+        "id": "warning-light",
+        "description": "Knows main beam is on from the warning light on the dashboard",
+        "examples": [
+          "A blue light comes on on the dashboard.",
+          "I'd check the main beam warning light.",
+          "I see blue lamp, so it is on."
+        ],
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "tell-me-12-a",
+    "question": "Open the bonnet and tell me how you’d check that the engine has sufficient oil.",
+    "modelAnswer": "Identify dipstick/oil level indicator, describe check of oil level against the minimum and maximum markers.",
+    "modelAnswerFa": "گیج روغن یا نشانگر سطح روغن را نشان دهید و توضیح دهید چطور سطح روغن را با علامت‌های حداقل و حداکثر مقایسه می‌کنید.",
+    "keyPoints": [
+      {
+        "id": "dipstick",
+        "description": "Identifies the dipstick or oil level indicator",
+        "examples": [
+          "I'd find the dipstick and pull it out.",
+          "This is the dipstick.",
+          "I use the oil stick."
+        ],
+        "required": true
+      },
+      {
+        "id": "min-max",
+        "description": "Checks that the oil is between the minimum and maximum marks",
+        "examples": [
+          "The oil should be between the minimum and maximum marks.",
+          "I check it is between the two lines.",
+          "Oil must not be under min or over max."
+        ],
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "tell-me-13-a",
+    "question": "Open the bonnet and tell me how you’d check that the engine has sufficient engine coolant.",
+    "modelAnswer": "Identify high and low level markings on header tank where fitted or radiator filler cap, and describe how to top up to correct level.",
+    "modelAnswerFa": "علامت‌های حداکثر و حداقل را روی مخزن آب (اگر دارد) یا درِ رادیاتور نشان دهید و توضیح دهید چطور تا سطح درست پر می‌کنید.",
+    "keyPoints": [
+      {
+        "id": "markings",
+        "description": "Identifies the high and low marks on the coolant tank, or the radiator filler cap",
+        "examples": [
+          "This tank has high and low marks.",
+          "I'd check the level is between the lines on the coolant tank.",
+          "I look the min and max on the water tank."
+        ],
+        "required": true
+      },
+      {
+        "id": "top-up",
+        "description": "Says how to top up to the correct level",
+        "examples": [
+          "If it's low, I'd add coolant up to the correct level.",
+          "When the engine is cold, I fill it until between the lines.",
+          "If is not enough, I pour more coolant."
+        ],
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "tell-me-14-a",
+    "question": "Open the bonnet and tell me how you’d check that you have a safe level of hydraulic brake fluid.",
+    "modelAnswer": "Identify reservoir, check level against high and low markings.",
+    "modelAnswerFa": "مخزن را نشان دهید و سطح آن را با علامت‌های حداکثر و حداقل مقایسه کنید.",
+    "keyPoints": [
+      {
+        "id": "reservoir",
+        "description": "Identifies the brake fluid reservoir",
+        "examples": [
+          "This is the brake fluid reservoir.",
+          "I'd find the brake fluid tank.",
+          "Here is the box of brake oil."
+        ],
+        "required": true
+      },
+      {
+        "id": "high-low",
+        "description": "Checks that the level is between the high and low marks",
+        "examples": [
+          "The level should be between the high and low marks.",
+          "I check it is between max and min.",
+          "It must be not lower than the low line."
+        ],
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "s01-show-licence",
+    "question": "Could I see your driving licence, please?",
+    "modelAnswer": "Of course. Here you are.",
+    "modelAnswerFa": "حتماً. بفرمایید.",
+    "keyPoints": [
+      {
+        "id": "hands-over",
+        "description": "Agrees and gives the licence to the examiner",
+        "examples": [
+          "Of course. Here you are.",
+          "Yes, here it is.",
+          "Sure, this is my licence.",
+          "Yes, take it please."
+        ],
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "s01-confirm-name",
+    "question": "Could you confirm your full name, please?",
+    "modelAnswer": "Yes, my name is Sara Ahmadi.",
+    "modelAnswerFa": "بله، اسم من سارا احمدی است.",
+    "keyPoints": [
+      {
+        "id": "full-name",
+        "description": "Says a first name and a surname; any name is accepted",
+        "examples": [
+          "Yes, my name is Sara Ahmadi.",
+          "It's Ali Karimi.",
+          "I am Reza Mohammadi.",
+          "My full name is Maryam Hosseini."
+        ],
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "s02-read-number-plate",
+    "question": "Could you read the number plate on that car for me, please?",
+    "modelAnswer": "Yes. The number plate says …",
+    "modelAnswerFa": "بله. روی پلاک نوشته …",
+    "keyPoints": [
+      {
+        "id": "reads-plate",
+        "description": "Reads all the letters and numbers of the plate shown on screen, in the right order",
+        "examples": [
+          "It says LB twenty-five XKD.",
+          "L, B, two, five, X, K, D.",
+          "The number is LB25 XKD."
+        ],
+        "required": true
+      }
+    ],
+    "slot": "number-plate"
+  },
+  {
+    "id": "s10-faults-reply",
+    "question": "Would you like me to explain the driving faults?",
+    "modelAnswer": "Yes, please.",
+    "modelAnswerFa": "بله، لطفاً.",
+    "keyPoints": [
+      {
+        "id": "answers",
+        "description": "Says yes or no to hearing about the driving faults",
+        "examples": [
+          "Yes, please.",
+          "That would be helpful, thank you.",
+          "No, thank you.",
+          "Yes, I want to know my mistakes."
+        ],
+        "required": true
+      }
+    ]
+  },
+  {
+    "id": "s10-reasons-reply",
+    "question": "I'll explain the reasons for the result.",
+    "modelAnswer": "OK, thank you.",
+    "modelAnswerFa": "باشه، ممنون.",
+    "keyPoints": [
+      {
+        "id": "acknowledges",
+        "description": "Accepts the explanation politely",
+        "examples": [
+          "OK, thank you.",
+          "Yes, please tell me.",
+          "All right, I understand.",
+          "Thank you, I want to know why."
+        ],
+        "required": true
+      }
+    ]
   }
 ]
