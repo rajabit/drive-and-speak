@@ -5,7 +5,55 @@
     "placeholder": true,
     "loop": true,
     "yawOffset": 0,
-    "description": "Car park outside the test centre"
+    "description": "Parked in the car park outside the test centre"
+  },
+  {
+    "id": "plate-check",
+    "kind": "still",
+    "placeholder": true,
+    "loop": true,
+    "yawOffset": 0,
+    "description": "In the car park, looking towards parked cars to read a number plate"
+  },
+  {
+    "id": "leaving",
+    "kind": "still",
+    "placeholder": true,
+    "loop": false,
+    "yawOffset": 0,
+    "description": "Pulling out of the bay and leaving the car park"
+  },
+  {
+    "id": "residential",
+    "kind": "still",
+    "placeholder": true,
+    "loop": true,
+    "yawOffset": 0,
+    "description": "Quiet residential street with parked cars"
+  },
+  {
+    "id": "turn-left",
+    "kind": "still",
+    "placeholder": true,
+    "loop": true,
+    "yawOffset": 0,
+    "description": "End of a road, waiting to turn left"
+  },
+  {
+    "id": "turn-right",
+    "kind": "still",
+    "placeholder": true,
+    "loop": true,
+    "yawOffset": 0,
+    "description": "End of a road, waiting to turn right"
+  },
+  {
+    "id": "pull-up-left",
+    "kind": "still",
+    "placeholder": true,
+    "loop": true,
+    "yawOffset": 0,
+    "description": "Pulling up on the left, then moving off"
   },
   {
     "id": "roundabout-approach",
@@ -16,76 +64,28 @@
     "description": "Approaching a three-exit roundabout, waiting at the give-way line"
   },
   {
-    "id": "plate-check",
-    "kind": "still",
-    "placeholder": true,
-    "loop": true,
-    "yawOffset": 0,
-    "description": "Facing a row of parked cars"
-  },
-  {
-    "id": "leaving",
-    "kind": "still",
-    "placeholder": true,
-    "loop": true,
-    "yawOffset": 0,
-    "description": "Leaving the car park"
-  },
-  {
-    "id": "residential",
-    "kind": "still",
-    "placeholder": true,
-    "loop": true,
-    "yawOffset": 0,
-    "description": "Quiet residential street"
-  },
-  {
-    "id": "turn-left",
-    "kind": "still",
-    "placeholder": true,
-    "loop": true,
-    "yawOffset": 0,
-    "description": "End of a road, turning left"
-  },
-  {
-    "id": "turn-right",
-    "kind": "still",
-    "placeholder": true,
-    "loop": true,
-    "yawOffset": 0,
-    "description": "End of a road, turning right"
-  },
-  {
-    "id": "pull-up-left",
-    "kind": "still",
-    "placeholder": true,
-    "loop": true,
-    "yawOffset": 0,
-    "description": "Pulling up on the left and moving off"
-  },
-  {
     "id": "roundabout-exit-1",
     "kind": "still",
     "placeholder": true,
-    "loop": true,
+    "loop": false,
     "yawOffset": 0,
-    "description": "Roundabout, first exit"
+    "description": "Taking the first exit at the roundabout"
   },
   {
     "id": "roundabout-exit-2",
     "kind": "still",
     "placeholder": true,
-    "loop": true,
+    "loop": false,
     "yawOffset": 0,
-    "description": "Roundabout, second exit"
+    "description": "Taking the second exit at the roundabout"
   },
   {
     "id": "roundabout-exit-3",
     "kind": "still",
     "placeholder": true,
-    "loop": true,
+    "loop": false,
     "yawOffset": 0,
-    "description": "Roundabout, third exit"
+    "description": "Taking the third exit at the roundabout"
   },
   {
     "id": "lights-left",
@@ -93,7 +93,7 @@
     "placeholder": true,
     "loop": true,
     "yawOffset": 0,
-    "description": "Waiting at a red light, then turning left"
+    "description": "Waiting at a red light, then turning left on green"
   },
   {
     "id": "sat-nav-route",
@@ -101,7 +101,7 @@
     "placeholder": true,
     "loop": true,
     "yawOffset": 0,
-    "description": "Route following the sat nav"
+    "description": "Sat nav route: a left turn, keep left, then bear right"
   },
   {
     "id": "parallel-park",
@@ -109,7 +109,7 @@
     "placeholder": true,
     "loop": true,
     "yawOffset": 0,
-    "description": "Parallel parking behind a car"
+    "description": "Beside a parked car, ready to reverse in behind it"
   },
   {
     "id": "bay-park-reverse",
@@ -117,7 +117,7 @@
     "placeholder": true,
     "loop": true,
     "yawOffset": 0,
-    "description": "Reversing into a parking bay"
+    "description": "Reversing into a bay in a car park"
   },
   {
     "id": "bay-park-forward",
@@ -125,7 +125,7 @@
     "placeholder": true,
     "loop": true,
     "yawOffset": 0,
-    "description": "Driving forwards into a parking bay"
+    "description": "Driving forwards into a bay in a car park"
   },
   {
     "id": "pull-up-right",
@@ -133,6 +133,6 @@
     "placeholder": true,
     "loop": true,
     "yawOffset": 0,
-    "description": "Pulling up on the right and reversing"
+    "description": "Pulling up on the right, reversing two car lengths and rejoining"
   }
 ]
