@@ -1,0 +1,206 @@
+{
+  "id": "residential-streets",
+  "number": 5,
+  "title": "Residential streets",
+  "titleFa": "خیابان‌های مسکونی",
+  "setting": "driver-seat",
+  "examiner": "seated",
+  "start": "start-road",
+  "nodes": {
+    "start-road": {
+      "type": "clip",
+      "clipId": "residential",
+      "waitForEnd": false,
+      "next": "follow"
+    },
+    "follow": {
+      "type": "choose",
+      "lineId": "s05-follow-road",
+      "skill": "directions",
+      "next": "end-road",
+      "options": [
+        {
+          "id": "left",
+          "label": "Left",
+          "labelFa": "چپ",
+          "correct": false
+        },
+        {
+          "id": "right",
+          "label": "Right",
+          "labelFa": "راست",
+          "correct": false
+        },
+        {
+          "id": "ahead",
+          "label": "Straight on",
+          "labelFa": "مستقیم",
+          "correct": true
+        }
+      ]
+    },
+    "end-road": {
+      "type": "clip",
+      "clipId": "turn-left",
+      "waitForEnd": false,
+      "next": "turn-left"
+    },
+    "turn-left": {
+      "type": "choose",
+      "lineId": "s05-end-of-road-left",
+      "skill": "directions",
+      "next": "quiet-street",
+      "options": [
+        {
+          "id": "left",
+          "label": "Left",
+          "labelFa": "چپ",
+          "correct": true
+        },
+        {
+          "id": "right",
+          "label": "Right",
+          "labelFa": "راست",
+          "correct": false
+        },
+        {
+          "id": "ahead",
+          "label": "Straight on",
+          "labelFa": "مستقیم",
+          "correct": false
+        }
+      ]
+    },
+    "quiet-street": {
+      "type": "clip",
+      "clipId": "residential",
+      "waitForEnd": false,
+      "next": "next-right"
+    },
+    "next-right": {
+      "type": "choose",
+      "lineId": "s05-next-road-right",
+      "skill": "directions",
+      "next": "turning",
+      "options": [
+        {
+          "id": "first-left",
+          "label": "1st left",
+          "labelFa": "اولی سمت چپ",
+          "correct": false
+        },
+        {
+          "id": "first-right",
+          "label": "1st right",
+          "labelFa": "اولی سمت راست",
+          "correct": true
+        },
+        {
+          "id": "second-right",
+          "label": "2nd right",
+          "labelFa": "دومی سمت راست",
+          "correct": false
+        }
+      ]
+    },
+    "turning": {
+      "type": "clip",
+      "clipId": "turn-right",
+      "waitForEnd": false,
+      "next": "straight"
+    },
+    "straight": {
+      "type": "choose",
+      "lineId": "s05-continue-straight",
+      "skill": "directions",
+      "next": "before-stop",
+      "options": [
+        {
+          "id": "left",
+          "label": "Left",
+          "labelFa": "چپ",
+          "correct": false
+        },
+        {
+          "id": "right",
+          "label": "Right",
+          "labelFa": "راست",
+          "correct": false
+        },
+        {
+          "id": "ahead",
+          "label": "Straight on",
+          "labelFa": "مستقیم",
+          "correct": true
+        }
+      ]
+    },
+    "before-stop": {
+      "type": "clip",
+      "clipId": "residential",
+      "waitForEnd": false,
+      "next": "pull-up"
+    },
+    "pull-up": {
+      "type": "choose",
+      "lineId": "s05-pull-up-left",
+      "skill": "directions",
+      "next": "stopping",
+      "options": [
+        {
+          "id": "stop-left",
+          "label": "Stop on left",
+          "labelFa": "توقف سمت چپ",
+          "correct": true
+        },
+        {
+          "id": "stop-right",
+          "label": "Stop on right",
+          "labelFa": "توقف سمت راست",
+          "correct": false
+        },
+        {
+          "id": "turn-left",
+          "label": "Turn left",
+          "labelFa": "گردش به چپ",
+          "correct": false
+        }
+      ]
+    },
+    "stopping": {
+      "type": "clip",
+      "clipId": "pull-up-left",
+      "waitForEnd": false,
+      "next": "move-off"
+    },
+    "move-off": {
+      "type": "choose",
+      "lineId": "s05-move-off",
+      "skill": "directions",
+      "next": "done",
+      "options": [
+        {
+          "id": "move",
+          "label": "Move off",
+          "labelFa": "حرکت",
+          "correct": true
+        },
+        {
+          "id": "wait",
+          "label": "Stay parked",
+          "labelFa": "ماندن در توقف",
+          "correct": false
+        },
+        {
+          "id": "reverse",
+          "label": "Reverse",
+          "labelFa": "دنده عقب",
+          "correct": false
+        }
+      ]
+    },
+    "done": {
+      "type": "end"
+    }
+  }
+}

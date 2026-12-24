@@ -37,5 +37,342 @@
     "level": "A2",
     "partId": "bonnet",
     "distractorPartIds": ["boot", "roof"]
+  },
+  {
+    "id": "find-boot",
+    "type": "find-part",
+    "level": "A2",
+    "partId": "boot",
+    "lineId": "find-boot"
+  },
+  {
+    "id": "find-wing-mirror",
+    "type": "find-part",
+    "level": "A2",
+    "partId": "wing-mirror",
+    "lineId": "find-wing-mirror"
+  },
+  {
+    "id": "find-rear-view-mirror",
+    "type": "find-part",
+    "level": "A2",
+    "partId": "rear-view-mirror",
+    "lineId": "find-rear-view-mirror"
+  },
+  {
+    "id": "find-tyre-tread",
+    "type": "find-part",
+    "level": "B2",
+    "partId": "tyre-tread",
+    "lineId": "find-tyre-tread"
+  },
+  {
+    "id": "find-front-demister",
+    "type": "find-part",
+    "level": "B2",
+    "partId": "front-demister",
+    "lineId": "find-front-demister"
+  },
+  {
+    "id": "find-dipstick",
+    "type": "find-part",
+    "level": "B2",
+    "partId": "dipstick",
+    "lineId": "find-dipstick"
+  },
+  {
+    "id": "find-fuel-gauge",
+    "type": "find-part",
+    "level": "B1",
+    "partId": "fuel-gauge",
+    "lineId": "find-fuel-gauge"
+  },
+  {
+    "id": "find-exhaust-pipe",
+    "type": "find-part",
+    "level": "B1",
+    "partId": "exhaust-pipe",
+    "lineId": "find-exhaust-pipe"
+  },
+  {
+    "id": "find-battery",
+    "type": "find-part",
+    "level": "A2",
+    "partId": "battery",
+    "lineId": "find-battery"
+  },
+  {
+    "id": "do-open-door",
+    "type": "command",
+    "level": "A2",
+    "partId": "door",
+    "lineId": "command-open-door"
+  },
+  {
+    "id": "do-fasten-seat-belt",
+    "type": "command",
+    "level": "A2",
+    "partId": "seat-belt",
+    "lineId": "seat-belt-1"
+  },
+  {
+    "id": "do-hazard-lights",
+    "type": "command",
+    "level": "B1",
+    "partId": "hazard-light-switch",
+    "lineId": "hazard-light-switch-1"
+  },
+  {
+    "id": "do-wipers",
+    "type": "command",
+    "level": "A2",
+    "partId": "windscreen-wiper",
+    "lineId": "windscreen-wiper-1"
+  },
+  {
+    "id": "do-fuel-cap",
+    "type": "command",
+    "level": "B1",
+    "partId": "fuel-cap",
+    "lineId": "fuel-cap-1"
+  },
+  {
+    "id": "do-indicator-stalk",
+    "type": "command",
+    "level": "B2",
+    "partId": "indicator-stalk",
+    "lineId": "indicator-stalk-1"
+  },
+  {
+    "id": "do-clutch",
+    "type": "command",
+    "level": "B1",
+    "partId": "clutch",
+    "lineId": "clutch-1"
+  },
+  {
+    "id": "do-headlight-switch",
+    "type": "command",
+    "level": "A2",
+    "partId": "headlight-switch",
+    "lineId": "command-turn-headlight-switch"
+  },
+  {
+    "id": "do-rear-fog-light",
+    "type": "command",
+    "level": "B1",
+    "partId": "rear-fog-light",
+    "lineId": "command-rear-fog-light"
+  },
+  {
+    "id": "gap-windscreen",
+    "type": "fill-gap",
+    "level": "A2",
+    "partId": "windscreen",
+    "before": "I can't see the road well because the ",
+    "after": " is dirty.",
+    "answer": "windscreen",
+    "distractors": ["boot", "roof"],
+    "fa": "جاده را خوب نمی‌بینم چون شیشه جلو کثیف است."
+  },
+  {
+    "id": "gap-number-plate",
+    "type": "fill-gap",
+    "level": "A2",
+    "partId": "number-plate",
+    "before": "The car's letters and numbers are on the ",
+    "after": ".",
+    "answer": "number plate",
+    "distractors": ["steering wheel", "seat belt"],
+    "fa": "حروف و شماره‌های ماشین روی پلاک است."
+  },
+  {
+    "id": "gap-handbrake",
+    "type": "fill-gap",
+    "level": "A2",
+    "partId": "handbrake",
+    "before": "You've parked on a hill, so pull up the ",
+    "after": " before you get out.",
+    "answer": "handbrake",
+    "distractors": ["bonnet", "horn"],
+    "fa": "در سربالایی پارک کرده‌اید، پس قبل از پیاده شدن ترمز دستی را بکشید."
+  },
+  {
+    "id": "gap-speedometer",
+    "type": "fill-gap",
+    "level": "B1",
+    "partId": "speedometer",
+    "before": "You're going too fast. Look at the ",
+    "after": ".",
+    "answer": "speedometer",
+    "distractors": ["fuel gauge", "dipstick"],
+    "fa": "دارید خیلی تند می‌روید. سرعت‌سنج را نگاه کنید."
+  },
+  {
+    "id": "gap-glove-compartment",
+    "type": "fill-gap",
+    "level": "B1",
+    "partId": "glove-compartment",
+    "before": "I keep my sunglasses in the ",
+    "after": ", in front of the passenger seat.",
+    "answer": "glove compartment",
+    "distractors": ["exhaust pipe", "coolant reservoir"],
+    "fa": "عینک آفتابی‌ام را در داشبورد، جلوی صندلی سرنشین، نگه می‌دارم."
+  },
+  {
+    "id": "gap-washer-fluid",
+    "type": "fill-gap",
+    "level": "B1",
+    "partId": "washer-fluid",
+    "before": "The glass is dirty and nothing sprays out. We need more ",
+    "after": ".",
+    "answer": "washer fluid",
+    "distractors": ["brake fluid", "engine oil"],
+    "fa": "شیشه کثیف است و چیزی پاشیده نمی‌شود. آب شیشه‌شور لازم داریم."
+  },
+  {
+    "id": "gap-brake-fluid",
+    "type": "fill-gap",
+    "level": "B2",
+    "partId": "brake-fluid",
+    "before": "When you press the pedal to stop, ",
+    "after": " carries the force to the wheels.",
+    "answer": "brake fluid",
+    "distractors": ["washer fluid", "coolant"],
+    "fa": "وقتی برای توقف پدال را فشار می‌دهید، روغن ترمز نیرو را به چرخ‌ها می‌رساند."
+  },
+  {
+    "id": "gap-head-restraint",
+    "type": "fill-gap",
+    "level": "B2",
+    "partId": "head-restraint",
+    "before": "To protect your neck in a crash, set the ",
+    "after": " at the correct height.",
+    "answer": "head restraint",
+    "distractors": ["number plate", "fuel gauge"],
+    "fa": "برای محافظت از گردن در تصادف، پشت‌سری را در ارتفاع درست تنظیم کنید."
+  },
+  {
+    "id": "gap-l-plate",
+    "type": "fill-gap",
+    "level": "B1",
+    "partId": "l-plate",
+    "before": "She hasn't passed her test yet, so her car needs an ",
+    "after": " on the front and back.",
+    "answer": "L-plate",
+    "distractors": ["exhaust pipe", "air vent"],
+    "fa": "او هنوز در امتحان قبول نشده، پس ماشینش باید جلو و عقب تابلوی L داشته باشد."
+  },
+  {
+    "id": "say-tyre",
+    "type": "pronounce",
+    "level": "A2",
+    "partId": "tyre",
+    "lineId": "tyre-2"
+  },
+  {
+    "id": "say-steering-wheel",
+    "type": "pronounce",
+    "level": "A2",
+    "partId": "steering-wheel",
+    "lineId": "steering-wheel-1"
+  },
+  {
+    "id": "say-accelerator",
+    "type": "pronounce",
+    "level": "B1",
+    "partId": "accelerator",
+    "lineId": "accelerator-1"
+  },
+  {
+    "id": "say-bumper",
+    "type": "pronounce",
+    "level": "B1",
+    "partId": "bumper",
+    "lineId": "bumper-1"
+  },
+  {
+    "id": "say-coolant-reservoir",
+    "type": "pronounce",
+    "level": "B2",
+    "partId": "coolant-reservoir",
+    "lineId": "coolant-reservoir-2"
+  },
+  {
+    "id": "say-rev-counter",
+    "type": "pronounce",
+    "level": "B2",
+    "partId": "rev-counter",
+    "lineId": "rev-counter-1"
+  },
+  {
+    "id": "say-engine",
+    "type": "pronounce",
+    "level": "A2",
+    "partId": "engine",
+    "lineId": "engine-2"
+  },
+  {
+    "id": "say-reversing-light",
+    "type": "pronounce",
+    "level": "B1",
+    "partId": "reversing-light",
+    "lineId": "reversing-light-1"
+  },
+  {
+    "id": "name-headlight",
+    "type": "name-part",
+    "level": "A2",
+    "partId": "headlight",
+    "distractorPartIds": ["tail-light", "indicator"]
+  },
+  {
+    "id": "name-gear-stick",
+    "type": "name-part",
+    "level": "B1",
+    "partId": "gear-stick",
+    "distractorPartIds": ["handbrake", "indicator-stalk"]
+  },
+  {
+    "id": "name-brake-pedal",
+    "type": "name-part",
+    "level": "A2",
+    "partId": "brake-pedal",
+    "distractorPartIds": ["accelerator", "clutch"]
+  },
+  {
+    "id": "name-engine-oil",
+    "type": "name-part",
+    "level": "B1",
+    "partId": "engine-oil",
+    "distractorPartIds": ["battery", "washer-fluid"]
+  },
+  {
+    "id": "name-bonnet-release",
+    "type": "name-part",
+    "level": "B2",
+    "partId": "bonnet-release",
+    "distractorPartIds": ["glove-compartment", "handbrake"]
+  },
+  {
+    "id": "name-valve-cap",
+    "type": "name-part",
+    "level": "B2",
+    "partId": "valve-cap",
+    "distractorPartIds": ["fuel-cap", "wheel"]
+  },
+  {
+    "id": "name-air-vent",
+    "type": "name-part",
+    "level": "B1",
+    "partId": "air-vent",
+    "distractorPartIds": ["window-switch", "sat-nav"]
+  },
+  {
+    "id": "name-rear-wiper",
+    "type": "name-part",
+    "level": "B1",
+    "partId": "rear-wiper",
+    "distractorPartIds": ["rear-window", "exhaust-pipe"]
   }
 ]

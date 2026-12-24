@@ -17,14 +17,208 @@
       "type": "choose",
       "lineId": "s06-second-exit",
       "skill": "directions",
-      "next": "horn",
+      "next": "first-exit",
       "options": [
-        { "id": "exit-1", "label": "Exit 1", "labelFa": "خروجی ۱", "correct": false },
-        { "id": "exit-2", "label": "Exit 2", "labelFa": "خروجی ۲", "correct": true },
-        { "id": "exit-3", "label": "Exit 3", "labelFa": "خروجی ۳", "correct": false }
+        {
+          "id": "exit-1",
+          "label": "Exit 1",
+          "labelFa": "خروجی ۱",
+          "correct": false,
+          "next": "first-wrong-1"
+        },
+        {
+          "id": "exit-2",
+          "label": "Exit 2",
+          "labelFa": "خروجی ۲",
+          "correct": true
+        },
+        {
+          "id": "exit-3",
+          "label": "Exit 3",
+          "labelFa": "خروجی ۳",
+          "correct": false,
+          "next": "first-wrong-3"
+        }
       ]
     },
-    "horn": { "type": "tap-part", "partIds": ["horn"], "next": "done" },
-    "done": { "type": "end" }
+    "first-exit": {
+      "type": "clip",
+      "clipId": "roundabout-exit-2",
+      "waitForEnd": true,
+      "next": "lights"
+    },
+    "first-wrong-1": {
+      "type": "clip",
+      "clipId": "roundabout-exit-1",
+      "waitForEnd": true,
+      "next": "lights"
+    },
+    "first-wrong-3": {
+      "type": "clip",
+      "clipId": "roundabout-exit-3",
+      "waitForEnd": true,
+      "next": "lights"
+    },
+    "lights": {
+      "type": "clip",
+      "clipId": "lights-left",
+      "waitForEnd": false,
+      "next": "at-lights"
+    },
+    "at-lights": {
+      "type": "choose",
+      "lineId": "s06-traffic-lights-left",
+      "skill": "directions",
+      "next": "second-approach",
+      "options": [
+        {
+          "id": "left",
+          "label": "Left",
+          "labelFa": "چپ",
+          "correct": true
+        },
+        {
+          "id": "right",
+          "label": "Right",
+          "labelFa": "راست",
+          "correct": false
+        },
+        {
+          "id": "ahead",
+          "label": "Straight on",
+          "labelFa": "مستقیم",
+          "correct": false
+        }
+      ]
+    },
+    "second-approach": {
+      "type": "clip",
+      "clipId": "roundabout-approach",
+      "waitForEnd": false,
+      "next": "second-which"
+    },
+    "second-which": {
+      "type": "choose",
+      "lineId": "s06-next-roundabout-right",
+      "skill": "directions",
+      "next": "second-exit",
+      "options": [
+        {
+          "id": "exit-1",
+          "label": "Exit 1",
+          "labelFa": "خروجی ۱",
+          "correct": false,
+          "next": "second-wrong-1"
+        },
+        {
+          "id": "exit-2",
+          "label": "Exit 2",
+          "labelFa": "خروجی ۲",
+          "correct": false,
+          "next": "second-wrong-2"
+        },
+        {
+          "id": "exit-3",
+          "label": "Exit 3",
+          "labelFa": "خروجی ۳",
+          "correct": true
+        }
+      ]
+    },
+    "second-exit": {
+      "type": "clip",
+      "clipId": "roundabout-exit-3",
+      "waitForEnd": true,
+      "next": "junction"
+    },
+    "second-wrong-1": {
+      "type": "clip",
+      "clipId": "roundabout-exit-1",
+      "waitForEnd": true,
+      "next": "junction"
+    },
+    "second-wrong-2": {
+      "type": "clip",
+      "clipId": "roundabout-exit-2",
+      "waitForEnd": true,
+      "next": "junction"
+    },
+    "junction": {
+      "type": "clip",
+      "clipId": "turn-right",
+      "waitForEnd": false,
+      "next": "at-junction"
+    },
+    "at-junction": {
+      "type": "choose",
+      "lineId": "s06-junction-right",
+      "skill": "directions",
+      "next": "town-road",
+      "options": [
+        {
+          "id": "left",
+          "label": "Left",
+          "labelFa": "چپ",
+          "correct": false
+        },
+        {
+          "id": "right",
+          "label": "Right",
+          "labelFa": "راست",
+          "correct": true
+        },
+        {
+          "id": "ahead",
+          "label": "Straight on",
+          "labelFa": "مستقیم",
+          "correct": false
+        }
+      ]
+    },
+    "town-road": {
+      "type": "clip",
+      "clipId": "residential",
+      "waitForEnd": false,
+      "next": "signs"
+    },
+    "signs": {
+      "type": "choose",
+      "lineId": "s06-follow-signs",
+      "skill": "directions",
+      "next": "ask-horn",
+      "options": [
+        {
+          "id": "town",
+          "label": "Town centre",
+          "labelFa": "مرکز شهر",
+          "correct": true
+        },
+        {
+          "id": "hospital",
+          "label": "Hospital",
+          "labelFa": "بیمارستان",
+          "correct": false
+        },
+        {
+          "id": "station",
+          "label": "Station",
+          "labelFa": "ایستگاه قطار",
+          "correct": false
+        }
+      ]
+    },
+    "ask-horn": {
+      "type": "say",
+      "lineId": "s06-find-horn",
+      "next": "horn"
+    },
+    "horn": {
+      "type": "tap-part",
+      "partIds": ["horn"],
+      "next": "done"
+    },
+    "done": {
+      "type": "end"
+    }
   }
 }

@@ -1,0 +1,75 @@
+{
+  "id": "returning",
+  "number": 10,
+  "title": "Returning to the test centre",
+  "titleFa": "بازگشت به مرکز آزمون",
+  "setting": "driver-seat",
+  "examiner": "seated",
+  "start": "arrive",
+  "nodes": {
+    "arrive": {
+      "type": "clip",
+      "clipId": "car-park",
+      "waitForEnd": false,
+      "next": "end-of-test"
+    },
+    "end-of-test": {
+      "type": "say",
+      "lineId": "s10-end-of-test",
+      "next": "engine-off"
+    },
+    "engine-off": {
+      "type": "tap-part",
+      "partIds": ["ignition"],
+      "next": "result"
+    },
+    "result": {
+      "type": "result",
+      "passed": "passed",
+      "failed": "not-passed"
+    },
+    "passed": {
+      "type": "say",
+      "lineId": "s10-passed",
+      "next": "offer-faults"
+    },
+    "offer-faults": {
+      "type": "say",
+      "lineId": "s10-explain-faults",
+      "next": "faults-reply"
+    },
+    "faults-reply": {
+      "type": "speak",
+      "promptId": "s10-faults-reply",
+      "next": "report"
+    },
+    "not-passed": {
+      "type": "say",
+      "lineId": "s10-not-passed",
+      "next": "reasons"
+    },
+    "reasons": {
+      "type": "say",
+      "lineId": "s10-explain-reasons",
+      "next": "reasons-reply"
+    },
+    "reasons-reply": {
+      "type": "speak",
+      "promptId": "s10-reasons-reply",
+      "next": "report"
+    },
+    "report": {
+      "type": "say",
+      "lineId": "s10-report",
+      "next": "goodbye"
+    },
+    "goodbye": {
+      "type": "say",
+      "lineId": "s10-goodbye",
+      "next": "done"
+    },
+    "done": {
+      "type": "end"
+    }
+  }
+}

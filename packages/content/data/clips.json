@@ -27,7 +27,7 @@
     "id": "residential",
     "kind": "still",
     "placeholder": true,
-    "loop": false,
+    "loop": true,
     "yawOffset": 0,
     "description": "Quiet residential street with parked cars"
   },
@@ -99,7 +99,7 @@
     "id": "sat-nav-route",
     "kind": "still",
     "placeholder": true,
-    "loop": false,
+    "loop": true,
     "yawOffset": 0,
     "description": "Sat nav route: a left turn, keep left, then bear right"
   },
@@ -115,7 +115,7 @@
     "id": "bay-park-reverse",
     "kind": "still",
     "placeholder": true,
-    "loop": false,
+    "loop": true,
     "yawOffset": 0,
     "description": "Reversing into a bay in a car park"
   },
@@ -123,7 +123,7 @@
     "id": "bay-park-forward",
     "kind": "still",
     "placeholder": true,
-    "loop": false,
+    "loop": true,
     "yawOffset": 0,
     "description": "Driving forwards into a bay in a car park"
   },
