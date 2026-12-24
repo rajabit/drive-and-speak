@@ -17,3 +17,5 @@ media-src
 apps/web/public/basis
 .claude/worktrees
 .claude/settings.local.json
+# Real footage is large and is copied to the server, not committed
+apps/web/public/video/*.mp4
