@@ -1,0 +1,316 @@
+{
+  "id": "manoeuvres",
+  "number": 9,
+  "title": "Parking and manoeuvres",
+  "titleFa": "پارک و مانور",
+  "setting": "driver-seat",
+  "examiner": "seated",
+  "start": "road",
+  "nodes": {
+    "road": {
+      "type": "clip",
+      "clipId": "residential",
+      "waitForEnd": false,
+      "next": "maybe-stop"
+    },
+    "maybe-stop": {
+      "type": "random",
+      "branches": [
+        {
+          "weight": 1,
+          "next": "warning"
+        },
+        {
+          "weight": 6,
+          "next": "manoeuvre"
+        }
+      ]
+    },
+    "warning": {
+      "type": "say",
+      "lineId": "s09-emergency-warning",
+      "next": "understood"
+    },
+    "understood": {
+      "type": "choose",
+      "lineId": "s09-emergency-check",
+      "skill": "conversation",
+      "next": "drive",
+      "options": [
+        {
+          "id": "reverse-park",
+          "label": "Reverse park",
+          "labelFa": "پارک دنده عقب",
+          "correct": false
+        },
+        {
+          "id": "turn-round",
+          "label": "Turn round",
+          "labelFa": "دور زدن",
+          "correct": false
+        },
+        {
+          "id": "emergency-stop",
+          "label": "Emergency stop",
+          "labelFa": "توقف اضطراری",
+          "correct": true
+        }
+      ]
+    },
+    "drive": {
+      "type": "clip",
+      "clipId": "residential",
+      "waitForEnd": false,
+      "next": "stop"
+    },
+    "stop": {
+      "type": "say",
+      "lineId": "s09-stop",
+      "next": "ask-brake"
+    },
+    "ask-brake": {
+      "type": "say",
+      "lineId": "s09-tap-brake",
+      "next": "brake"
+    },
+    "brake": {
+      "type": "tap-part",
+      "partIds": ["brake-pedal"],
+      "next": "carry-on"
+    },
+    "carry-on": {
+      "type": "say",
+      "lineId": "s04-drive-on",
+      "next": "manoeuvre"
+    },
+    "manoeuvre": {
+      "type": "random",
+      "branches": [
+        {
+          "weight": 1,
+          "next": "parallel"
+        },
+        {
+          "weight": 1,
+          "next": "reverse-bay"
+        },
+        {
+          "weight": 1,
+          "next": "forward-bay"
+        },
+        {
+          "weight": 1,
+          "next": "right-side"
+        }
+      ]
+    },
+    "parallel": {
+      "type": "clip",
+      "clipId": "parallel-park",
+      "waitForEnd": false,
+      "next": "parallel-order"
+    },
+    "parallel-order": {
+      "type": "choose",
+      "lineId": "s09-reverse-park-behind",
+      "skill": "directions",
+      "next": "parallel-ask",
+      "options": [
+        {
+          "id": "bay",
+          "label": "In a bay",
+          "labelFa": "در جای‌پارک",
+          "correct": false
+        },
+        {
+          "id": "behind",
+          "label": "Behind the car",
+          "labelFa": "پشت ماشین",
+          "correct": true
+        },
+        {
+          "id": "in-front",
+          "label": "In front of the car",
+          "labelFa": "جلوی ماشین",
+          "correct": false
+        }
+      ]
+    },
+    "parallel-ask": {
+      "type": "say",
+      "lineId": "s09-tap-gear-stick",
+      "next": "parallel-gear"
+    },
+    "parallel-gear": {
+      "type": "tap-part",
+      "partIds": ["gear-stick"],
+      "next": "finish"
+    },
+    "reverse-bay": {
+      "type": "clip",
+      "clipId": "bay-park-reverse",
+      "waitForEnd": false,
+      "next": "reverse-order"
+    },
+    "reverse-order": {
+      "type": "choose",
+      "lineId": "s09-reverse-into-bay",
+      "skill": "directions",
+      "next": "which-bay",
+      "options": [
+        {
+          "id": "parallel",
+          "label": "Park behind car",
+          "labelFa": "پارک پشت ماشین",
+          "correct": false
+        },
+        {
+          "id": "reverse",
+          "label": "Reverse into bay",
+          "labelFa": "دنده عقب در جای‌پارک",
+          "correct": true
+        },
+        {
+          "id": "forwards",
+          "label": "Drive in forwards",
+          "labelFa": "ورود از جلو",
+          "correct": false
+        }
+      ]
+    },
+    "which-bay": {
+      "type": "choose",
+      "lineId": "s09-which-bay",
+      "skill": "conversation",
+      "next": "finish",
+      "options": [
+        {
+          "id": "end",
+          "label": "End bay only",
+          "labelFa": "فقط آخری",
+          "correct": false
+        },
+        {
+          "id": "left",
+          "label": "Left side only",
+          "labelFa": "فقط سمت چپ",
+          "correct": false
+        },
+        {
+          "id": "any",
+          "label": "Any bay",
+          "labelFa": "هر کدام",
+          "correct": true
+        }
+      ]
+    },
+    "forward-bay": {
+      "type": "clip",
+      "clipId": "bay-park-forward",
+      "waitForEnd": false,
+      "next": "forward-order"
+    },
+    "forward-order": {
+      "type": "choose",
+      "lineId": "s09-drive-into-bay",
+      "skill": "directions",
+      "next": "forward-ask",
+      "options": [
+        {
+          "id": "forwards",
+          "label": "Drive in forwards",
+          "labelFa": "ورود از جلو",
+          "correct": true
+        },
+        {
+          "id": "reverse",
+          "label": "Reverse into bay",
+          "labelFa": "دنده عقب در جای‌پارک",
+          "correct": false
+        },
+        {
+          "id": "road",
+          "label": "Stop on the road",
+          "labelFa": "توقف کنار خیابان",
+          "correct": false
+        }
+      ]
+    },
+    "forward-ask": {
+      "type": "say",
+      "lineId": "s09-tap-handbrake",
+      "next": "forward-brake"
+    },
+    "forward-brake": {
+      "type": "tap-part",
+      "partIds": ["handbrake"],
+      "next": "finish"
+    },
+    "right-side": {
+      "type": "clip",
+      "clipId": "pull-up-right",
+      "waitForEnd": false,
+      "next": "right-order"
+    },
+    "right-order": {
+      "type": "choose",
+      "lineId": "s09-pull-up-right",
+      "skill": "directions",
+      "next": "how-far",
+      "options": [
+        {
+          "id": "right-forward",
+          "label": "Right, then drive on",
+          "labelFa": "راست، بعد حرکت به جلو",
+          "correct": false
+        },
+        {
+          "id": "right-reverse",
+          "label": "Right, then reverse",
+          "labelFa": "راست، بعد دنده عقب",
+          "correct": true
+        },
+        {
+          "id": "left-reverse",
+          "label": "Left, then reverse",
+          "labelFa": "چپ، بعد دنده عقب",
+          "correct": false
+        }
+      ]
+    },
+    "how-far": {
+      "type": "choose",
+      "lineId": "s09-how-far",
+      "skill": "conversation",
+      "next": "finish",
+      "options": [
+        {
+          "id": "junction",
+          "label": "To the junction",
+          "labelFa": "تا تقاطع",
+          "correct": false
+        },
+        {
+          "id": "two",
+          "label": "2 car lengths",
+          "labelFa": "دو طول ماشین",
+          "correct": true
+        },
+        {
+          "id": "ten",
+          "label": "10 car lengths",
+          "labelFa": "ده طول ماشین",
+          "correct": false
+        }
+      ]
+    },
+    "finish": {
+      "type": "say",
+      "lineId": "s09-thank-you",
+      "next": "done"
+    },
+    "done": {
+      "type": "end"
+    }
+  }
+}
