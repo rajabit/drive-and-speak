@@ -186,8 +186,6 @@ export function Round({ round, onDone }: { round: Quiz[]; onDone(results: Result
             part={quiz.partId}
             aim={quiz.type === 'name-part' || quiz.type === 'pronounce' || glowing}
             highlight={highlight}
-            // Indicators keep flashing, so they need drawing for as long as they are picked out.
-            live={answer.solved || (glowing && partSpec(quiz.partId).action === 'light')}
             onPartTap={isTapped(quiz) && !answer.solved ? tap : undefined}
           />
         </div>

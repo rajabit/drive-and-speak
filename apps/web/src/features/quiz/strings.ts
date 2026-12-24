@@ -35,9 +35,9 @@ export const useStrings = defineStrings({
   skip: { fa: 'رد کردن این سؤال', en: 'Skip this question' },
   next: { fa: 'سؤال بعد', en: 'Next question' },
   finish: { fa: 'دیدن نتیجه', en: 'See the result' },
-  carLoading: { fa: 'ماشین دارد می‌آید…', en: 'Bringing the car…' },
+  carLoading: { fa: 'ماشین در حال آماده شدن است…', en: 'Getting the car ready…' },
   carFailed: {
-    fa: 'ماشین بار نشد. صفحه را دوباره باز کنید.',
+    fa: 'ماشین نمایش داده نشد. صفحه را دوباره باز کنید.',
     en: "The car didn't load. Reload the page.",
   },
   carLabel: { fa: 'ماشین سه‌بعدی', en: '3D car' },

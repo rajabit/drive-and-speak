@@ -2,7 +2,7 @@ import { type AnchorId, type PartId, partSpec, type Zone } from '@ds/contracts'
 import { Environment, OrbitControls } from '@react-three/drei'
 import { Canvas, useThree } from '@react-three/fiber'
 import { Component, type ReactNode, type RefObject, Suspense, useEffect, useState } from 'react'
-import { Box3, type PerspectiveCamera, Vector3 } from 'three'
+import { Box3, NeutralToneMapping, type PerspectiveCamera, Vector3 } from 'three'
 import type { Car } from '../../car/Car'
 import { CarModel } from '../../car/CarModel'
 import { type Point, viewFor } from './camera'
@@ -13,9 +13,6 @@ const ANCHORS: Record<Zone, AnchorId> = {
   interior: 'driver-eye',
   'engine-bay': 'view-engine-bay',
 }
-/** Long enough for any door or lid to finish moving before drawing stops. */
-const SETTLE_MS = 2500
-
 type Props = {
   car: RefObject<Car | null>
   /** Changing this puts the car back as new. */
@@ -24,8 +21,6 @@ type Props = {
   /** Turn towards the part. Off while finding it is the question. */
   aim: boolean
   highlight: readonly PartId[]
-  /** Draw every frame: something on the car is moving or flashing. */
-  live: boolean
   onPartTap?(id: PartId): void
 }
 
@@ -105,14 +100,7 @@ function Arrived({ onReady }: { onReady(): void }) {
 export default function Stage(props: Props) {
   const t = useStrings()
   const [ready, setReady] = useState(false)
-  const [settling, setSettling] = useState(true)
   const [onReady] = useState(() => () => setReady(true))
-
-  useEffect(() => {
-    setSettling(true)
-    const timer = setTimeout(() => setSettling(false), SETTLE_MS)
-    return () => clearTimeout(timer)
-  }, [props.questionId, props.highlight, ready])
 
   return (
     <Failure
@@ -124,7 +112,10 @@ export default function Stage(props: Props) {
     >
       <Canvas
         dpr={[1, 2]}
-        frameloop={props.live || settling ? 'always' : 'demand'}
+        // The car asks for frames while something on it moves or flashes.
+        frameloop="demand"
+        // The stencil buffer draws the line round a highlighted part, as in the explorer.
+        gl={{ stencil: true, toneMapping: NeutralToneMapping }}
         camera={{ position: [-3.2, 1.7, 3.6], fov: 45 }}
         role="img"
         aria-label={t('carLabel')}
