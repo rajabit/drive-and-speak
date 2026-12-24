@@ -1,4 +1,5 @@
-import { button, expect, openExplorer, test } from './support/app'
+import { button, carArrived, expect, openExplorer, test } from './support/app'
+import { spotOf, tapAt, viewSettled } from './support/three'
 
 // Each of these is a bug that is still there. Once fixed, the test "fails": take the mark off.
 
@@ -34,4 +35,34 @@ test('closing the word card keeps the keyboard’s place', async ({ page }) => {
   await button(page, 'Close').press('Enter')
   await expect(button(page, 'Close')).toBeHidden()
   await expect(page.locator('body')).not.toBeFocused({ timeout: 3000 })
+})
+
+test('the exhaust pipe is in sight once the practice round shows it', async ({ page }) => {
+  test.fail(true, 'Bug: the camera leaves the highlighted pipe at the very edge or out of view')
+  test.setTimeout(150_000)
+  await page.goto('/quiz')
+  // Which questions come up is chance: skip on until this one does.
+  const wanted = page.getByText('Show me the exhaust pipe.')
+  while (!(await wanted.isVisible())) {
+    const again = button(page, 'Another round')
+    if (await again.isVisible()) await again.click()
+    else await button(page, 'Skip this question').click()
+  }
+  await carArrived(page)
+  await viewSettled(page)
+  const box = await page.locator('canvas').boundingBox()
+  if (!box) throw new Error('No car')
+  // Any other part, so that the app shows the answer.
+  for (const [fx, fy] of [
+    [0.35, 0.55],
+    [0.5, 0.5],
+    [0.65, 0.55],
+    [0.5, 0.7],
+  ] as const) {
+    await tapAt(page, { x: box.x + box.width * fx, y: box.y + box.height * fy })
+    if (await page.getByText('Not that one.').isVisible()) break
+  }
+  await expect(page.getByText('Now tap the highlighted part.')).toBeVisible()
+  await viewSettled(page)
+  expect(await spotOf(page, 'exhaust-pipe')).not.toBeNull()
 })
