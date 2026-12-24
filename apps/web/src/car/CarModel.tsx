@@ -51,6 +51,7 @@ export function CarModel({
   useEffect(() => () => car.dispose(), [car])
   useEffect(() => {
     car.outlined = renderer.getContextAttributes()?.stencil ?? false
+    car.still = matchMedia('(prefers-reduced-motion: reduce)').matches
     car.onChange = () => invalidate()
     return () => {
       car.onChange = null

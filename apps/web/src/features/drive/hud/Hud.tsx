@@ -3,6 +3,7 @@ import { SpeakAnswer } from '../../../speech/SpeakAnswer'
 import { Button } from '../../../ui/Button'
 import { PartChoice } from '../../../ui/PartChoice'
 import { SignPlate } from '../../../ui/SignPlate'
+import { t } from '../strings'
 import type { Choice, HudModel, Notice } from './useHud'
 
 const NOTICE = {
@@ -111,7 +112,10 @@ export function Hud({ hud }: { hud: HudModel }) {
           </div>
         )}
         {controls && (
-          <PartChoice key={controls.key} right={controls.right} onChoose={controls.use} />
+          <>
+            <p className="w-fit rounded-plate bg-paint/85 px-3 py-1 text-base">{t('dragToLook')}</p>
+            <PartChoice key={controls.key} right={controls.right} onChoose={controls.use} />
+          </>
         )}
         {speech && (
           <KeepInView key={speech.key}>

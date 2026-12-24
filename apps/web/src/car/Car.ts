@@ -74,6 +74,8 @@ export class Car {
   readonly bounds: Box3
   /** White line round highlighted parts. Only for a canvas with a stencil buffer. */
   outlined = false
+  /** Parts jump to their new place, for people whom movement on screen makes unwell. */
+  still = false
   /** Called when something starts to change, for pages that only draw when needed. */
   onChange: (() => void) | null = null
 
@@ -84,6 +86,9 @@ export class Car {
       if (parsed?.kind === 'part') add(this.parts, parsed.id, node)
       if (parsed?.kind === 'anchor') this.anchors.set(parsed.id, node)
       if (parsed?.kind === 'light') this.addLamp(parsed.id, node)
+      if (node instanceof Mesh)
+        // See-through materials are otherwise drawn twice, back and front. Flat glass gains nothing.
+        for (const material of [node.material].flat()) material.forceSinglePass = true
     })
     this.bounds = new Box3().setFromObject(this.scene)
     this.mixer = new AnimationMixer(this.scene)
@@ -164,7 +169,9 @@ export class Car {
     const wasPlaying = action.isRunning()
     action.paused = false
     action.timeScale = open ? 1 : -1
-    if (!wasPlaying) action.time = open ? 0 : action.getClip().duration
+    const { duration } = action.getClip()
+    if (this.still) action.time = open ? duration : 0
+    else if (!wasPlaying) action.time = open ? 0 : duration
     action.enabled = true
     action.play()
     this.onChange?.()

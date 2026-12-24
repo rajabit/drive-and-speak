@@ -11,6 +11,8 @@ test in 360°. Speech is scored by AI. No accounts: progress stays on the device
   self-signed certificate the phone has to accept once
 - Set `WEB_PORT` and `API_PORT` to run a second copy, for example in a git worktree
 - `pnpm check` – types, lint, tests, content and car file. Must pass before a branch is merged.
+- `pnpm e2e` – the learner's journeys in a real browser, about 4 minutes; needs `/usr/bin/chromium`. Starts
+  its own servers and uses made-up scores. Run it before a release or after changing a screen.
 - `pnpm format` – fix formatting
 - `ffmpeg` must be installed: the API uses it to convert recordings, and the media tools and their
   tests need it
@@ -35,6 +37,8 @@ test in 360°. Speech is scored by AI. No accounts: progress stays on the device
 - British English everywhere in lessons: bonnet, boot, tyre, windscreen, indicator.
 - English only: no other language in the interface, the lessons or the feedback. Explain a word with
   its simple English meaning (`meaningEn`).
+- Everything must work with the keyboard and a screen reader. Where a part is tapped, `PartChoice` offers
+  the same question as a list. Put panels whose buttons come and go in `KeepFocus`.
 - `WordCard`, `SpeakLine`, `SpeakAnswer`, `CarModel` and `playLine` are shared. Their props are fixed;
   only the owner changes how they look and work.
 - Text marked `TODO` in the content waits for the lesson writer.

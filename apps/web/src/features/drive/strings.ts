@@ -23,6 +23,7 @@ export const t = defineStrings({
   watch: 'Watch the road.',
   answerAloud: 'Answer aloud in English.',
   tapControl: 'Tap the right control in the car.',
+  dragToLook: 'Drag to look around you.',
   chooseWay: 'Choose where to go.',
   chooseAnswer: 'Choose the right answer.',
   correct: 'Correct.',
