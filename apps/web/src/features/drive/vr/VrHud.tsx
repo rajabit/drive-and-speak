@@ -26,6 +26,10 @@ const CHOICE: Record<Choice['state'], SignColours> = {
 const DISTANCE = 1.9
 const WIDTH = 1.15
 const GAP = 0.03
+/** Below the eyes, but above the dashboard and the steering wheel, which would hide a sign. */
+const FOOT = -0.1
+/** What to press stands on the learner's left, over the middle of the car: the wheel is in front. */
+const ASIDE = MathUtils.degToRad(36)
 
 type Props = { viewpoint: Viewpoint; hud: HudModel; onLeave(): void }
 
@@ -77,7 +81,9 @@ export function VrHud({ viewpoint, hud, onLeave }: Props) {
             position={[0, -GAP, 0]}
           />
         )}
-        <group position={[0, -0.24, 0]}>
+      </group>
+      <group rotation-y={ASIDE}>
+        <group position={[0, FOOT + 0.14, -DISTANCE]}>
           {choices.map((choice, index) => (
             <VrSign
               key={choice.id}
@@ -89,12 +95,13 @@ export function VrHud({ viewpoint, hud, onLeave }: Props) {
               width={share(choices.length)}
               minHeight={0.15}
               position={[across(index, choices.length), 0, 0]}
+              anchor="bottom"
               onSelect={hud.canChoose ? () => hud.choose(choice.id) : undefined}
             />
           ))}
           {speech && <VrSpeech key={speech.key} speech={speech} width={WIDTH / 2} rtl={rtl} />}
         </group>
-        <group position={[0, -0.46, 0]}>
+        <group position={[0, FOOT, -DISTANCE]}>
           {buttons.map(({ id, label, main, run }, index) => (
             <VrSign
               key={id}
@@ -103,6 +110,7 @@ export function VrHud({ viewpoint, hud, onLeave }: Props) {
               width={share(buttons.length)}
               minHeight={0.09}
               position={[across(index, buttons.length), 0, 0]}
+              anchor="bottom"
               onSelect={run}
             />
           ))}

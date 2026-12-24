@@ -11,7 +11,7 @@ const pointer = {
 }
 
 export function createVrStore(emulate: boolean) {
-  return createXRStore({
+  const store = createXRStore({
     // By default the list of controllers comes from another site, which the live site blocks.
     // One entry is enough: every controller has a trigger.
     baseAssetPath: new URL('/xr/', location.origin).href,
@@ -29,5 +29,14 @@ export function createVrStore(emulate: boolean) {
     meshDetection: false,
     planeDetection: false,
   })
+  if (emulate) {
+    // The emulator's own panels are drawn with another version of three.js, which stops every frame.
+    store.subscribe(({ emulator }) => {
+      if (emulator?.devui) emulator.devui.render = () => {}
+    })
+    // Without panels, move the emulated headset from the console.
+    Object.assign(window, { vrEmulator: () => store.getState().emulator })
+  }
+  return store
 }
 export type VrStore = ReturnType<typeof createVrStore>

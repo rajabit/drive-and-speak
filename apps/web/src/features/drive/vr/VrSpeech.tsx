@@ -34,6 +34,7 @@ export function VrSpeech({ speech, width, rtl }: Props) {
         colours={RED}
         width={width}
         minHeight={0.11}
+        anchor="bottom"
         onSelect={busy ? undefined : phase === 'recording' ? recording.stop : recording.start}
       />
       {remark && (
@@ -41,7 +42,8 @@ export function VrSpeech({ speech, width, rtl }: Props) {
           lines={[{ text: remark, rtl, size: 0.032 }]}
           colours={WHITE}
           width={width}
-          position={[width + 0.03, 0, 0]}
+          position={[0, 0.14, 0]}
+          anchor="bottom"
         />
       )}
     </>
