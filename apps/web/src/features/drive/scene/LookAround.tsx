@@ -155,7 +155,8 @@ export function LookAround({ ref, viewpoint, gyroscope }: Props) {
 
   useFrame((_, seconds) => {
     const { current } = look
-    const ease = 1 - Math.exp(-seconds * 18)
+    // The first frame after a rest reports the whole rest as its length, which would be a jump.
+    const ease = reducedMotion.matches ? 1 : 1 - Math.exp(-Math.min(seconds, LONGEST_FRAME) * 18)
     const yaw = current.aimYaw - current.yaw
     const pitch = current.aimPitch - current.pitch
     const pinch = current.aimPinch - current.pinch
@@ -193,6 +194,8 @@ const UP = new Vector3(0, 1, 0)
 const OUT_OF_SCREEN = new Vector3(0, 0, 1)
 /** A phone lying on its back points its camera at the floor; the scene's camera looks along -Z. */
 const UPRIGHT = new Quaternion(-Math.SQRT1_2, 0, 0, Math.SQRT1_2)
+const LONGEST_FRAME = 0.05
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 const heading = new Vector3()
 const turned = new Quaternion()
 const facing = new Euler()

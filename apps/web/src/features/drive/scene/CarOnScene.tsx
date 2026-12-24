@@ -1,20 +1,20 @@
-import type { PartId } from '@ds/contracts'
-import { type ThreeEvent, useFrame, useThree } from '@react-three/fiber'
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { Raycaster, Vector2 } from 'three'
+import { type PartId, partSpec } from '@ds/contracts'
+import { type ThreeEvent, useThree } from '@react-three/fiber'
+import { useCallback, useEffect, useState } from 'react'
+import { Vector2 } from 'three'
 import { type Car, partOf } from '../../../car/Car'
 import { CarModel } from '../../../car/CarModel'
+import { MOUSE_PIXELS, pickPart } from '../../../car/pick'
 import { LASTING_PARTS } from '../engine/run'
 import { finishCar, ignoreWindowTaps } from './finishCar'
 import { NumberPlate } from './NumberPlate'
 import type { PanoramaUniforms } from './Panorama'
 import { ShadowBelow } from './ShadowBelow'
 
-/** How long a control stays pressed or a lamp stays lit after a tap. */
+/** How long a switch stays on after a tap. Sprung controls go back by themselves. */
 const RELEASE_MS = 2200
 const NONE: readonly PartId[] = []
 const MIDDLE = new Vector2(0, 0)
-const raycaster = new Raycaster()
 
 type Props = {
   panorama: PanoramaUniforms
@@ -47,9 +47,9 @@ export function CarOnScene({
   onPart,
 }: Props) {
   const [car, setCar] = useState<Car | null>(null)
-  const drawUntil = useRef(0)
   const camera = useThree((state) => state.camera)
   const invalidate = useThree((state) => state.invalidate)
+  const size = useThree((state) => state.size)
 
   const receive = useCallback((loaded: Car | null) => {
     if (loaded) setCar(loaded)
@@ -61,56 +61,43 @@ export function CarOnScene({
   useEffect(() => (car ? finishCar(car, panorama) : undefined), [car, panorama])
   useEffect(() => (car && inside ? ignoreWindowTaps(car) : undefined), [car, inside])
 
-  /** Keeps drawing for a moment, because a still scene is not redrawn. */
-  const stir = useCallback(() => {
-    drawUntil.current = performance.now() + RELEASE_MS
-    invalidate()
-  }, [invalidate])
-  useFrame(() => {
-    if (performance.now() < drawUntil.current) invalidate()
-  })
-
   useEffect(() => {
     if (!car) return
     for (const id of LASTING_PARTS) car.setOpen(id, inUse.includes(id))
     car.setOpen('bonnet', bonnetOpen)
-    stir()
-  }, [car, inUse, bonnetOpen, stir])
+  }, [car, inUse, bonnetOpen])
 
   useEffect(() => {
     if (!car || !used) return
     const { partId } = used
     car.use(partId)
-    stir()
-    if (LASTING_PARTS.includes(partId)) return
+    if (LASTING_PARTS.includes(partId) || partSpec(partId).springs) return
     let pressed = true
     const release = () => {
       if (!pressed) return
       pressed = false
       car.use(partId)
-      stir()
     }
     const timer = setTimeout(release, RELEASE_MS)
     return () => {
       clearTimeout(timer)
       release()
     }
-  }, [car, used, stir])
+  }, [car, used])
 
-  useEffect(() => invalidate(), [invalidate, highlight, plate])
+  useEffect(() => invalidate(), [invalidate, plate])
 
   // Without a pointer, the middle of the view is what the learner looks at.
   useEffect(() => {
     if (!car || !onPart) return
     const key = (event: KeyboardEvent) => {
       if (event.key !== 'Enter' || event.target !== document.body) return
-      raycaster.setFromCamera(MIDDLE, camera)
-      const id = partOf(raycaster.intersectObject(car.scene, true)[0]?.object ?? null)
+      const id = pickPart(car, camera, MIDDLE, size, MOUSE_PIXELS)
       if (id) onPart(id)
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [car, camera, onPart])
+  }, [car, camera, size, onPart])
 
   // `CarModel` reads how far a finger moved, which a headset's ray cannot tell.
   function pointedAt(event: ThreeEvent<MouseEvent>) {
