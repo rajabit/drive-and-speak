@@ -42,7 +42,18 @@ const loudness = (file: string) => {
 describe('speakable', () => {
   it('reads official wording the way a person would', () => {
     expect(speakable('how you’d use the rear fog light(s) and it/them')).toBe(
-      "how you'd use the rear fog lights and it or them",
+      "how you'd yooz the rear fog lights and it or them",
+    )
+  })
+
+  it('respells words the voice gets wrong, and only those', () => {
+    expect(speakable('Rear demister')).toBe('Rear dee-mister')
+    expect(speakable('open and close the side window')).toBe('open and cloze the side window')
+    expect(speakable('The wheel is very close to the kerb.')).toBe(
+      'The wheel is very close to the kerb.',
+    )
+    expect(speakable('Everyone used it because it was useful.')).toBe(
+      'Everyone used it because it was useful.',
     )
   })
 })
