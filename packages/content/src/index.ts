@@ -13,7 +13,15 @@ import promptsData from '../data/prompts.json'
 import quizzesData from '../data/quizzes.json'
 import safetyData from '../data/safety-questions.json'
 import scene01 from '../data/scenes/01.json'
+import scene02 from '../data/scenes/02.json'
+import scene03 from '../data/scenes/03.json'
+import scene04 from '../data/scenes/04.json'
+import scene05 from '../data/scenes/05.json'
 import scene06 from '../data/scenes/06.json'
+import scene07 from '../data/scenes/07.json'
+import scene08 from '../data/scenes/08.json'
+import scene09 from '../data/scenes/09.json'
+import scene10 from '../data/scenes/10.json'
 import vocabularyData from '../data/vocabulary.json'
 
 // Shapes are checked by `pnpm check:content`, so the schemas stay out of the browser bundle.
@@ -27,7 +35,18 @@ export const safetyQuestions = typed<SafetyQuestion[]>(safetyData)
 export const quizzes = typed<Quiz[]>(quizzesData)
 export const vocabulary = typed<VocabularyItem[]>(vocabularyData)
 export const vocabularyByPart = new Map(vocabulary.map((item) => [item.partId, item]))
-export const scenes = typed<Scene[]>([scene01, scene06]).sort((a, b) => a.number - b.number)
+export const scenes = typed<Scene[]>([
+  scene01,
+  scene02,
+  scene03,
+  scene04,
+  scene05,
+  scene06,
+  scene07,
+  scene08,
+  scene09,
+  scene10,
+]).sort((a, b) => a.number - b.number)
 
 export function line(id: string): Line {
   const found = lines.get(id)
