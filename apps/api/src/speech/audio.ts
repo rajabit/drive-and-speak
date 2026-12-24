@@ -32,7 +32,8 @@ export function decode(recording: Uint8Array, maxSeconds = MAX_AUDIO_SECONDS): P
     ffmpeg.stdin.on('error', () => {})
     ffmpeg.on('error', () => reject(new SpeechFailure('provider-failed', 'ffmpeg did not start')))
     ffmpeg.on('close', (code) => {
-      if (code === 0) resolve(Buffer.concat(chunks))
+      // A damaged file can end in "success" with no sound in it; that is not a silent learner.
+      if (code === 0 && chunks.length > 0) resolve(Buffer.concat(chunks))
       else reject(new SpeechFailure('bad-request', 'The recording could not be read as audio'))
     })
     ffmpeg.stdin.end(recording)

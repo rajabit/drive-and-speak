@@ -28,7 +28,7 @@ const ResultSchema = z.object({
     .min(1),
 })
 /** Faults arrive with HTTP 200 and an `errId`. */
-const ReplySchema = z.object({ errId: z.number().optional(), result: z.unknown() })
+const ReplySchema = z.object({ errId: z.number().optional(), result: z.unknown().optional() })
 /** "Auth server response error" and "The core process failed": theirs, and short-lived. */
 const TEMPORARY_ERRORS = [41031, 51001]
 const NO_VOICE = 1001
