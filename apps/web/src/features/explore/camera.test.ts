@@ -1,6 +1,7 @@
 import { Box3, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
-import { exitDistance, fitDistance, seatFov, sideOf } from './camera'
+import { exitDistance } from '../../car/bounds'
+import { fitDistance, seatFov, sideOf } from './camera'
 
 const car = new Box3(new Vector3(-0.9, 0, -2), new Vector3(0.9, 1.5, 2))
 const middle = car.getCenter(new Vector3())

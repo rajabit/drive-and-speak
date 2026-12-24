@@ -1,16 +1,17 @@
-import { type PartId, PARTS } from '@ds/contracts'
+import { PARTS, type PartId } from '@ds/contracts'
 import { CameraControls, CameraControlsImpl } from '@react-three/drei'
 import { useFrame, useThree } from '@react-three/fiber'
 import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { Box3, MathUtils, type PerspectiveCamera, Vector3 } from 'three'
+import { exitDistance } from '../../car/bounds'
 import type { Car } from '../../car/Car'
-import { exitDistance, fitDistance, type Inset, seatFov, sideOf } from './camera'
+import { fitDistance, type Inset, seatFov, sideOf } from './camera'
 
 export type View = 'outside' | 'seat' | 'engine'
-/** A part to look at. A new object means "look again", even for the same part. */
-export type Focus = { id: PartId }
+/** Where to look, and at which part. A new object means "go there again", even with the same values. */
+export type Shot = { view: View; part?: PartId }
 
-type Props = { car: Car; view: View; focus: Focus | null; inset: Inset; reducedMotion: boolean }
+type Props = { car: Car; shot: Shot; inset: Inset; reducedMotion: boolean }
 
 const { ACTION } = CameraControlsImpl
 const OUTSIDE_FOV = 40
@@ -36,7 +37,7 @@ const direction = new Vector3()
 const target = new Vector3()
 
 /** Looks after the camera in the ordinary viewer: three viewpoints, their limits and the way between. */
-export function CameraRig({ car, view, focus, inset, reducedMotion }: Props) {
+export function CameraRig({ car, shot, inset, reducedMotion }: Props) {
   const controls = useRef<CameraControlsImpl>(null)
   const camera = useThree((state) => state.camera) as PerspectiveCamera
   const size = useThree((state) => state.size)
@@ -65,7 +66,7 @@ export function CameraRig({ car, view, focus, inset, reducedMotion }: Props) {
       rig.mouseButtons.middle = ACTION.NONE
       rig.touches.three = ACTION.NONE
 
-      if (view === 'seat') {
+      if (shot.view === 'seat') {
         fov.current = seatFov(aspect)
         rig.azimuthRotateSpeed = rig.polarRotateSpeed = -0.4
         rig.minPolarAngle = MathUtils.degToRad(12)
@@ -77,7 +78,7 @@ export function CameraRig({ car, view, focus, inset, reducedMotion }: Props) {
         car.anchor('driver-eye', at)
         // Down a little: the controls matter more here than the sky.
         direction.set(0, -0.3, 1)
-        const part = focus && centreOf(car, focus.id, at)
+        const part = shot.part && centreOf(car, shot.part, at)
         if (part) {
           if (part.distanceTo(at) < TOO_CLOSE)
             car.anchor('examiner-seat', at).setY(car.anchor('driver-eye', target).y)
@@ -94,7 +95,7 @@ export function CameraRig({ car, view, focus, inset, reducedMotion }: Props) {
         const tanY = (tan * (size.height - inset.bottom)) / size.height
         let distance: number
 
-        if (view === 'engine') {
+        if (shot.view === 'engine') {
           const bay = new Box3()
           for (const id of ENGINE_PARTS)
             for (const node of car.partObjects(id)) bay.expandByObject(node)
@@ -113,7 +114,7 @@ export function CameraRig({ car, view, focus, inset, reducedMotion }: Props) {
           // Never lower than the point it turns about, which is above the ground.
           rig.maxPolarAngle = Math.PI / 2
           car.bounds.getCenter(at)
-          const part = focus && centreOf(car, focus.id, camera.position)
+          const part = shot.part && centreOf(car, shot.part, camera.position)
           if (part) sideOf(car.bounds, part, direction)
           else car.anchor('view-exterior', direction).sub(at).normalize()
           const whole = fitDistance(car.bounds, at, direction, tanX, tanY) * 1.05
@@ -129,11 +130,9 @@ export function CameraRig({ car, view, focus, inset, reducedMotion }: Props) {
 
       arrived.current = false
       rig.zoomTo(1, smooth)
-      rig
-        .setLookAt(position.x, position.y, position.z, at.x, at.y, at.z, smooth)
-        .then(() => {
-          arrived.current = true
-        })
+      rig.setLookAt(position.x, position.y, position.z, at.x, at.y, at.z, smooth).then(() => {
+        arrived.current = true
+      })
       // The short way round.
       rig.normalizeRotations()
       if (!smooth) {
@@ -142,7 +141,7 @@ export function CameraRig({ car, view, focus, inset, reducedMotion }: Props) {
       }
       invalidate()
     },
-    [car, view, focus, camera, invalidate],
+    [car, shot, camera, invalidate],
   )
 
   const started = useRef(false)
@@ -160,7 +159,7 @@ export function CameraRig({ car, view, focus, inset, reducedMotion }: Props) {
     go(false)
   }, [width, go])
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the frame loop reads the new inset, it only has to wake up
+  // The frame loop reads the new inset; it only has to wake up.
   useEffect(() => invalidate(), [inset, invalidate])
 
   // The picture moves aside for the word card; `shift` is how far, in pixels.
@@ -181,7 +180,7 @@ export function CameraRig({ car, view, focus, inset, reducedMotion }: Props) {
 
   useFrame(() => {
     const rig = controls.current
-    if (!rig || view !== 'outside' || !arrived.current) return
+    if (!rig || shot.view !== 'outside' || !arrived.current) return
     rig.getTarget(target)
     direction.subVectors(camera.position, target).normalize()
     rig.minDistance = exitDistance(car.bounds, target, direction) + CLEARANCE

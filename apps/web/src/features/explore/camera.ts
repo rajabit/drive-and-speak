@@ -3,17 +3,6 @@ import { type Box3, MathUtils, Vector3 } from 'three'
 /** Part of the screen the car should fill: the rest is under the word card. */
 export type Inset = { left: number; right: number; bottom: number }
 
-/** Distance from `from`, inside the box, to where a ray along `direction` leaves it. */
-export function exitDistance(box: Box3, from: Vector3, direction: Vector3): number {
-  let nearest = Infinity
-  for (const axis of ['x', 'y', 'z'] as const) {
-    if (direction[axis] === 0) continue
-    const wall = direction[axis] > 0 ? box.max[axis] : box.min[axis]
-    nearest = Math.min(nearest, (wall - from[axis]) / direction[axis])
-  }
-  return Math.max(nearest, 0)
-}
-
 const right = new Vector3()
 const up = new Vector3()
 const corner = new Vector3()

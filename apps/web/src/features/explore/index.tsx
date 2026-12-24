@@ -1,36 +1,174 @@
-import type { PartId } from '@ds/contracts'
-import { Environment, OrbitControls } from '@react-three/drei'
+import { vocabularyByPart } from '@ds/content'
+import { type PartId, partSpec } from '@ds/contracts'
 import { Canvas } from '@react-three/fiber'
-import { Suspense, useRef, useState } from 'react'
+import { Component, type ReactNode, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { Link } from 'react-router'
+import { type Group, NeutralToneMapping } from 'three'
+import { playLine, stopLine } from '../../audio/playLine'
 import type { Car } from '../../car/Car'
 import { CarModel } from '../../car/CarModel'
+import { Button } from '../../ui/Button'
+import { useDocumentLocale } from '../../ui/locale'
+import { ArOverlay, ArProblemNote } from '../../xr/ArOverlay'
+import { useArEngine } from '../../xr/engine'
+import { useAr } from '../../xr/state'
+import { CameraRig, type Shot, type View } from './CameraRig'
+import { PartCard } from './PartCard'
+import { PartsList } from './PartsList'
+import { CarShadow, Daylight, Surroundings } from './Stage'
+import { useStrings } from './strings'
+import { useInset } from './useInset'
+import { useMediaQuery } from './useMediaQuery'
+
+const VIEWS: View[] = ['outside', 'seat', 'engine']
+const VIEW_OF_ZONE = { exterior: 'outside', interior: 'seat', 'engine-bay': 'engine' } as const
 
 export default function Explore() {
-  const car = useRef<Car>(null)
-  const [picked, setPicked] = useState<PartId[]>([])
+  useDocumentLocale()
+  const t = useStrings()
+  const [car, setCar] = useState<Car | null>(null)
+  const place = useRef<Group>(null)
+  const [picked, setPicked] = useState<PartId | null>(null)
+  const [shot, setShot] = useState<Shot>({ view: 'outside' })
+  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
+  const { inset, dock, card } = useInset(useMediaQuery('(orientation: landscape)'))
+  const engine = useArEngine()
+  const inAr = useAr((state) => state.phase !== 'off')
+
+  useEffect(() => stopLine, [])
+
+  function choose(id: PartId) {
+    setPicked(id)
+    car?.use(id)
+    const word = vocabularyByPart.get(id)
+    if (word) playLine(word.wordLineId)
+    else stopLine()
+  }
+
+  function tap(id: PartId) {
+    choose(id)
+    // Closing the bonnet leaves nothing to see under it.
+    if (id === 'bonnet' && shot.view === 'engine') setShot({ view: 'outside' })
+  }
+
+  function chooseFromList(id: PartId) {
+    const view = VIEW_OF_ZONE[partSpec(id).zone]
+    if (id !== 'bonnet') car?.setOpen('bonnet', view === 'engine')
+    setShot({ view, part: id })
+    choose(id)
+  }
+
+  function goTo(view: View) {
+    car?.setOpen('bonnet', view === 'engine')
+    setShot({ view })
+  }
+
+  const highlight = useMemo(() => (picked ? [picked] : []), [picked])
+  const partCard = picked && <PartCard id={picked} onClose={() => setPicked(null)} />
 
   return (
-    <main className="relative h-dvh">
-      <Canvas camera={{ position: [-3.2, 1.7, 3.6], fov: 45 }} dpr={[1, 2]}>
-        <Suspense fallback={null}>
-          <CarModel
-            ref={car}
-            highlight={picked}
-            onPartTap={(id) => {
-              car.current?.use(id)
-              setPicked([id])
-            }}
-          />
-        </Suspense>
-        <Environment resolution={64}>
-          <color attach="background" args={['#dfe6ea']} />
-        </Environment>
-        <directionalLight position={[3, 6, 4]} intensity={2} />
-        <OrbitControls target={[0, 0.7, 0]} />
-      </Canvas>
-      <p className="absolute bottom-6 left-6 text-2xl font-semibold" data-testid="picked">
-        {picked[0]}
-      </p>
+    <main className="relative h-dvh overflow-hidden bg-overcast">
+      <ShowError>
+        <Canvas
+          camera={{ fov: 40, near: 0.05, far: 120, position: [-3.2, 1.7, 3.6] }}
+          dpr={[1, 2]}
+          frameloop="demand"
+          gl={{ stencil: true, toneMapping: NeutralToneMapping }}
+          onPointerMissed={() => setPicked(null)}
+          role="img"
+          aria-label={t('car')}
+        >
+          <Daylight />
+          {!inAr && <Surroundings />}
+          <Suspense fallback={null}>
+            <group ref={place}>
+              <CarModel ref={setCar} highlight={highlight} onPartTap={tap} />
+              <CarShadow />
+            </group>
+          </Suspense>
+          {car && !inAr && (
+            <CameraRig car={car} shot={shot} inset={inset} reducedMotion={reducedMotion} />
+          )}
+          {car && engine && <engine.Scene car={car} place={place} onPartTap={tap} />}
+        </Canvas>
+      </ShowError>
+
+      {!car && (
+        <p role="status" className="absolute inset-0 grid place-items-center p-6 text-lg">
+          {t('loading')}
+        </p>
+      )}
+
+      <header className="pointer-events-none absolute inset-x-0 top-0 flex flex-wrap items-start justify-between gap-2 p-4 *:pointer-events-auto">
+        <Link
+          to="/"
+          className="grid min-h-12 place-items-center rounded-plate bg-paint px-4 text-lg font-semibold ring-2 ring-tarmac"
+        >
+          {t('back')}
+        </Link>
+        <PartsList onChoose={chooseFromList} />
+        {car && engine && <Button onClick={engine.start}>{t('startAr')}</Button>}
+        <ArProblemNote />
+      </header>
+
+      <div
+        ref={dock}
+        className="pointer-events-none absolute inset-x-0 bottom-0 grid justify-items-center gap-3 p-4 *:pointer-events-auto"
+      >
+        <div
+          ref={card}
+          aria-live="polite"
+          className="w-full max-w-md landscape:absolute landscape:end-4 landscape:bottom-4 landscape:max-h-[calc(100dvh-6rem)] landscape:w-80 landscape:overflow-y-auto"
+        >
+          {!inAr && partCard}
+        </div>
+        {car && !picked && (
+          <p className="rounded-plate bg-paint/85 px-4 py-2 text-center">{t('hint')}</p>
+        )}
+        <fieldset className="flex rounded-plate bg-paint p-1 ring-2 ring-tarmac">
+          <legend className="sr-only">{t('views')}</legend>
+          {VIEWS.map((view) => (
+            <button
+              key={view}
+              type="button"
+              aria-pressed={shot.view === view}
+              onClick={() => goTo(view)}
+              className="min-h-11 rounded-md px-3 font-semibold aria-pressed:bg-route aria-pressed:text-white sm:px-5"
+            >
+              {t(view)}
+            </button>
+          ))}
+        </fieldset>
+      </div>
+
+      {inAr &&
+        engine &&
+        createPortal(<ArOverlay engine={engine}>{partCard}</ArOverlay>, engine.overlay)}
     </main>
+  )
+}
+
+/** The car file may not arrive, or the browser may have no 3D graphics. */
+class ShowError extends Component<{ children: ReactNode }, { failed: boolean }> {
+  override state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  override render() {
+    return this.state.failed ? <Broken /> : this.props.children
+  }
+}
+
+function Broken() {
+  const t = useStrings()
+  return (
+    <div
+      role="alert"
+      className="absolute inset-0 z-10 grid place-content-center gap-4 bg-overcast p-6 text-center text-lg"
+    >
+      <p>{t('broken')}</p>
+      <Button onClick={() => location.reload()}>{t('retry')}</Button>
+    </div>
   )
 }

@@ -60,7 +60,13 @@ export function CarModel({ ref, highlight = NOTHING, onPartTap, ...group }: Prop
     event.stopPropagation()
     // Older iPhones do not say what made the click; a finger needs the larger target.
     const mouse = (event.nativeEvent as PointerEvent).pointerType === 'mouse'
-    const id = pickPart(car, event.camera, event.pointer, size, mouse ? MOUSE_PIXELS : FINGER_PIXELS)
+    const id = pickPart(
+      car,
+      event.camera,
+      event.pointer,
+      size,
+      mouse ? MOUSE_PIXELS : FINGER_PIXELS,
+    )
     if (id) onPartTap?.(id)
   }
 
