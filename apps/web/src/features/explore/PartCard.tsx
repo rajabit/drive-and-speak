@@ -15,7 +15,7 @@ export function PartCard({ id, onClose }: { id: PartId; onClose(): void }) {
   const record = useProgress((state) => state.record)
   const word = vocabularyByPart.get(id)
   return (
-    <div className="relative">
+    <div className="relative [&_h2]:pr-10">
       {word ? (
         <WordCard word={word}>
           <SpeakLine
@@ -33,7 +33,7 @@ export function PartCard({ id, onClose }: { id: PartId; onClose(): void }) {
         </WordCard>
       ) : (
         <SignPlate>
-          <h2 className="pe-10 text-3xl">{partName(id)}</h2>
+          <h2 className="text-3xl">{partName(id)}</h2>
           <p lang={locale} dir={locale === 'fa' ? 'rtl' : 'ltr'} className="font-normal">
             {t('soon')}
           </p>

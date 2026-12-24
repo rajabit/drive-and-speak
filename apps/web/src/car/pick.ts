@@ -11,6 +11,12 @@ type Target = { id: PartId; rect: Rect; centre: Vector3 }
 
 const size = (rect: Rect) => Math.max(rect.right - rect.left, rect.bottom - rect.top)
 
+/** Too small to hit, or too thin, such as a wiper. Anything larger is tapped directly. */
+export function needsHelp(rect: Rect, reach: number) {
+  const thin = Math.min(rect.right - rect.left, rect.bottom - rect.top) < reach / 4
+  return size(rect) < reach || (thin && size(rect) < reach * 3)
+}
+
 /**
  * How far a tap is from the middle of a target once the target is made at least
  * `reach` wide and high, or null when the tap misses it.
@@ -103,7 +109,7 @@ export function pickPart(
   const near: (Target & { distance: number })[] = []
   for (const [id, node] of car.eachPart()) {
     const rect = screenRect(node, camera, view.width, view.height)
-    if (!rect || size(rect) > reach * 2) continue
+    if (!rect || !needsHelp(rect, reach)) continue
     const distance = distanceIfReached(rect, x, y, reach)
     if (distance !== null) near.push({ id, rect, distance, centre: box.getCenter(new Vector3()) })
   }

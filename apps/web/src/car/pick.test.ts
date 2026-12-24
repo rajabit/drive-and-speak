@@ -5,7 +5,7 @@ import { Box3, PerspectiveCamera, Vector2, Vector3 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { Car } from './Car'
-import { distanceIfReached, pickPart } from './pick'
+import { distanceIfReached, needsHelp, pickPart } from './pick'
 
 const view = { width: 375, height: 812 }
 let car: Car
@@ -41,6 +41,21 @@ describe('distanceIfReached', () => {
     expect(distanceIfReached(rect, 120, 100, 44)).toBe(18)
     expect(distanceIfReached(rect, 126, 100, 44)).toBeNull()
     expect(distanceIfReached(rect, 102, 155, 44)).toBeNull()
+  })
+})
+
+describe('needsHelp', () => {
+  const rect = (width: number, height: number) => ({
+    left: 0,
+    right: width,
+    top: 0,
+    bottom: height,
+  })
+  it('is for small and thin parts only', () => {
+    expect(needsHelp(rect(12, 12), 44)).toBe(true)
+    expect(needsHelp(rect(100, 4), 44)).toBe(true)
+    expect(needsHelp(rect(60, 50), 44)).toBe(false)
+    expect(needsHelp(rect(300, 4), 44)).toBe(false)
   })
 })
 

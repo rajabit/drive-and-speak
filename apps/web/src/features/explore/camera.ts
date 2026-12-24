@@ -1,7 +1,7 @@
 import { type Box3, MathUtils, Vector3 } from 'three'
 
-/** Part of the screen the car should fill: the rest is under the word card. */
-export type Inset = { left: number; right: number; bottom: number }
+/** Pixels along each edge of the screen that lie under buttons or the word card. */
+export type Inset = { top: number; left: number; right: number; bottom: number }
 
 const right = new Vector3()
 const up = new Vector3()

@@ -30,7 +30,9 @@ export function createWebXrEngine({ emulate }: { emulate: boolean }): ArEngine {
     emulate: emulate && { type: 'metaQuest3', primaryInputMode: 'controller' },
     domOverlay: emulate ? true : 'required',
     hitTest: 'required',
-    // Everything else belongs to headsets, or would download controller models.
+    // The library looks up controllers on another site by default. Phones have none; never ask.
+    baseAssetPath: `${location.origin}/`,
+    // Everything else belongs to headsets.
     controller: false,
     hand: false,
     gaze: false,
@@ -45,6 +47,7 @@ export function createWebXrEngine({ emulate }: { emulate: boolean }): ArEngine {
     enterGrantedSession: false,
   })
   const overlay = store.getState().domOverlayRoot as HTMLElement
+  if (emulate) Object.assign(window, { arEmulator: () => store.getState().emulator })
   let leaving = false
 
   store.onSessionEnd(() => {
@@ -107,6 +110,8 @@ function Room({ car, place, onPartTap, session }: ArSceneProps & { session: XRSe
       spot: new Vector3(),
       viewer: new Vector3(),
       placement: { position: new Vector3(), turn: 0, scale: 1 } as Placement,
+      /** How far the learner has turned the car since it was placed. */
+      turned: 0,
       finger: new Finger(),
       source: null as XRInputSource | null,
       lostFor: 0,
@@ -120,6 +125,8 @@ function Room({ car, place, onPartTap, session }: ArSceneProps & { session: XRSe
   useXRHitTest(
     phase === 'searching' || phase === 'found'
       ? (results, getWorldMatrix) => {
+          // The car may have been placed since React last drew this.
+          if (useAr.getState().phase === 'placed') return
           const [nearest] = results
           let found = false
           if (nearest && getWorldMatrix(matrix, nearest)) {
@@ -130,7 +137,7 @@ function Room({ car, place, onPartTap, session }: ArSceneProps & { session: XRSe
               room.spot.setFromMatrixPosition(matrix)
               room.viewer.setFromMatrixPosition(xr.getCamera().matrixWorld)
               placeCar(room.viewer, room.spot, car.bounds, size, room.placement)
-              if (marker.current) apply(room.placement, marker.current)
+              if (marker.current) apply(room.placement, marker.current, 0)
             }
           }
           updateAr({ phase: found ? 'found' : 'searching' })
@@ -175,8 +182,10 @@ function Room({ car, place, onPartTap, session }: ArSceneProps & { session: XRSe
       const at = finger.lift()
       if (!at) return
       const { phase } = useAr.getState()
-      if (phase === 'found') updateAr({ phase: 'placed' })
-      else if (phase === 'placed') {
+      if (phase === 'found') {
+        room.turned = 0
+        updateAr({ phase: 'placed' })
+      } else if (phase === 'placed') {
         point.set((at.x / innerWidth) * 2 - 1, 1 - (at.y / innerHeight) * 2)
         const id = pickPart(car, eyeOf(xr), point, { width: innerWidth, height: innerHeight })
         if (id) tapped.current(id)
@@ -202,14 +211,14 @@ function Room({ car, place, onPartTap, session }: ArSceneProps & { session: XRSe
       const at = screenPoint(frame, room.source, xr)
       const sideways = at ? room.finger.move(at.x, at.y) : 0
       if (useAr.getState().phase === 'placed')
-        room.placement.turn += (sideways / innerWidth) * TURN_PER_SCREEN
+        room.turned += (sideways / innerWidth) * TURN_PER_SCREEN
     }
 
     const { phase } = useAr.getState()
     if (marker.current) marker.current.visible = phase === 'found'
     if (place.current) {
       place.current.visible = phase === 'placed'
-      if (phase === 'placed') apply(room.placement, place.current)
+      if (phase === 'placed') apply(room.placement, place.current, room.turned)
     }
   })
 
@@ -220,9 +229,9 @@ function Room({ car, place, onPartTap, session }: ArSceneProps & { session: XRSe
   )
 }
 
-function apply({ position, turn, scale }: Placement, group: Group) {
+function apply({ position, turn, scale }: Placement, group: Group, turned: number) {
   group.position.copy(position)
-  group.rotation.y = turn
+  group.rotation.y = turn + turned
   group.scale.setScalar(scale)
 }
 

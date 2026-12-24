@@ -92,7 +92,7 @@ export function CameraRig({ car, shot, inset, reducedMotion }: Props) {
         rig.touches.two = ACTION.TOUCH_DOLLY
         const tan = Math.tan(MathUtils.degToRad(OUTSIDE_FOV / 2))
         const tanX = (tan * (size.width - inset.left - inset.right)) / size.height
-        const tanY = (tan * (size.height - inset.bottom)) / size.height
+        const tanY = (tan * (size.height - inset.top - inset.bottom)) / size.height
         let distance: number
 
         if (shot.view === 'engine') {
@@ -169,7 +169,7 @@ export function CameraRig({ car, shot, inset, reducedMotion }: Props) {
     const { inset, size, reducedMotion } = latest.current
     const rate = reducedMotion ? Infinity : 9
     const x = (inset.right - inset.left) / 2
-    const y = inset.bottom / 2
+    const y = (inset.bottom - inset.top) / 2
     const now = shift.current
     now.x = approach(now.x, x, rate, seconds, 0.5)
     now.y = approach(now.y, y, rate, seconds, 0.5)

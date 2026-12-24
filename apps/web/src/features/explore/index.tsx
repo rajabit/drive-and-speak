@@ -35,6 +35,7 @@ export default function Explore() {
   const { inset, dock, card } = useInset(useMediaQuery('(orientation: landscape)'))
   const engine = useArEngine()
   const inAr = useAr((state) => state.phase !== 'off')
+  const arFails = useAr((state) => state.problem === 'unsupported')
 
   useEffect(() => stopLine, [])
 
@@ -100,7 +101,10 @@ export default function Explore() {
         </p>
       )}
 
-      <header className="pointer-events-none absolute inset-x-0 top-0 flex flex-wrap items-start justify-between gap-2 p-4 *:pointer-events-auto">
+      <header
+        hidden={inAr}
+        className="pointer-events-none absolute inset-x-0 top-0 flex flex-wrap items-start justify-between gap-2 p-4 *:pointer-events-auto"
+      >
         <Link
           to="/"
           className="grid min-h-12 place-items-center rounded-plate bg-paint px-4 text-lg font-semibold ring-2 ring-tarmac"
@@ -108,13 +112,14 @@ export default function Explore() {
           {t('back')}
         </Link>
         <PartsList onChoose={chooseFromList} />
-        {car && engine && <Button onClick={engine.start}>{t('startAr')}</Button>}
+        {car && engine && !arFails && <Button onClick={engine.start}>{t('startAr')}</Button>}
         <ArProblemNote />
       </header>
 
       <div
         ref={dock}
-        className="pointer-events-none absolute inset-x-0 bottom-0 grid justify-items-center gap-3 p-4 *:pointer-events-auto"
+        hidden={inAr}
+        className="pointer-events-none absolute inset-x-0 bottom-0 grid justify-items-center gap-3 p-4 *:pointer-events-auto landscape:justify-items-start"
       >
         <div
           ref={card}

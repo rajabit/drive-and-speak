@@ -44,12 +44,14 @@ export const Daylight = memo(function Daylight() {
   )
 })
 
-/** Baked once when the car appears, then it moves with the car, into AR as well. */
+/**
+ * Baked once when the car appears, then it moves with the car, into AR as well.
+ * It has to stay at height 0: drei blurs the shadow on a plane there.
+ */
 export const CarShadow = memo(function CarShadow() {
   return (
     <ContactShadows
       frames={1}
-      position={[0, 0.004, 0]}
       scale={[4, 6.4]}
       far={1.1}
       blur={1.8}
@@ -76,10 +78,10 @@ function canvasTexture(
 
 function drawTarmac(pen: CanvasRenderingContext2D) {
   const { width, height } = pen.canvas
-  pen.fillStyle = '#7b8186'
+  pen.fillStyle = '#959b9f'
   pen.fillRect(0, 0, width, height)
   for (let i = 0; i < 9000; i++) {
-    const shade = 95 + Math.random() * 75
+    const shade = 120 + Math.random() * 70
     pen.fillStyle = `rgb(${shade} ${shade + 3} ${shade + 6} / 0.55)`
     const stone = 1 + Math.random() * 2.5
     pen.fillRect(Math.random() * width, Math.random() * height, stone, stone)
@@ -88,10 +90,11 @@ function drawTarmac(pen: CanvasRenderingContext2D) {
 
 function drawFade(pen: CanvasRenderingContext2D) {
   const half = pen.canvas.width / 2
-  const fade = pen.createRadialGradient(half, half, half * 0.12, half, half, half)
+  const fade = pen.createRadialGradient(half, half, half * 0.1, half, half, half)
   fade.addColorStop(0, '#fff')
-  fade.addColorStop(0.45, '#777')
-  fade.addColorStop(1, '#000')
+  fade.addColorStop(0.3, '#999')
+  fade.addColorStop(0.55, '#333')
+  fade.addColorStop(0.9, '#000')
   pen.fillStyle = fade
   pen.fillRect(0, 0, half * 2, half * 2)
 }
@@ -129,7 +132,7 @@ export const Surroundings = memo(function Surroundings() {
         <sphereGeometry args={[50, 24, 16]} />
         <meshBasicMaterial map={sky} side={BackSide} depthWrite={false} toneMapped={false} />
       </mesh>
-      <mesh rotation-x={-Math.PI / 2} position-y={-0.004} renderOrder={-1}>
+      <mesh rotation-x={-Math.PI / 2} position-y={-0.006} renderOrder={-1}>
         <circleGeometry args={[18, 48]} />
         <meshBasicMaterial
           map={tarmac}
