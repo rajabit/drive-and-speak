@@ -23,14 +23,14 @@ export const useStrings = defineStrings({
   of: { fa: 'از', en: 'of' },
   leave: { fa: 'خروج', en: 'Leave' },
   start: { fa: 'شروع', en: 'Start' },
-  loading: { fa: 'در حال آماده‌سازی خودرو…', en: 'Getting the car ready…' },
+  loading: { fa: 'در حال آماده‌سازی ماشین…', en: 'Getting the car ready…' },
 
   listenExaminer: { fa: 'به ممتحن گوش کنید.', en: 'Listen to the examiner.' },
   listenSatNav: { fa: 'به مسیریاب گوش کنید.', en: 'Listen to the sat nav.' },
   listenNarrator: { fa: 'به سؤال گوش کنید.', en: 'Listen to the question.' },
   watch: { fa: 'به جاده نگاه کنید.', en: 'Watch the road.' },
   answerAloud: { fa: 'با صدای بلند به انگلیسی جواب دهید.', en: 'Answer aloud in English.' },
-  tapControl: { fa: 'کنترل درست را در خودرو لمس کنید.', en: 'Tap the right control in the car.' },
+  tapControl: { fa: 'کنترل درست را در ماشین لمس کنید.', en: 'Tap the right control in the car.' },
   chooseWay: { fa: 'مسیر درست را انتخاب کنید.', en: 'Choose where to go.' },
   chooseAnswer: { fa: 'جواب درست را انتخاب کنید.', en: 'Choose the right answer.' },
   correct: { fa: 'درست است.', en: 'Correct.' },
@@ -51,7 +51,7 @@ export const useStrings = defineStrings({
   allScenes: { fa: 'همه صحنه‌ها', en: 'All scenes' },
 
   broken: {
-    fa: 'خودرو بارگذاری نشد. اینترنت خود را بررسی کنید و دوباره امتحان کنید.',
+    fa: 'ماشین بارگذاری نشد. اینترنت خود را بررسی کنید و دوباره امتحان کنید.',
     en: "The car didn't load. Check your connection and try again.",
   },
   retry: { fa: 'تلاش دوباره', en: 'Try again' },

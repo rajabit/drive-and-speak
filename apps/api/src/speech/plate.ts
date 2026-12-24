@@ -129,7 +129,7 @@ const FEEDBACK = {
   },
   'off-topic': {
     feedback: 'That was not the number plate. Say each letter and number, one at a time.',
-    feedbackFa: 'این پلاکِ آن خودرو نبود. حرف‌ها و عددها را یکی‌یکی بگویید.',
+    feedbackFa: 'این پلاکِ آن ماشین نبود. حرف‌ها و عددها را یکی‌یکی بگویید.',
   },
 }
 
