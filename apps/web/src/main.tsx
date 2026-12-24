@@ -1,0 +1,32 @@
+import '@fontsource-variable/estedad'
+import '@fontsource-variable/hanken-grotesk'
+import './ui/tokens.css'
+import { lazy, StrictMode, Suspense } from 'react'
+import { createRoot } from 'react-dom/client'
+import { BrowserRouter, Route, Routes } from 'react-router'
+
+// Each area loads on demand, so the home screen does not wait for three.js.
+const Home = lazy(() => import('./features/home'))
+const Explore = lazy(() => import('./features/explore'))
+const Quiz = lazy(() => import('./features/quiz'))
+const Drive = lazy(() => import('./features/drive'))
+const Report = lazy(() => import('./features/report'))
+
+const root = document.getElementById('root')
+if (!root) throw new Error('No #root element')
+
+createRoot(root).render(
+  <StrictMode>
+    <BrowserRouter>
+      <Suspense fallback={null}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/explore" element={<Explore />} />
+          <Route path="/quiz" element={<Quiz />} />
+          <Route path="/drive" element={<Drive />} />
+          <Route path="/report" element={<Report />} />
+        </Routes>
+      </Suspense>
+    </BrowserRouter>
+  </StrictMode>,
+)

@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+/* Colours come from British roads; docs/design.md says what each one means. */
+@theme {
+  --color-route: #0b5d3b; /* primary-route sign green: main actions, brand */
+  --color-route-deep: #07422a;
+  --color-number: #ffd23f; /* route-number yellow: on green only, for focus and progress */
+  --color-motorway: #1f5fa8; /* motorway blue: information and links */
+  --color-stop: #c8202f; /* regulatory red: L-plate, recording, wrong answers */
+  --color-tarmac: #24282d; /* road surface: text */
+  --color-kerb: #6b747c;
+  --color-paint: #ffffff; /* road paint: plates */
+  --color-overcast: #dfe6ea; /* sky: page background */
+  --font-sans: "Hanken Grotesk Variable", "Estedad Variable", system-ui, sans-serif;
+  --font-fa: "Estedad Variable", "Hanken Grotesk Variable", system-ui, sans-serif;
+  --radius-plate: 0.625rem;
+}
+
+html {
+  font-family: var(--font-sans);
+  color: var(--color-tarmac);
+  background: var(--color-overcast);
+}
+html:lang(fa) {
+  font-family: var(--font-fa);
+}
+html,
+body,
+#root {
+  min-height: 100dvh;
+}
+:focus-visible {
+  outline: 3px solid var(--color-motorway);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

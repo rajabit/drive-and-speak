@@ -1,0 +1,47 @@
+[
+  { "id": "word-bonnet", "speaker": "narrator", "text": "Bonnet", "fa": "کاپوت" },
+  {
+    "id": "bonnet-open-please",
+    "speaker": "narrator",
+    "text": "Could you open the bonnet, please?",
+    "fa": "ممکن است لطفاً کاپوت را باز کنید؟"
+  },
+  {
+    "id": "bonnet-lift",
+    "speaker": "narrator",
+    "text": "Lift the bonnet to check the oil.",
+    "fa": "برای بررسی روغن، کاپوت را بالا بزنید."
+  },
+  {
+    "id": "command-open-bonnet",
+    "speaker": "narrator",
+    "text": "Open the bonnet.",
+    "fa": "کاپوت را باز کن."
+  },
+  { "id": "word-horn", "speaker": "narrator", "text": "Horn", "fa": "بوق" },
+  { "id": "horn-sound", "speaker": "narrator", "text": "Sound the horn.", "fa": "بوق بزنید." },
+  {
+    "id": "horn-warn",
+    "speaker": "narrator",
+    "text": "Use the horn to warn other drivers.",
+    "fa": "برای هشدار به راننده‌های دیگر از بوق استفاده کنید."
+  },
+  {
+    "id": "find-horn",
+    "speaker": "narrator",
+    "text": "Show me the horn.",
+    "fa": "بوق را به من نشان بده."
+  },
+  {
+    "id": "s01-are-you-here",
+    "speaker": "examiner",
+    "text": "Good morning. Are you here for your practical driving test?",
+    "fa": "صبح بخیر. برای امتحان عملی رانندگی آمده‌اید؟"
+  },
+  {
+    "id": "s06-second-exit",
+    "speaker": "examiner",
+    "text": "At the roundabout, take the second exit.",
+    "fa": "در میدان، از خروجی دوم خارج شوید."
+  }
+]

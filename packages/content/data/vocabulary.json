@@ -1,0 +1,24 @@
+[
+  {
+    "partId": "bonnet",
+    "word": "Bonnet",
+    "ipa": "ˈbɒn.ɪt",
+    "level": "A2",
+    "meaningEn": "The metal cover over the engine of a car.",
+    "meaningFa": "کاپوت",
+    "wordLineId": "word-bonnet",
+    "sentenceLineIds": ["bonnet-open-please", "bonnet-lift"],
+    "commandLineId": "command-open-bonnet"
+  },
+  {
+    "partId": "horn",
+    "word": "Horn",
+    "ipa": "hɔːn",
+    "level": "A2",
+    "meaningEn": "The part you press to make a loud warning sound.",
+    "meaningFa": "بوق",
+    "wordLineId": "word-horn",
+    "sentenceLineIds": ["horn-sound", "horn-warn"],
+    "commandLineId": "horn-sound"
+  }
+]

@@ -1,0 +1,16 @@
+[
+  {
+    "id": "s01-here-for-test",
+    "question": "Good morning. Are you here for your practical driving test?",
+    "modelAnswer": "Yes, I am.",
+    "modelAnswerFa": "بله.",
+    "keyPoints": [
+      {
+        "id": "confirms",
+        "description": "Says they are here for the driving test",
+        "examples": ["Yes, I am.", "That's right, I've got a test at ten."],
+        "required": true
+      }
+    ]
+  }
+]

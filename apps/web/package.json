@@ -1,0 +1,46 @@
+{
+  "name": "@ds/web",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "predev": "node ../../tools/copy-basis.mjs",
+    "prebuild": "node ../../tools/copy-basis.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "dev:phone": "node ../../tools/copy-basis.mjs && vite --mode phone"
+  },
+  "dependencies": {
+    "@ds/content": "workspace:*",
+    "@ds/contracts": "workspace:*",
+    "@ds/scoring": "workspace:*",
+    "@fontsource-variable/estedad": "^5.3.1",
+    "@fontsource-variable/hanken-grotesk": "^5.3.1",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@react-three/xr": "^6.6.32",
+    "@xstate/react": "^6.1.0",
+    "idb-keyval": "^6.3.0",
+    "react": "~19.3.1",
+    "react-dom": "~19.3.1",
+    "react-router": "^8.5.5",
+    "three": "^0.188.0",
+    "xstate": "^5.33.5",
+    "zustand": "^5.1.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.188.0",
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "happy-dom": "^21.0.4",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

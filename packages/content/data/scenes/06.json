@@ -1,0 +1,30 @@
+{
+  "id": "roundabouts",
+  "number": 6,
+  "title": "Roundabouts and junctions",
+  "titleFa": "میدان‌ها و تقاطع‌ها",
+  "setting": "driver-seat",
+  "examiner": "seated",
+  "start": "approach",
+  "nodes": {
+    "approach": {
+      "type": "clip",
+      "clipId": "roundabout-approach",
+      "waitForEnd": false,
+      "next": "which-exit"
+    },
+    "which-exit": {
+      "type": "choose",
+      "lineId": "s06-second-exit",
+      "skill": "directions",
+      "next": "horn",
+      "options": [
+        { "id": "exit-1", "label": "Exit 1", "labelFa": "خروجی ۱", "correct": false },
+        { "id": "exit-2", "label": "Exit 2", "labelFa": "خروجی ۲", "correct": true },
+        { "id": "exit-3", "label": "Exit 3", "labelFa": "خروجی ۳", "correct": false }
+      ]
+    },
+    "horn": { "type": "tap-part", "partIds": ["horn"], "next": "done" },
+    "done": { "type": "end" }
+  }
+}

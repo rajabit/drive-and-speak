@@ -1,0 +1,32 @@
+{
+  "name": "drive-and-speak",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.21.0",
+  "scripts": {
+    "dev": "pnpm --parallel --filter @ds/web --filter @ds/api dev",
+    "dev:phone": "pnpm --filter @ds/web dev:phone",
+    "build": "pnpm --filter @ds/web build",
+    "check": "pnpm run \"/^check:.*/\"",
+    "check:types": "pnpm -r --parallel typecheck",
+    "check:lint": "biome check .",
+    "check:test": "vitest run",
+    "check:content": "tsx tools/validate-content.ts",
+    "check:car": "tsx tools/validate-car.ts apps/web/public/models/car.glb",
+    "format": "biome check --write .",
+    "car:placeholder": "tsx tools/placeholder-car.ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@ds/content": "workspace:*",
+    "@ds/contracts": "workspace:*",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "@types/node": "^26.6.12",
+    "meshoptimizer": "^1.3.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,41 @@
+[
+  {
+    "id": "find-horn",
+    "type": "find-part",
+    "level": "A2",
+    "partId": "horn",
+    "lineId": "find-horn"
+  },
+  {
+    "id": "do-open-bonnet",
+    "type": "command",
+    "level": "A2",
+    "partId": "bonnet",
+    "lineId": "command-open-bonnet"
+  },
+  {
+    "id": "gap-bonnet",
+    "type": "fill-gap",
+    "level": "A2",
+    "partId": "bonnet",
+    "before": "Could you open the ",
+    "after": ", please? I need to check the oil.",
+    "answer": "bonnet",
+    "distractors": ["boot", "bumper"],
+    "fa": "ممکن است لطفاً کاپوت را باز کنید؟ باید روغن را بررسی کنم."
+  },
+  {
+    "id": "say-horn",
+    "type": "pronounce",
+    "level": "A2",
+    "partId": "horn",
+    "lineId": "horn-sound"
+  },
+  {
+    "id": "name-bonnet",
+    "type": "name-part",
+    "level": "A2",
+    "partId": "bonnet",
+    "distractorPartIds": ["boot", "roof"]
+  }
+]

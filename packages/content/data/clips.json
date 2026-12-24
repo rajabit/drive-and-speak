@@ -1,0 +1,18 @@
+[
+  {
+    "id": "car-park",
+    "kind": "still",
+    "placeholder": true,
+    "loop": true,
+    "yawOffset": 0,
+    "description": "Car park outside the test centre"
+  },
+  {
+    "id": "roundabout-approach",
+    "kind": "still",
+    "placeholder": true,
+    "loop": true,
+    "yawOffset": 0,
+    "description": "Approaching a three-exit roundabout, waiting at the give-way line"
+  }
+]

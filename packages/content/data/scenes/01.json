@@ -1,0 +1,15 @@
+{
+  "id": "arriving",
+  "number": 1,
+  "title": "Arriving at the test centre",
+  "titleFa": "ورود به مرکز آزمون",
+  "setting": "outside",
+  "examiner": "standing",
+  "start": "intro",
+  "nodes": {
+    "intro": { "type": "clip", "clipId": "car-park", "waitForEnd": false, "next": "greet" },
+    "greet": { "type": "say", "lineId": "s01-are-you-here", "next": "reply" },
+    "reply": { "type": "speak", "promptId": "s01-here-for-test", "next": "done" },
+    "done": { "type": "end" }
+  }
+}

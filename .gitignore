@@ -1,0 +1,19 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+.cache
+coverage
+playwright-report
+test-results
+# Large or third-party working files; only the finished assets are committed
+assets-src/vendor
+assets-src/**/out
+*.blend1
+media-src
+apps/web/public/basis
+.claude/worktrees
+.claude/settings.local.json

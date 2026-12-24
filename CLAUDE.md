@@ -1,0 +1,42 @@
+# Drive & Speak
+
+Web app that teaches British English to Persian speakers (A2–B2). Learners explore a
+right-hand-drive car (AR on Android, 3D viewer elsewhere), then take a simulated UK driving
+test in 360°. Speech is scored by AI. No accounts: progress stays on the device.
+
+## Commands
+
+- `pnpm dev` – web on http://localhost:5180, API on 127.0.0.1:8790
+- `pnpm dev:phone` – run beside `pnpm dev` to open the app on a phone: https on port 5181, with a
+  self-signed certificate the phone has to accept once
+- Set `WEB_PORT` and `API_PORT` to run a second copy, for example in a git worktree
+- `pnpm check` – types, lint, tests, content and car file. Must pass before a branch is merged.
+- `pnpm format` – fix formatting
+- `pnpm car:placeholder` – rebuild the box car the tests use (`apps/web/src/car/box-car.glb`)
+
+## Map
+
+- `packages/contracts` – part ids, content schemas, API types, learning events. **Shared: only
+  the lead changes it.** If you need a change, say so in your report and work around it.
+- `packages/content/data` – all lesson content as JSON. No lesson text in code.
+- `packages/scoring` – learning events in, report out.
+- `apps/web/src/car` – `CarModel` and `Car` (`use`, `setOpen`, `press`, `setLight`, `highlight`).
+- `apps/web/src/{ui,audio,speech,progress}` – shared building blocks.
+- `apps/web/src/features/*` – one folder per area; features do not import each other.
+- `apps/api` – holds the keys. The browser sends ids, never reference text or grading rules.
+
+## Rules
+
+- Car space: metres, Y up, faces +Z, **driver on the right = negative X**. GLB names use
+  double underscores (`part__bonnet`); see `packages/contracts/src/parts.ts`.
+- British English everywhere in lessons: bonnet, boot, tyre, windscreen, indicator.
+- English lesson text is always `dir="ltr"`, also inside the Persian interface.
+- `WordCard`, `SpeakLine`, `SpeakAnswer`, `CarModel` and `playLine` are shared. Their props are fixed;
+  only the owner changes how they look and work.
+- Text marked `TODO` in the content waits for the lesson writer.
+- Features record what the learner did with `useProgress().record(...)`; they never compute scores.
+- `MODE_RULES` decides what Learning and Test mode show. Do not check the mode name in components.
+- Realistic, textured graphics. No low-poly asset kits.
+- Only CC0 or CC-BY assets with a traceable author. Log each in `docs/asset-licences.md`.
+- Never commit keys. Never store recordings.
+- Comments say why, not what. No code for cases that cannot happen.
