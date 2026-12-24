@@ -49,18 +49,20 @@ function Choices({
   const correct = quiz.type === 'fill-gap' ? quiz.answer : quiz.partId
   const shown = answer.solved || answer.wrong.length > 0
   return (
-    <ul className="grid grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))] gap-2">
+    <ul className="flex flex-wrap gap-2">
       {choices.map((choice) => {
         const isAnswer = shown && choice === correct
         const isWrong = answer.wrong.includes(choice)
         return (
-          <li key={choice} className="grid">
+          // Never narrower than its longest word: a split word cannot be read.
+          <li key={choice} className="grid min-w-fit grow basis-24">
             <Button
               tone="plain"
               disabled={isWrong || (answer.solved && !isAnswer)}
               aria-disabled={answer.solved}
               onClick={() => !answer.solved && onChoose(choice)}
-              className={`flex-col !gap-0 wrap-anywhere ${isAnswer ? '!bg-route !text-white !ring-route' : ''}`}
+              // Struck-out choices stay readable: a line and a word say it, not fading.
+              className={`flex-col !gap-0 !px-3 disabled:!opacity-100 ${isAnswer ? '!bg-route !text-white !ring-route' : isWrong ? '!text-stop line-through !ring-stop' : answer.solved ? '!text-kerb !ring-kerb' : ''}`}
             >
               <span dir="ltr" lang="en-GB">
                 {quiz.type === 'name-part' ? partWord(choice as PartId) : choice}
@@ -121,11 +123,15 @@ export function Round({ round, onDone }: { round: Quiz[]; onDone(results: Result
     record({ type: 'part-chosen', expected: [quiz.partId], chosen, correct, attempt, source })
     if (quiz.type === 'command') {
       record({ type: 'direction-chosen', itemId: quiz.lineId, correct, attempt, source })
-      // Only an order the learner did not read says anything about their listening.
-      if (!answer.revealed && (attempt === 1 || correct))
+      // Only a first try, before any words are shown, says something about their listening.
+      if (!answer.revealed && attempt === 1)
         record({ type: 'listened', itemId: quiz.lineId, correct, attempt, source })
     }
-    if (correct) car.current?.use(chosen)
+    if (correct) {
+      // `use` toggles, and showing the answer may already have lit this part's lamps.
+      for (const light of partSpec(chosen).lights ?? []) car.current?.setLight(light, 'off')
+      car.current?.use(chosen)
+    }
     mark(correct, chosen)
   }
 
@@ -171,7 +177,7 @@ export function Round({ round, onDone }: { round: Quiz[]; onDone(results: Result
   return (
     <main className="flex min-h-0 grow flex-col lg:grid lg:grid-cols-[minmax(24rem,30rem)_1fr] lg:gap-4 lg:px-4 lg:pb-4">
       <div
-        className={`relative flex grow flex-col lg:order-2 lg:min-h-0 ${quiz.type === 'fill-gap' ? 'min-h-[22dvh]' : 'min-h-[34dvh]'}`}
+        className={`relative flex grow flex-col lg:order-2 lg:min-h-0 ${isTapped(quiz) || quiz.type === 'name-part' ? 'min-h-[34dvh]' : 'min-h-[14dvh]'}`}
       >
         <div className="absolute inset-0 touch-none">
           <Stage
@@ -180,7 +186,8 @@ export function Round({ round, onDone }: { round: Quiz[]; onDone(results: Result
             part={quiz.partId}
             aim={quiz.type === 'name-part' || quiz.type === 'pronounce' || glowing}
             highlight={highlight}
-            live={answer.solved}
+            // Indicators keep flashing, so they need drawing for as long as they are picked out.
+            live={answer.solved || (glowing && partSpec(quiz.partId).action === 'light')}
             onPartTap={isTapped(quiz) && !answer.solved ? tap : undefined}
           />
         </div>
@@ -200,10 +207,12 @@ export function Round({ round, onDone }: { round: Quiz[]; onDone(results: Result
         {quiz.type !== 'name-part' && !wordsHidden && (
           <SignPlate>
             {quiz.type === 'fill-gap' ? (
-              <p className="text-2xl leading-relaxed">
+              <p className="text-xl leading-relaxed sm:text-2xl">
                 {quiz.before}
                 {answer.solved ? (
-                  <strong className="border-b-4 border-route text-3xl">{quiz.answer}</strong>
+                  <strong className="border-b-4 border-route text-2xl sm:text-3xl">
+                    {quiz.answer}
+                  </strong>
                 ) : (
                   <span className="inline-block w-24 border-b-4 border-tarmac align-baseline">
                     <span className="sr-only">{t('blank')}</span>
@@ -212,9 +221,12 @@ export function Round({ round, onDone }: { round: Quiz[]; onDone(results: Result
                 {quiz.after}
               </p>
             ) : (
-              <p className="text-2xl leading-snug sm:text-3xl">{line(quiz.lineId).text}</p>
+              <p className="text-xl leading-snug sm:text-3xl">{line(quiz.lineId).text}</p>
             )}
-            {(answer.solved || quiz.type === 'fill-gap' || quiz.type === 'pronounce') && (
+            {/* The Persian of a gap sentence names the missing word, so it waits for a try. */}
+            {(answer.solved ||
+              (quiz.type === 'fill-gap' && missed) ||
+              quiz.type === 'pronounce') && (
               <p lang="fa" dir="rtl" className="mt-2 text-end text-lg font-normal">
                 {quiz.type === 'fill-gap' ? quiz.fa : line(quiz.lineId).fa}
               </p>

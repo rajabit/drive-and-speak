@@ -17,6 +17,24 @@ describe('viewFor', () => {
     expect(tall.position[2]).toBeGreaterThan(wide.position[2])
   })
 
+  it('turns towards the part it has to show, from closer', () => {
+    const part: Point = [0.74, 0.3, 1.25]
+    const view = viewFor('exterior', outside, part, 2)
+    const whole = viewFor('exterior', outside, null, 2)
+    const distance = (v: typeof view) =>
+      Math.hypot(...v.position.map((n, i) => n - (v.target[i] as number)))
+    expect(view.target[2]).toBeGreaterThan(whole.target[2])
+    expect(distance(view)).toBeLessThan(distance(whole))
+  })
+
+  it('leans away from a part at the shoulder', () => {
+    const headRestraint: Point = [-0.37, 1.18, -0.36]
+    const view = viewFor('interior', eye, headRestraint, 1)
+    expect(
+      Math.hypot(...view.position.map((v, i) => v - (headRestraint[i] as number))),
+    ).toBeCloseTo(0.7)
+  })
+
   it('stays in the seat and only turns the head', () => {
     const view = viewFor('interior', eye, [-0.38, 0.4, 0.8], 1)
     expect(view.position).toEqual(eye)

@@ -62,7 +62,16 @@ function Rig({ car, questionId, part, aim, highlight }: Props) {
     invalidate()
   }, [car, camera, part, zone, aim, width, height, invalidate])
 
-  useEffect(() => invalidate(), [highlight, invalidate])
+  // A lamp is all light and no paint, so switching it on is how it gets picked out.
+  useEffect(() => {
+    for (const id of highlight) {
+      const spec = partSpec(id)
+      if (spec.action !== 'light') continue
+      for (const light of spec.lights ?? [])
+        car.current?.setLight(light, light.includes('indicator') ? 'blink' : 'on')
+    }
+    invalidate()
+  }, [car, highlight, invalidate])
 
   const seated = zone === 'interior'
   return (
