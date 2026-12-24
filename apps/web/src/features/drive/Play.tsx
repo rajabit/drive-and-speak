@@ -269,7 +269,7 @@ export function Play({ mode, start, practice, vr, onLeave, onFinished }: Props) 
       </div>
 
       {!inVr && (
-        <div className="absolute inset-x-0 bottom-0 max-h-[60dvh] overflow-y-auto p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:right-auto md:bottom-3 md:left-3 md:max-h-[80dvh] md:w-100">
+        <div className="absolute inset-x-0 bottom-0 flex max-h-[68dvh] flex-col gap-2.5 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:right-auto md:bottom-3 md:left-3 md:max-h-[80dvh] md:w-100">
           {state === 'intro' ? (
             <SignPlate kind="route">
               <h1 className="text-2xl">{scene.title}</h1>

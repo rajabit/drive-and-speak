@@ -150,7 +150,8 @@ export function buildHud(input: HudInput): HudModel {
           }
         : null,
     modelAnswer:
-      prompt && answerShown
+      // With the score, SpeakAnswer shows the model answer itself.
+      prompt && answerShown && !input.answered
         ? {
             text: prompt.modelAnswer,
             fa: prompt.modelAnswerFa,
