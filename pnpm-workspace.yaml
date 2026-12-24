@@ -7,3 +7,7 @@ minimumReleaseAgeExclude:
 # esbuild works without its install script; nothing else asks for one.
 allowBuilds:
   esbuild: false
+  # The voice tool: all three work from the files in their packages; the scripts fetch extras.
+  onnxruntime-node: false
+  protobufjs: false
+  sharp: false
