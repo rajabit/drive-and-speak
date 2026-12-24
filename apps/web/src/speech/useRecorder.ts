@@ -1,51 +1,63 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { type ActiveRecording, recordMicrophone, type Tick } from './microphone'
 
-export type RecorderState = 'idle' | 'asking' | 'recording' | 'blocked'
+export type RecorderState = 'idle' | 'asking' | 'recording'
+export type MicrophoneProblem = 'blocked' | 'no-microphone'
 
-/** Records the microphone. `stop` returns the recording, or null if nothing was captured. */
-export function useRecorder() {
+type Options = {
+  maxSeconds: number
+  /** Gets the recording when the learner stops or time runs out; null if nothing was heard. */
+  onEnd(audio: Blob | null): void
+  onProblem(problem: MicrophoneProblem): void
+}
+
+/** Records the microphone, with a live level and the time left. */
+export function useRecorder(options: Options) {
   const [state, setState] = useState<RecorderState>('idle')
-  const recorder = useRef<MediaRecorder | null>(null)
-  const chunks = useRef<Blob[]>([])
+  const [tick, setTick] = useState<Tick>({ level: 0, secondsLeft: options.maxSeconds })
+  const active = useRef<ActiveRecording | null>(null)
+  /** Goes up when a recording is started or given up, so a late microphone knows it is unwanted. */
+  const turn = useRef(0)
+  const latest = useRef(options)
+  useEffect(() => {
+    latest.current = options
+  })
 
-  const release = useCallback(() => {
-    for (const track of recorder.current?.stream.getTracks() ?? []) track.stop()
-    recorder.current = null
+  const cancel = useCallback(() => {
+    turn.current++
+    active.current?.cancel()
+    active.current = null
+    setState('idle')
   }, [])
-  useEffect(() => release, [release])
+  useEffect(() => cancel, [cancel])
 
   const start = useCallback(async () => {
+    const mine = ++turn.current
+    const { maxSeconds } = latest.current
     setState('asking')
+    setTick({ level: 0, secondsLeft: maxSeconds })
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      const recording = await recordMicrophone({
+        maxSeconds,
+        onTick: setTick,
+        onEnd(audio) {
+          active.current = null
+          setState('idle')
+          latest.current.onEnd(audio)
+        },
       })
-      const next = new MediaRecorder(stream)
-      chunks.current = []
-      next.ondataavailable = (event) => chunks.current.push(event.data)
-      recorder.current = next
-      next.start()
+      if (mine !== turn.current) return recording.cancel()
+      active.current = recording
       setState('recording')
-    } catch {
-      setState('blocked')
+    } catch (error) {
+      if (mine !== turn.current) return
+      setState('idle')
+      const refused = error instanceof DOMException && error.name === 'NotAllowedError'
+      latest.current.onProblem(refused ? 'blocked' : 'no-microphone')
     }
   }, [])
 
-  const stop = useCallback(
-    () =>
-      new Promise<Blob | null>((resolve) => {
-        const active = recorder.current
-        if (!active || active.state === 'inactive') return resolve(null)
-        active.onstop = () => {
-          const audio = new Blob(chunks.current, { type: active.mimeType })
-          release()
-          setState('idle')
-          resolve(audio.size > 0 ? audio : null)
-        }
-        active.stop()
-      }),
-    [release],
-  )
+  const stop = useCallback(() => active.current?.stop(), [])
 
-  return { state, start, stop }
+  return { state, ...tick, start, stop, cancel }
 }
