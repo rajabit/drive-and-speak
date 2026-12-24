@@ -53,7 +53,7 @@ export default defineConfig({
         API_PORT: String(API_PORT),
         VISITOR_DAILY_LIMIT: PLENTY,
         TOTAL_DAILY_LIMIT: PLENTY,
-        SESSIONS_PER_ADDRESS_DAILY: PLENTY,
+        ADDRESS_DAILY_LIMIT: PLENTY,
         LIMITS_FILE: '.cache/e2e-limits.json',
       },
     },

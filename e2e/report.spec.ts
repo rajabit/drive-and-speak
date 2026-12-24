@@ -22,6 +22,7 @@ const events: LearningEvent[] = [
   },
   { ...inTest, type: 'direction-chosen', itemId: 's05-follow-road', correct: true, attempt: 1 },
   { ...inTest, type: 'answered', promptId: 'tell-me-1-a', meaning: 90, clarity: 60 },
+  { ...inTest, type: 'test-finished' },
 ]
 
 async function seed(page: Page, saved: LearningEvent[]) {
@@ -73,6 +74,14 @@ test('the totals are right, and practice does not change the test result @wide',
   await page.getByRole('link', { name: 'Home' }).click()
   await page.getByRole('link', { name: 'See your report' }).click()
   await expectTestResult(page)
+})
+
+test('a test left before the result is neither passed nor failed', async ({ page }) => {
+  await seed(
+    page,
+    events.filter((event) => event.type !== 'test-finished'),
+  )
+  await expect(page.getByRole('heading', { name: 'Your practice so far' })).toBeVisible()
 })
 
 test('practice alone is neither passed nor failed', async ({ page }) => {

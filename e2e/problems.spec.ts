@@ -52,6 +52,7 @@ test.describe('after consent', () => {
   // The API's limits have their own tests; here only what the learner is told.
   for (const [code, status, message] of [
     ['visitor-limit', 429, "You have used all of today's recordings."],
+    ['address-limit', 429, 'People on your internet connection have used all of its recordings'],
     ['daily-budget', 503, 'Scoring is full for everyone today.'],
   ] as const) {
     test(`reaching the limit (${code}) is explained`, async ({ page }) => {
@@ -65,6 +66,20 @@ test.describe('after consent', () => {
       await expect(button(page, 'Speak')).toBeEnabled()
     })
   }
+
+  test('a busy service is tried again without the learner doing anything', async ({ page }) => {
+    let refused = 0
+    await page.route('**/api/speech/**', (route) =>
+      refused++ === 0
+        ? route.fulfill({ status: 503, json: { error: { code: 'busy', message: 'busy' } } })
+        : route.continue(),
+    )
+    await atSpeak(page)
+    await button(page, 'Speak').click()
+    await finishRecording(page)
+    await expect(score(page)).toBeVisible()
+    expect(refused).toBe(2)
+  })
 
   test('the driving test can go on when nothing can be scored', async ({ page }) => {
     await page.route('**/api/speech/**', (route) =>
