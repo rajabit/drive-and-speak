@@ -1,0 +1,14 @@
+# Only what the two images are built from. Keys and working files stay out.
+.git
+.claude
+**/node_modules
+**/dist
+**/.cache
+**/.env
+**/.env.*
+media-src
+assets-src
+docs
+coverage
+test-results
+playwright-report
