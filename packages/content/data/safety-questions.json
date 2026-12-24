@@ -84,7 +84,7 @@
     "kind": "tell-me",
     "number": 9,
     "lineId": "tell-me-9-q",
-    "officialAnswer": "If the steering becomes heavy, the system may not be working properly. Before starting a journey, 2 simple checks can be made.",
+    "officialAnswer": "If the steering becomes heavy, the system may not be working properly. Before starting a journey, 2 simple checks can be made. Gentle pressure on the steering wheel, maintained while the engine is started, should result in a slight but noticeable movement as the system begins to operate. Alternatively turning the steering wheel just after moving off will give an immediate indication that the power assistance is functioning.",
     "promptId": "tell-me-9-a",
     "partIds": ["steering-wheel"],
     "opensBonnet": false
