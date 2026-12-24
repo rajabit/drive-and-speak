@@ -67,6 +67,19 @@ describe('pickPart', () => {
     expect(pickPart(car, camera, beside, view)).toBe('hazard-light-switch')
   })
 
+  it('gives a finger that covers two switches the one the question asked for', () => {
+    const camera = cameraAt(car.anchor('driver-eye'), middleOf('hazard-light-switch'), 80)
+    const beside = tapNear(camera, 'hazard-light-switch', 0, -20)
+    const pick = (wanted: PartId[]) => pickPart(car, camera, beside, view, 200, wanted)
+    const usual = pick([])
+    const other = [...car.eachPart()]
+      .map(([id]) => id)
+      .find((id) => id !== usual && pick([id]) === id)
+    expect(other).toBeDefined()
+    // Asking for something out of reach changes nothing.
+    expect(pick(['boot'])).toBe(usual)
+  })
+
   it('finds the door handle from outside, and the door further away from it', () => {
     const camera = cameraAt(new Vector3(-7, 1, 0), new Vector3(0, 0.8, 0), 40)
     expect(pickPart(car, camera, tapNear(camera, 'door-handle', 6, 10), view)).toBe('door-handle')

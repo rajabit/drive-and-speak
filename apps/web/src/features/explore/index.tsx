@@ -10,6 +10,7 @@ import type { Car } from '../../car/Car'
 import { CarModel } from '../../car/CarModel'
 import { Button } from '../../ui/Button'
 import { LPlate } from '../../ui/LPlate'
+import { useTitle } from '../../ui/useTitle'
 import { ArOverlay, ArProblemNote } from '../../xr/ArOverlay'
 import { useArEngine } from '../../xr/engine'
 import { useAr } from '../../xr/state'
@@ -25,6 +26,7 @@ const VIEWS: View[] = ['outside', 'seat', 'engine']
 const VIEW_OF_ZONE = { exterior: 'outside', interior: 'seat', 'engine-bay': 'engine' } as const
 
 export default function Explore() {
+  useTitle(t('title'))
   const [car, setCar] = useState<Car | null>(null)
   const place = useRef<Group>(null)
   const [picked, setPicked] = useState<PartId | null>(null)
@@ -90,6 +92,7 @@ export default function Explore() {
 
   return (
     <main className="relative h-dvh overflow-hidden bg-overcast">
+      <h1 className="sr-only">{t('title')}</h1>
       <ShowError>
         <Canvas
           camera={{ fov: 40, near: 0.05, far: 120, position: [-3.2, 1.7, 3.6] }}

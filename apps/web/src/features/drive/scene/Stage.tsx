@@ -4,6 +4,7 @@ import { type RefObject, Suspense, useCallback, useEffect, useMemo, useState } f
 import { Box3, Vector3 } from 'three'
 import type { Car } from '../../../car/Car'
 import type { HudModel } from '../hud/useHud'
+import { t } from '../strings'
 import type { VrKit } from '../vr/useVr'
 import { Backdrop } from './Backdrop'
 import { CarOnScene } from './CarOnScene'
@@ -32,6 +33,8 @@ type Props = {
   inUse: readonly PartId[]
   bonnetOpen: boolean
   plate: string | null
+  /** The controls that count as right, to settle a tap that covers several. */
+  wanted: readonly PartId[]
   onReady(): void
   onPart?: ((id: PartId) => void) | undefined
   vr: VrKit | null
@@ -81,6 +84,7 @@ export function Stage(props: Props) {
           inUse={props.inUse}
           bonnetOpen={props.bonnetOpen}
           plate={props.plate}
+          wanted={props.wanted}
           onReady={receiveCar}
           onPart={props.onPart}
         />
@@ -100,6 +104,8 @@ export function Stage(props: Props) {
   return (
     <Canvas
       className="touch-none"
+      role="img"
+      aria-label={t('car')}
       frameloop="demand"
       dpr={[1, playsVideo ? 1.5 : 2]}
       gl={{ stencil: true, powerPreference: 'high-performance' }}

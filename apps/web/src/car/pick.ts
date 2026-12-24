@@ -86,6 +86,8 @@ function isInSight({ id, centre }: Target, car: Car) {
  * The part meant by a tap at `point` (-1 to 1 across the view). What lies exactly
  * under the finger wins if it is small itself, or if the finger is on its middle.
  * Otherwise a small part close by wins, because nobody hits a 5 cm switch exactly.
+ * Of several close by, one of the `wanted` parts wins: controls sit so close together
+ * on a phone that a finger covers two or three, and the learner should not fail by that.
  */
 export function pickPart(
   car: Car,
@@ -93,6 +95,7 @@ export function pickPart(
   point: Vector2,
   view: { width: number; height: number },
   reach = FINGER_PIXELS,
+  wanted: readonly PartId[] = [],
 ): PartId | null {
   raycaster.setFromCamera(point, camera)
   const hit = firstHit(car)
@@ -117,7 +120,8 @@ export function pickPart(
     near.push({ id, rect, distance, centre: box.getCenter(new Vector3()) })
   }
   near.sort((a, b) => a.distance - b.distance)
-  return near.find((target) => isInSight(target, car))?.id ?? under
+  const seen = near.filter((target) => isInSight(target, car))
+  return (seen.find(({ id }) => wanted.includes(id)) ?? seen[0])?.id ?? under
 }
 
 function isWithin(object: Object3D | null, ancestor: Object3D) {

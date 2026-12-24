@@ -27,6 +27,8 @@ export const t = defineStrings({
   chooseAnswer: 'Choose the right answer.',
   correct: 'Correct.',
 
+  panel: 'Instructions and answers',
+  car: 'The car and the road',
   replay: 'Listen again',
   showAnswer: 'Show the answer',
   next: 'Continue',

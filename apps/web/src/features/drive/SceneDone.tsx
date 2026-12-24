@@ -16,9 +16,7 @@ export function SceneDone({ scene, next, onPractise, onAllScenes }: Props) {
     <div className="mx-auto grid min-h-dvh max-w-xl content-center gap-5 px-5 py-6">
       <SignPlate kind="route">
         <h1 className="text-2xl">{scene.title}</h1>
-        <p dir="auto" className="mt-1 font-normal">
-          {t('sceneDone')}
-        </p>
+        <p className="mt-1 font-normal">{t('sceneDone')}</p>
       </SignPlate>
       <div className="grid gap-3">
         {next && <Button onClick={() => onPractise(next)}>{t('nextScene')}</Button>}

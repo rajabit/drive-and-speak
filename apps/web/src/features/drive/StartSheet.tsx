@@ -23,7 +23,10 @@ export function StartSheet({ mode, saved, onResume, onStart, onPractise }: Props
   return (
     <div className="mx-auto grid max-w-xl gap-8 px-5 py-6 text-lg">
       <header className="grid gap-2">
-        <Link to="/" className="w-fit py-2 text-base font-semibold underline underline-offset-4">
+        <Link
+          to="/"
+          className="flex min-h-11 min-w-11 w-fit items-center text-base font-semibold underline underline-offset-4"
+        >
           {t('home')}
         </Link>
         <h1 className="text-3xl font-bold">{t('title')}</h1>

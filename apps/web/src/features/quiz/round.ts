@@ -1,18 +1,10 @@
 import type { LearningEvent, PartId, Quiz } from '@ds/contracts'
 import { PASS_MARK } from '@ds/scoring'
+import { shuffle } from '../../ui/shuffle'
 
 export const ROUND_SIZE = 10
 /** Past this many mistakes a question is not made any more likely. */
 const MISS_CAP = 3
-
-export function shuffle<T>(items: readonly T[], random: () => number = Math.random): T[] {
-  const result = [...items]
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(random() * (i + 1))
-    ;[result[i], result[j]] = [result[j] as T, result[i] as T]
-  }
-  return result
-}
 
 const lineOf = (quiz: Quiz) => ('lineId' in quiz ? quiz.lineId : null)
 

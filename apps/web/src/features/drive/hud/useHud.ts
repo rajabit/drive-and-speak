@@ -1,5 +1,5 @@
 import { line, prompts } from '@ds/content'
-import type { AnswerResult, ModeRules, SceneNode } from '@ds/contracts'
+import type { AnswerResult, ModeRules, PartId, SceneNode } from '@ds/contracts'
 import { useMemo } from 'react'
 import { t } from '../strings'
 
@@ -32,6 +32,8 @@ export type HudModel = {
     onScored(result: AnswerResult): void
   } | null
   modelAnswer: { text: string; plate: string | null } | null
+  /** The controls that count as right, for answering without touching the car. */
+  controls: { key: string; right: readonly PartId[]; use(id: PartId): void } | null
   actions: Action[]
 }
 
@@ -58,9 +60,12 @@ export type HudInput = {
   answerShown: boolean
   answered: boolean
   promptId: string | null
+  /** The controls that count as right, when one has to be used. */
+  parts: readonly PartId[]
   plate: string | null
   send: {
     choose(id: string): void
+    use(id: PartId): void
     scored(result: AnswerResult): void
     showAnswer(): void
     next(): void
@@ -84,6 +89,7 @@ export function useHud(input: HudInput): HudModel {
       input.answerShown,
       input.answered,
       input.promptId,
+      input.parts,
       input.plate,
     ],
   )
@@ -150,6 +156,8 @@ export function buildHud(input: HudInput): HudModel {
             plate: prompt.slot ? input.plate : null,
           }
         : null,
+    controls:
+      state === 'tapping' ? { key: input.stepKey, right: input.parts, use: send.use } : null,
     actions,
   }
 }

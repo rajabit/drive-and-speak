@@ -1,6 +1,7 @@
 import { defineStrings } from '../../ui/strings'
 
 export const t = defineStrings({
+  title: 'Get to know the car',
   back: 'Home',
   car: '3D car',
   loading: 'Getting the car ready…',

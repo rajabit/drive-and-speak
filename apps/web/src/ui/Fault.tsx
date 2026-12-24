@@ -2,6 +2,7 @@ import { Component, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Button, buttonClass } from './Button'
 import { defineStrings } from './strings'
+import { useTitle } from './useTitle'
 
 const t = defineStrings({
   failed: "This page didn't load. Check your internet connection, then try again.",
@@ -31,6 +32,7 @@ export class PageBoundary extends Component<{ children: ReactNode }, { failed: b
 }
 
 export function NoSuchPage() {
+  useTitle(t('missing'))
   return (
     <main className={layout}>
       <p>{t('missing')}</p>

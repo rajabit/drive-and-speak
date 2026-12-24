@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { defineStrings } from './strings'
+import { useTitle } from './useTitle'
 
 const t = defineStrings({ back: 'Home' })
 
 type Props = {
-  title: ReactNode
+  title: string
   /** Sits in the right-hand corner, for example the L-plate. */
   aside?: ReactNode
   children: ReactNode
@@ -14,6 +15,7 @@ type Props = {
 
 /** The frame around a screen: way home and what this screen is. */
 export function Page({ title, aside, children, className = '' }: Props) {
+  useTitle(title)
   return (
     <div className={`flex min-h-dvh flex-col ${className}`}>
       <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2">

@@ -28,6 +28,7 @@ type Props = {
   inUse: readonly PartId[]
   bonnetOpen: boolean
   plate: string | null
+  wanted: readonly PartId[]
   onReady(car: Car): void
   /** Missing when a tap means nothing right now. */
   onPart?: ((id: PartId) => void) | undefined
@@ -43,6 +44,7 @@ export function CarOnScene({
   inUse,
   bonnetOpen,
   plate,
+  wanted,
   onReady,
   onPart,
 }: Props) {
@@ -91,13 +93,14 @@ export function CarOnScene({
   useEffect(() => {
     if (!car || !onPart) return
     const key = (event: KeyboardEvent) => {
-      if (event.key !== 'Enter' || event.target !== document.body) return
-      const id = pickPart(car, camera, MIDDLE, size, MOUSE_PIXELS)
+      const onControl = event.target instanceof Element && event.target.closest('button, a')
+      if (event.key !== 'Enter' || onControl) return
+      const id = pickPart(car, camera, MIDDLE, size, MOUSE_PIXELS, wanted)
       if (id) onPart(id)
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [car, camera, size, onPart])
+  }, [car, camera, size, wanted, onPart])
 
   // `CarModel` reads how far a finger moved, which a headset's ray cannot tell.
   function pointedAt(event: ThreeEvent<MouseEvent>) {
@@ -112,6 +115,7 @@ export function CarOnScene({
         <CarModel
           ref={receive}
           highlight={car ? highlight : NONE}
+          wanted={wanted}
           {...(!inVr && onPart && { onPartTap: onPart })}
         />
       </group>

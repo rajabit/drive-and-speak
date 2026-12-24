@@ -4,6 +4,7 @@ import { useProgress } from '../../progress/store'
 import { buttonClass } from '../../ui/Button'
 import { LPlate } from '../../ui/LPlate'
 import { SignPlate } from '../../ui/SignPlate'
+import { useTitle } from '../../ui/useTitle'
 import { nextStop, type Stop } from './next'
 import { t } from './strings'
 
@@ -40,6 +41,7 @@ function Actions({ stop, onSign }: { stop: Stop; onSign: boolean }) {
 
 /** Three places along one road; the learner's next one is on the sign. */
 export default function Home() {
+  useTitle()
   const { events, loaded } = useProgress()
   const next = nextStop(events)
   const last = events.at(-1)

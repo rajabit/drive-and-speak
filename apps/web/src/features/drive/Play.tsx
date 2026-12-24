@@ -4,6 +4,7 @@ import { useActorRef, useSelector } from '@xstate/react'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useProgress } from '../../progress/store'
 import { Button } from '../../ui/Button'
+import { KeepFocus } from '../../ui/KeepFocus'
 import { LPlate } from '../../ui/LPlate'
 import { SignPlate } from '../../ui/SignPlate'
 import { startGyroscope, useCountdown, usePageHidden } from './browser'
@@ -170,8 +171,10 @@ export function Play({ mode, start, practice, vr, onLeave, onFinished }: Props) 
     answerShown: run.answerShown,
     answered: run.answered,
     promptId,
+    parts: answers,
     plate,
     send: {
+      use: tapPart,
       choose: (optionId) => send({ type: 'CHOSE', optionId }),
       scored: (result) => send({ type: 'ANSWERED', result }),
       showAnswer: () => send({ type: 'SHOW_ANSWER' }),
@@ -223,6 +226,7 @@ export function Play({ mode, start, practice, vr, onLeave, onFinished }: Props) 
           inUse={inUse}
           bonnetOpen={bonnetOpen}
           plate={plate}
+          wanted={answers}
           onReady={carReady}
           onPart={state === 'tapping' ? tapPart : undefined}
           vr={vr}
@@ -264,7 +268,10 @@ export function Play({ mode, start, practice, vr, onLeave, onFinished }: Props) 
       </div>
 
       {!inVr && (
-        <div className="absolute inset-x-0 bottom-0 flex max-h-[68dvh] flex-col gap-2.5 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:right-auto md:bottom-3 md:left-3 md:max-h-[80dvh] md:w-100">
+        <KeepFocus
+          label={t('panel')}
+          className="absolute inset-x-0 bottom-0 flex max-h-[68dvh] flex-col gap-2.5 overflow-y-auto p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:right-auto md:bottom-3 md:left-3 md:max-h-[80dvh] md:w-100"
+        >
           {state === 'intro' ? (
             <SignPlate kind="route">
               <h1 className="text-2xl">{scene.title}</h1>
@@ -273,7 +280,7 @@ export function Play({ mode, start, practice, vr, onLeave, onFinished }: Props) 
           ) : (
             <Hud hud={hud} />
           )}
-        </div>
+        </KeepFocus>
       )}
     </div>
   )

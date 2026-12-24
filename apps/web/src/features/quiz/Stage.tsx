@@ -21,6 +21,8 @@ type Props = {
   /** Turn towards the part. Off while finding it is the question. */
   aim: boolean
   highlight: readonly PartId[]
+  /** The part to tap, to settle a tap that covers several. */
+  wanted: readonly PartId[]
   onPartTap?(id: PartId): void
 }
 
@@ -123,7 +125,12 @@ export default function Stage(props: Props) {
         aria-label={t('carLabel')}
       >
         <Suspense fallback={null}>
-          <CarModel ref={props.car} highlight={props.highlight} onPartTap={props.onPartTap} />
+          <CarModel
+            ref={props.car}
+            highlight={props.highlight}
+            wanted={props.wanted}
+            onPartTap={props.onPartTap}
+          />
           <Rig {...props} />
           <Arrived onReady={onReady} />
         </Suspense>

@@ -38,9 +38,11 @@ const base: HudInput = {
   answerShown: false,
   answered: false,
   promptId: null,
+  parts: [],
   plate: null,
   send: {
     choose: nothing,
+    use: nothing,
     scored: nothing,
     showAnswer: nothing,
     next: nothing,

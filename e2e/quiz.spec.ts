@@ -97,12 +97,6 @@ test('a whole round with one wrong answer ends at the summary @wide', async ({ p
   for (let number = 1; number <= 10; number++) {
     await expect(page.getByText(`${number} of 10`)).toBeVisible()
     const quiz = await current(page)
-    // Cannot be tapped where the app leaves it (see known-bugs.spec.ts): skip it.
-    if (quiz.partId === 'exhaust-pipe' && quiz.type === 'find-part') {
-      notFirstTime++
-      await button(page, 'Skip this question').click()
-      continue
-    }
     let first = true
     if (quiz.type === 'find-part' || quiz.type === 'command') {
       first = await tapAnswer(page, quiz.partId)

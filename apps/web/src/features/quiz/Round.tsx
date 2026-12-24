@@ -7,6 +7,8 @@ import type { Car } from '../../car/Car'
 import { useProgress } from '../../progress/store'
 import { SpeakLine } from '../../speech/SpeakLine'
 import { Button } from '../../ui/Button'
+import { KeepFocus } from '../../ui/KeepFocus'
+import { PartChoice } from '../../ui/PartChoice'
 import { ProgressMarker, type StepState } from '../../ui/ProgressMarker'
 import { SignPlate } from '../../ui/SignPlate'
 import { partWord } from '../../ui/words'
@@ -57,11 +59,11 @@ function Choices({
           <li key={choice} className="grid min-w-fit grow basis-24">
             <Button
               tone="plain"
-              disabled={isWrong || (answer.solved && !isAnswer)}
-              aria-disabled={answer.solved}
-              onClick={() => !answer.solved && onChoose(choice)}
+              // Not `disabled`, which would throw the keyboard out of the list.
+              aria-disabled={isWrong || answer.solved}
+              onClick={() => !isWrong && !answer.solved && onChoose(choice)}
               // Struck-out choices stay readable: a line and a word say it, not fading.
-              className={`flex-col !gap-0 !px-3 disabled:!opacity-100 ${isAnswer ? '!bg-route !text-white !ring-route' : isWrong ? '!text-stop line-through !ring-stop' : answer.solved ? '!text-kerb !ring-kerb' : ''}`}
+              className={`flex-col !gap-0 !px-3 aria-disabled:cursor-default ${isAnswer ? '!bg-route !text-white !ring-route' : isWrong ? '!text-stop line-through !ring-stop' : answer.solved ? '!text-kerb !ring-kerb' : ''}`}
             >
               <span>{quiz.type === 'name-part' ? partWord(choice as PartId) : choice}</span>
               {(isAnswer || isWrong) && (
@@ -102,6 +104,8 @@ export function Round({ round, onDone }: { round: Quiz[]; onDone(results: Result
     (isTapped(quiz) && (missed || answer.solved)) ||
     (quiz.type === 'fill-gap' && answer.solved)
   const highlight = useMemo(() => (glowing ? [quiz.partId] : []), [glowing, quiz])
+
+  const asked = useMemo(() => [quiz.partId], [quiz])
 
   /** Marks a try. `choice` is what to strike out if it was wrong. */
   function mark(correct: boolean, choice: string) {
@@ -182,6 +186,7 @@ export function Round({ round, onDone }: { round: Quiz[]; onDone(results: Result
             part={quiz.partId}
             aim={quiz.type === 'name-part' || quiz.type === 'pronounce' || glowing}
             highlight={highlight}
+            wanted={asked}
             onPartTap={isTapped(quiz) && !answer.solved ? tap : undefined}
           />
         </div>
@@ -194,7 +199,11 @@ export function Round({ round, onDone }: { round: Quiz[]; onDone(results: Result
         )}
       </div>
 
-      <div className="flex shrink-0 flex-col gap-3 px-4 pt-2 lg:order-1 lg:min-h-0 lg:overflow-y-auto lg:px-0 lg:pt-0">
+      <KeepFocus
+        label={t(PROMPTS[quiz.type])}
+        step={quiz.id}
+        className="flex shrink-0 flex-col gap-3 px-4 pt-2 lg:order-1 lg:min-h-0 lg:overflow-y-auto lg:px-0 lg:pt-0"
+      >
         <ProgressMarker current={index + 1} steps={steps} />
         <h2 className="text-lg font-semibold">{t(PROMPTS[quiz.type])}</h2>
 
@@ -230,6 +239,10 @@ export function Round({ round, onDone }: { round: Quiz[]; onDone(results: Result
 
         {choices.length > 0 && (
           <Choices quiz={quiz} choices={choices} answer={answer} onChoose={choose} />
+        )}
+
+        {isTapped(quiz) && !answer.solved && (
+          <PartChoice key={quiz.id} right={asked} onChoose={tap} />
         )}
 
         {quiz.type === 'pronounce' && (
@@ -302,7 +315,7 @@ export function Round({ round, onDone }: { round: Quiz[]; onDone(results: Result
             </button>
           )}
         </div>
-      </div>
+      </KeepFocus>
     </main>
   )
 }

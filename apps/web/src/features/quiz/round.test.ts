@@ -1,7 +1,8 @@
 import type { LearningEvent, PartId, Quiz } from '@ds/contracts'
 import { PART_IDS } from '@ds/contracts'
 import { describe, expect, it } from 'vitest'
-import { choicesFor, pickRound, shuffle } from './round'
+import { shuffle } from '../../ui/shuffle'
+import { choicesFor, pickRound } from './round'
 
 /** A repeatable stand-in for Math.random. */
 function seeded(seed: number) {

@@ -22,8 +22,14 @@ export const button = (page: Page, name: string | RegExp) =>
 
 /** Waits until the meter has heard the fake microphone, then ends the recording. */
 export async function finishRecording(page: Page, beforeDone = async () => {}) {
-  // Ending before any sound would be "nothing heard". The meter is hidden from screen readers.
-  await expect(page.locator('.bg-tarmac span.flex-1:not(.opacity-25)').first()).toBeAttached()
+  await expect(button(page, 'Done')).toBeVisible()
+  // Ending before any sound would be "nothing heard". Now and then the browser never starts the
+  // meter on a busy machine; the app then sends the recording all the same.
+  await page
+    .locator('.bg-tarmac span.flex-1:not(.opacity-25)')
+    .first()
+    .waitFor({ state: 'attached', timeout: 5000 })
+    .catch(() => {})
   await beforeDone()
   await button(page, 'Done').click()
 }

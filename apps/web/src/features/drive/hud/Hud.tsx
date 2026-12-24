@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useRef } from 'react'
 import { SpeakAnswer } from '../../../speech/SpeakAnswer'
 import { Button } from '../../../ui/Button'
+import { PartChoice } from '../../../ui/PartChoice'
 import { SignPlate } from '../../../ui/SignPlate'
 import type { Choice, HudModel, Notice } from './useHud'
 
@@ -20,18 +21,21 @@ function NoticeLine({ notice }: { notice: Notice }) {
 }
 
 const CHOICE = {
-  open: 'bg-route text-white outline-white enabled:hover:bg-route-deep',
+  open: 'bg-route text-white outline-white not-aria-disabled:hover:bg-route-deep',
   wrong: 'bg-stop text-white outline-white',
   answer: 'bg-route text-number outline-number',
 }
 
 /** One way to go, drawn like a direction sign. */
-function ChoiceSign({ choice, ...button }: { choice: Choice; disabled: boolean; onClick(): void }) {
+function ChoiceSign(props: { choice: Choice; disabled: boolean; onClick(): void }) {
+  const { choice, disabled, onClick } = props
   return (
     <button
       type="button"
-      className={`flex min-h-16 flex-col items-center justify-center rounded-plate px-2.5 py-2.5 text-center text-base leading-tight font-semibold outline-2 -outline-offset-5 disabled:opacity-70 ${CHOICE[choice.state]}`}
-      {...button}
+      // Not `disabled`, which would throw the keyboard out while "Incorrect" is said.
+      aria-disabled={disabled}
+      onClick={() => !disabled && onClick()}
+      className={`flex min-h-16 flex-col items-center justify-center rounded-plate px-2.5 py-2.5 text-center text-base leading-tight font-semibold outline-2 -outline-offset-5 aria-disabled:opacity-70 ${CHOICE[choice.state]}`}
     >
       {choice.arrow && (
         <span aria-hidden="true" className="text-2xl leading-none">
@@ -69,10 +73,11 @@ function KeepInView({ children }: { children: ReactNode }) {
 
 /** Everything that sits on top of the road on a page. The buttons stay put when the rest scrolls. */
 export function Hud({ hud }: { hud: HudModel }) {
-  const { sign, notice, choices, speech, modelAnswer, actions } = hud
+  const { sign, notice, choices, speech, modelAnswer, controls, actions } = hud
   return (
     <>
-      <div className="grid min-h-0 gap-2.5 overflow-y-auto">
+      {/* Large text can fill the panel with buttons. This much is always left for the words. */}
+      <div className="grid min-h-24 content-end-safe gap-2.5 overflow-y-auto">
         <div aria-live="polite" className="grid gap-2.5">
           {sign && (
             <SignPlate kind={sign.fromSatNav ? 'motorway' : 'local'}>
@@ -94,7 +99,7 @@ export function Hud({ hud }: { hud: HudModel }) {
           {notice && <NoticeLine notice={notice} />}
         </div>
         {choices.length > 0 && (
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,5.5rem),1fr))] gap-2">
             {choices.map((choice) => (
               <ChoiceSign
                 key={choice.id}
@@ -104,6 +109,9 @@ export function Hud({ hud }: { hud: HudModel }) {
               />
             ))}
           </div>
+        )}
+        {controls && (
+          <PartChoice key={controls.key} right={controls.right} onChoose={controls.use} />
         )}
         {speech && (
           <KeepInView key={speech.key}>

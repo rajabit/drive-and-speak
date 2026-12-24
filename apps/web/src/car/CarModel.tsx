@@ -23,13 +23,21 @@ function textureLoader(renderer: WebGLRenderer) {
 type Props = Omit<ComponentProps<'group'>, 'ref'> & {
   ref?: Ref<Car>
   highlight?: readonly PartId[]
+  /** The parts a question asks for. They win when a finger covers several small ones. */
+  wanted?: readonly PartId[]
   onPartTap?(id: PartId): void
 }
 
 const NOTHING: readonly PartId[] = []
 
 /** Suspends while the car loads. The ref gives lessons the `Car` to act on. */
-export function CarModel({ ref, highlight = NOTHING, onPartTap, ...group }: Props) {
+export function CarModel({
+  ref,
+  highlight = NOTHING,
+  wanted = NOTHING,
+  onPartTap,
+  ...group
+}: Props) {
   const renderer = useThree((state) => state.gl)
   const invalidate = useThree((state) => state.invalidate)
   const size = useThree((state) => state.size)
@@ -66,6 +74,7 @@ export function CarModel({ ref, highlight = NOTHING, onPartTap, ...group }: Prop
       event.pointer,
       size,
       mouse ? MOUSE_PIXELS : FINGER_PIXELS,
+      wanted,
     )
     if (id) onPartTap?.(id)
   }
