@@ -7,9 +7,11 @@
     "dev": "pnpm --parallel --filter @ds/web --filter @ds/api dev",
     "dev:phone": "pnpm --filter @ds/web dev:phone",
     "build": "pnpm --filter @ds/web build",
+    "e2e": "playwright test -c e2e/playwright.config.ts",
     "check": "pnpm run \"/^check:.*/\"",
     "check:types": "pnpm -r --parallel typecheck",
     "check:tools": "tsc --noEmit -p tools",
+    "check:e2e": "tsc --noEmit -p e2e",
     "check:lint": "biome check .",
     "check:test": "vitest run",
     "check:content": "tsx tools/validate-content.ts",
@@ -18,6 +20,7 @@
     "car:placeholder": "tsx tools/placeholder-car.ts"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@biomejs/biome": "^2.6.12",
     "@ds/content": "workspace:*",
     "@ds/contracts": "workspace:*",
@@ -25,6 +28,7 @@
     "@gltf-transform/extensions": "^4.5.1",
     "@gltf-transform/functions": "^4.5.1",
     "@huggingface/transformers": "3.8.1",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "kokoro-js": "^1.2.1",
     "meshoptimizer": "^1.3.0",
