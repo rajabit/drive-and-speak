@@ -144,7 +144,7 @@
     "kind": "show-me",
     "number": 1,
     "lineId": "show-me-1-q",
-    "partIds": ["rear-window", "rear-wiper"],
+    "partIds": ["wiper-stalk"],
     "opensBonnet": false
   },
   {
@@ -152,7 +152,7 @@
     "kind": "show-me",
     "number": 2,
     "lineId": "show-me-2-q",
-    "partIds": ["windscreen", "windscreen-wiper"],
+    "partIds": ["wiper-stalk"],
     "opensBonnet": false
   },
   {
@@ -160,7 +160,7 @@
     "kind": "show-me",
     "number": 3,
     "lineId": "show-me-3-q",
-    "partIds": ["headlight-switch", "headlight"],
+    "partIds": ["headlight-switch"],
     "opensBonnet": false
   },
   {
@@ -192,7 +192,7 @@
     "kind": "show-me",
     "number": 7,
     "lineId": "show-me-7-q",
-    "partIds": ["side-window", "window-switch"],
+    "partIds": ["window-switch"],
     "opensBonnet": false
   }
 ]
