@@ -11,9 +11,11 @@ import { CarModel } from '../../car/CarModel'
 import { Button } from '../../ui/Button'
 import { LPlate } from '../../ui/LPlate'
 import { useTitle } from '../../ui/useTitle'
+import { ArHelp } from '../../xr/ArHelp'
 import { ArOverlay, ArProblemNote } from '../../xr/ArOverlay'
 import { useArEngine } from '../../xr/engine'
 import { useAr } from '../../xr/state'
+import { useArSupport } from '../../xr/support'
 import { CameraRig, type Shot, type View } from './CameraRig'
 import { PartCard } from './PartCard'
 import { PartsList } from './PartsList'
@@ -38,6 +40,9 @@ export default function Explore() {
   const arFails = useAr((state) => state.problem === 'unsupported')
 
   const [params] = useSearchParams()
+  const support = useArSupport()
+  /** Open at once for a learner who came here for AR. */
+  const [arHelp, setArHelp] = useState(params.has('ar'))
   /** The part a link from the report wants to see. Shown once, as soon as the car is there. */
   const asked = useRef(params.get('part') as PartId | null)
 
@@ -139,6 +144,14 @@ export default function Explore() {
         </div>
         <PartsList opener={partsButton} onChoose={chooseFromList} />
         {car && engine && !arFails && <Button onClick={engine.start}>{t('startAr')}</Button>}
+        {!engine && support && support !== 'ready' && (
+          <>
+            <Button aria-expanded={arHelp} onClick={() => setArHelp(!arHelp)}>
+              {t('startAr')}
+            </Button>
+            {arHelp && <ArHelp support={support} onClose={() => setArHelp(false)} />}
+          </>
+        )}
         <ArProblemNote />
       </header>
 

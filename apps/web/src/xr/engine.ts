@@ -2,6 +2,7 @@ import type { PartId } from '@ds/contracts'
 import { type ComponentType, type RefObject, useEffect, useState } from 'react'
 import type { Group } from 'three'
 import type { Car } from '../car/Car'
+import { isAndroidPhone } from './support'
 
 export type ArSceneProps = {
   car: Car
@@ -33,10 +34,6 @@ export type ArEngine = {
  */
 const emulated = () => import.meta.env.DEV && new URLSearchParams(location.search).has('emulate-ar')
 
-/** Headsets have WebXR too, but no way to show the word card over the camera picture. */
-const isAndroidPhone = () =>
-  /Android/.test(navigator.userAgent) && !/OculusBrowser|Quest| VR /.test(navigator.userAgent)
-
 let search: Promise<ArEngine | null> | undefined
 
 /**
@@ -48,7 +45,7 @@ let search: Promise<ArEngine | null> | undefined
 async function findArEngine(): Promise<ArEngine | null> {
   const supported =
     emulated() ||
-    (isAndroidPhone() &&
+    (isAndroidPhone(navigator.userAgent) &&
       (await navigator.xr?.isSessionSupported('immersive-ar').catch(() => false)))
   if (!supported) return null
   const { createWebXrEngine } = await import('./webxr')

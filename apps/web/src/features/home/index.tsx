@@ -55,6 +55,20 @@ export default function Home() {
       </header>
 
       <main className="mt-5 flex grow flex-col">
+        <section aria-label={t('xr')} className="mb-3 grid gap-2 sm:grid-cols-2">
+          {(['ar', 'vr'] as const).map((kind) => (
+            <Link
+              key={kind}
+              to={kind === 'ar' ? '/explore?ar' : '/drive?mode=learning'}
+              className={`${buttonClass('plain')} !justify-start !text-start`}
+            >
+              <span className="grid">
+                {t(kind)}
+                <span className="text-sm font-normal">{t(`${kind}Note`)}</span>
+              </span>
+            </Link>
+          ))}
+        </section>
         {/* Held back until saved progress is read, so the sign does not jump. */}
         <ol className={`relative ${loaded ? '' : 'invisible'}`}>
           {STOPS.map((stop) => {

@@ -10,13 +10,15 @@ type Props = {
   /** The mode chosen on the home screen, or null to offer both. */
   mode: DriveMode | null
   saved: SavedRun | null
+  /** This device has a headset, or can go into one. */
+  hasVr: boolean
   onResume(): void
   onStart(mode: DriveMode): void
   onPractise(scene: Scene): void
 }
 
 /** Before the test: what it is, how to take it, and where the learner stopped last time. */
-export function StartSheet({ mode, saved, onResume, onStart, onPractise }: Props) {
+export function StartSheet({ mode, saved, hasVr, onResume, onStart, onPractise }: Props) {
   const savedScene =
     saved && scenes.find(({ id }) => id === saved.run.sceneIds[saved.run.sceneIndex])
 
@@ -31,6 +33,10 @@ export function StartSheet({ mode, saved, onResume, onStart, onPractise }: Props
         </Link>
         <h1 className="text-3xl font-bold">{t('title')}</h1>
         <p>{t('intro')}</p>
+        <div className="rounded-plate bg-paint p-4 text-base">
+          <h2 className="font-bold">{t('vrTitle')}</h2>
+          <p>{t(hasVr ? 'vrReady' : 'vrElsewhere')}</p>
+        </div>
       </header>
 
       {savedScene && (

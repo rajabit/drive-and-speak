@@ -54,6 +54,8 @@ describe('needsHelp', () => {
   it('is for small and thin parts only', () => {
     expect(needsHelp(rect(12, 12), 44)).toBe(true)
     expect(needsHelp(rect(100, 4), 44)).toBe(true)
+    // The dipstick on a phone.
+    expect(needsHelp(rect(16, 64), 44)).toBe(true)
     expect(needsHelp(rect(60, 50), 44)).toBe(false)
     expect(needsHelp(rect(300, 4), 44)).toBe(false)
   })

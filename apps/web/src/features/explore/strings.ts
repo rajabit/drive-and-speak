@@ -18,5 +18,5 @@ export const t = defineStrings({
   'engine-bay': 'Under the bonnet',
   close: 'Close',
   soon: 'The lesson for this word is coming soon.',
-  startAr: 'See it in your room',
+  startAr: 'See it in your room (AR)',
 })

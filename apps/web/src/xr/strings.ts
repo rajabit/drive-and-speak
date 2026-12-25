@@ -1,6 +1,16 @@
 import { defineStrings } from '../ui/strings'
 
 export const t = defineStrings({
+  'use-chrome':
+    'This browser cannot show the car in your room. Open this page in Chrome on this phone:',
+  'no-ar-service':
+    'To see the car in your room, this phone needs "Google Play Services for AR". Install or update it from the Play Store, then open this page again. Some phones cannot use it.',
+  iphone:
+    'iPhones and iPads cannot show the car in your room from a web page. Use an Android phone with Chrome for that. You can turn the car and explore it here.',
+  'needs-phone':
+    'To see the car in your room, open this page in Chrome on an Android phone. You can turn the car and explore it here.',
+  openChrome: 'Open in Chrome',
+  stay: 'Stay here',
   exit: 'Exit',
   size: 'Size of the car',
   real: 'Real size',

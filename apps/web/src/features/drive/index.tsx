@@ -92,6 +92,7 @@ export default function Drive() {
   return (
     <main>
       <StartSheet
+        hasVr={vr !== null}
         mode={wanted === 'test' || wanted === 'learning' ? wanted : null}
         saved={saved}
         onResume={() => saved && setScreen(play(saved.mode, saved.run))}

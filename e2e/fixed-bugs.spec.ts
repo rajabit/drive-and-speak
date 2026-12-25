@@ -59,3 +59,23 @@ test('the exhaust pipe is in sight once the practice round shows it', async ({ p
   await viewSettled(page)
   expect(await spotOf(page, 'exhaust-pipe')).not.toBeNull()
 })
+
+test('the dipstick can be tapped, though its lower half is hidden', async ({ page }) => {
+  test.setTimeout(90_000)
+  await page.goto('/quiz')
+  const wanted = page.getByText('Show me the dipstick.')
+  while (!(await wanted.isVisible())) {
+    const again = button(page, 'Another round')
+    if (await again.isVisible()) await again.click()
+    else await button(page, 'Skip this question').click()
+  }
+  await carArrived(page)
+  await viewSettled(page)
+  const bonnet = await spotOf(page, 'bonnet')
+  if (bonnet) await tapAt(page, bonnet)
+  await expect(page.getByText('Now tap the highlighted part.')).toBeVisible()
+  await viewSettled(page)
+  const dipstick = await spotOf(page, 'dipstick')
+  if (dipstick) await tapAt(page, dipstick)
+  await expect(page.getByText("That's right.")).toBeVisible()
+})

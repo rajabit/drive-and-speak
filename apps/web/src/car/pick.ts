@@ -7,13 +7,13 @@ export const FINGER_PIXELS = 44
 export const MOUSE_PIXELS = 16
 
 type Rect = { left: number; right: number; top: number; bottom: number }
-type Target = { id: PartId; rect: Rect; centre: Vector3 }
+type Target = { id: PartId; rect: Rect; box: Box3 }
 
 const size = (rect: Rect) => Math.max(rect.right - rect.left, rect.bottom - rect.top)
 
 /** Too small to hit, or too thin, such as a wiper. Anything larger is tapped directly. */
 export function needsHelp(rect: Rect, reach: number) {
-  const thin = Math.min(rect.right - rect.left, rect.bottom - rect.top) < reach / 4
+  const thin = Math.min(rect.right - rect.left, rect.bottom - rect.top) < reach / 2
   return size(rect) < reach || (thin && size(rect) < reach * 3)
 }
 
@@ -72,14 +72,27 @@ function screenRect(object: Object3D, camera: Camera, width: number, height: num
   return rect
 }
 
-/** Nothing solid stands between the camera and the middle of the target. */
-function isInSight({ id, centre }: Target, car: Car) {
+const extent = new Vector3()
+const sample = new Vector3()
+
+/**
+ * Nothing solid stands between the camera and the middle of the target, or one of its ends:
+ * only the top of the dipstick shows above the edge of the engine bay.
+ */
+function isInSight({ id, box }: Target, car: Car) {
   eye.copy(raycaster.ray.origin)
-  towards.subVectors(centre, eye)
-  const distance = towards.length()
-  raycaster.set(eye, towards.normalize())
-  const hit = firstHit(car)
-  return !hit || partOf(hit.object) === id || hit.distance > distance
+  box.getSize(extent)
+  const longest = Math.max(extent.x, extent.y, extent.z)
+  const axis = longest === extent.y ? 'y' : longest === extent.x ? 'x' : 'z'
+  return [0, 0.4, -0.4].some((along) => {
+    box.getCenter(sample)
+    sample[axis] += along * longest
+    towards.subVectors(sample, eye)
+    const distance = towards.length()
+    raycaster.set(eye, towards.normalize())
+    const hit = firstHit(car)
+    return !hit || partOf(hit.object) === id || hit.distance > distance
+  })
 }
 
 /**
@@ -118,7 +131,7 @@ export function pickPart(
     if (!rect || !needsHelp(rect, reach)) continue
     const distance = distanceIfReached(rect, x, y, reach)
     if (distance === null || distance > fromMiddle) continue
-    near.push({ id, rect, distance, centre: box.getCenter(new Vector3()) })
+    near.push({ id, rect, distance, box: box.clone() })
   }
   near.sort((a, b) => a.distance - b.distance)
   const seen = near.filter((target) => isInSight(target, car))
