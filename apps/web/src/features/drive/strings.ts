@@ -7,6 +7,8 @@ export const t = defineStrings({
     'Ten scenes from a British practical driving test. Listen, answer in English and choose the right way.',
   vrTitle: 'VR',
   vrReady: 'This device can show the test in VR. Start a scene, then press "Enter VR".',
+  vrPhone:
+    'Start a scene, press "Enter VR" and put your phone in a VR holder, such as Google Cardboard. A headset such as Meta Quest works too. With no holder, look around by dragging, or by turning your phone.',
   vrElsewhere:
     'To sit inside the car in VR, open this page in the browser of a VR headset, such as Meta Quest. Here you can look around by dragging, or by turning your phone.',
   resume: 'Carry on',

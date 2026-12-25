@@ -3,6 +3,7 @@ import type { DriveMode, Scene } from '@ds/contracts'
 import { Link } from 'react-router'
 import { Button } from '../../ui/Button'
 import { LPlate } from '../../ui/LPlate'
+import { isAndroidPhone } from '../../xr/support'
 import type { SavedRun } from './saved'
 import { t } from './strings'
 
@@ -35,7 +36,11 @@ export function StartSheet({ mode, saved, hasVr, onResume, onStart, onPractise }
         <p>{t('intro')}</p>
         <div className="rounded-plate bg-paint p-4 text-base">
           <h2 className="font-bold">{t('vrTitle')}</h2>
-          <p>{t(hasVr ? 'vrReady' : 'vrElsewhere')}</p>
+          <p>
+            {t(
+              !hasVr ? 'vrElsewhere' : isAndroidPhone(navigator.userAgent) ? 'vrPhone' : 'vrReady',
+            )}
+          </p>
         </div>
       </header>
 

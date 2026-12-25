@@ -82,9 +82,15 @@ function useAdvice() {
   return 'placed'
 }
 
-/** Says in the ordinary viewer why AR did not start or stopped. */
+/** Says in the ordinary viewer what AR is waiting for, or why it did not start or stopped. */
 export function ArProblemNote() {
-  const problem = useAr((state) => state.problem)
+  const { phase, problem } = useAr()
+  if (phase === 'starting')
+    return (
+      <p role="status" className="basis-full rounded-plate bg-paint px-4 py-3">
+        {t('opening')}
+      </p>
+    )
   if (!problem) return null
   return (
     <p role="alert" className="basis-full rounded-plate bg-paint px-4 py-3">

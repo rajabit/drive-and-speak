@@ -36,8 +36,8 @@ export default function Explore() {
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const { inset, dock, card } = useInset(useMediaQuery('(orientation: landscape)'))
   const engine = useArEngine()
-  const inAr = useAr((state) => state.phase !== 'off')
-  const arFails = useAr((state) => state.problem === 'unsupported')
+  // While it starts, the browser may still be asking things, with this page behind its questions.
+  const inAr = useAr((state) => state.phase !== 'off' && state.phase !== 'starting')
 
   const [params] = useSearchParams()
   const support = useArSupport()
@@ -143,7 +143,7 @@ export default function Explore() {
           <LPlate />
         </div>
         <PartsList opener={partsButton} onChoose={chooseFromList} />
-        {car && engine && !arFails && <Button onClick={engine.start}>{t('startAr')}</Button>}
+        {car && engine && <Button onClick={engine.start}>{t('startAr')}</Button>}
         {!engine && support && support !== 'ready' && (
           <>
             <Button aria-expanded={arHelp} onClick={() => setArHelp(!arHelp)}>

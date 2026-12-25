@@ -26,7 +26,11 @@ export const t = defineStrings({
   lost: 'Your phone has lost its place. Slowly point it back to where you put the car.',
   refused:
     'To see the car in your room, allow the camera and augmented reality for this site in your browser settings.',
-  unsupported: 'This phone cannot show the car in your room. You can turn it and explore it here.',
+  // The browser said it could, so what is missing is Google's AR service.
+  unsupported:
+    'AR did not start. Your phone needs "Google Play Services for AR". Tap the button again and choose Install, or install it from the Play Store.',
+  opening:
+    'Answer the questions from your browser: allow the camera, and install "Google Play Services for AR" if it asks.',
   interrupted: 'The room view was closed. Open it again to carry on.',
   failed: 'The room view did not open. Try again.',
 })
