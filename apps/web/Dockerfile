@@ -20,10 +20,11 @@ FROM nginx:stable-alpine
 # Runs as the nginx user with a read-only disk: everything it writes goes to /tmp.
 RUN sed -i -e '/^user /d' -e 's#^pid .*#pid /tmp/nginx.pid;#' /etc/nginx/nginx.conf
 COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
+COPY apps/web/start.sh /start.sh
 COPY --from=build /app/apps/web/dist /usr/share/nginx/html
 USER nginx
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --start-interval=1s \
   CMD wget -q -O /dev/null http://127.0.0.1:8080/ || exit 1
 # Skips the image's start-up scripts, which want to edit the configuration.
-ENTRYPOINT ["nginx", "-g", "daemon off;"]
+ENTRYPOINT ["sh", "/start.sh"]
