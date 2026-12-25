@@ -26,9 +26,10 @@ export const t = defineStrings({
   lost: 'Your phone has lost its place. Slowly point it back to where you put the car.',
   refused:
     'To see the car in your room, allow the camera and augmented reality for this site in your browser settings.',
-  // The browser said it could, so what is missing is Google's AR service.
+  // Chrome gives the same error when Google's AR service is missing, when it was installed while Chrome
+  // was open, and when the service cannot use the camera.
   unsupported:
-    'AR did not start. Your phone needs "Google Play Services for AR". Tap the button again and choose Install, or install it from the Play Store.',
+    'AR did not start. Your phone needs "Google Play Services for AR". Install it from the Play Store if you do not have it. If you have it, close Chrome fully and open this page again. Some phones cannot use AR.',
   opening:
     'Answer the questions from your browser: allow the camera, and install "Google Play Services for AR" if it asks.',
   interrupted: 'The room view was closed. Open it again to carry on.',
