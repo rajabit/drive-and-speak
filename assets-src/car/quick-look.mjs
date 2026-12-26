@@ -1,10 +1,11 @@
 /**
  * Turns the finished car.glb into car.usdz, which iPhones and iPads show in the room with Apple's
- * viewer (AR Quick Look). That viewer cannot run our lessons, so the car stands still in one piece per
- * material. It ignores vertex colours; ours are a few flat ones, so each becomes its own material.
+ * viewer (AR Quick Look). That viewer cannot run our lessons, but it can move a part and play a recording
+ * when the part is tapped: the parts in `OPENING` do. The rest stands still in one piece per material.
+ * It ignores vertex colours; ours are a few flat ones, so each becomes its own material.
  */
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { NodeIO } from '@gltf-transform/core'
@@ -13,9 +14,8 @@ import { MeshoptDecoder } from 'meshoptimizer'
 
 const root = join(import.meta.dirname, '../..')
 const sharp = createRequire(join(root, 'node_modules/.pnpm/node_modules/'))('sharp')
-const models = join(root, 'apps/web/public/models')
-const source = process.argv[2] ?? join(models, 'car.glb')
-const target = process.argv[3] ?? join(models, 'car.usdz')
+const source = process.argv[2] ?? join(root, 'apps/web/public/models/car.glb')
+const target = process.argv[3] ?? join(root, 'apps/web/src/xr/car.usdz')
 const work = join(import.meta.dirname, 'out/quick-look')
 rmSync(work, { recursive: true, force: true })
 mkdirSync(work, { recursive: true })
@@ -26,8 +26,38 @@ const io = new NodeIO()
   .registerDependencies({ 'meshopt.decoder': MeshoptDecoder })
 const gltf = (await io.read(source)).getRoot()
 
+// ------------------------------------------------------------------ parts that open
+/** Parts that say their name and open when tapped. */
+const OPENING = ['door', 'bonnet', 'boot']
+/** The viewer has no "tap again to close", so a part closes by itself. Long enough to look inside. */
+const STAYS_OPEN_SECONDS = 4
+const words = JSON.parse(readFileSync(join(root, 'packages/content/data/vocabulary.json'), 'utf8'))
+/** By node: its name in USD, its word's recording, and how far and how fast it opens. */
+const movers = new Map()
+for (const part of OPENING) {
+  const { wordLineId } = words.find((word) => word.partId === part)
+  const clip = gltf.listAnimations().find((a) => a.getName() === `action__${part}`)
+  for (const channel of clip.listChannels()) {
+    const node = channel.getTargetNode()
+    if (channel.getTargetPath() !== 'rotation' || node.getParentNode())
+      throw new Error(`${node.getName()} does more than turn on its own hinge`)
+    const times = channel.getSampler().getInput()
+    const turns = channel.getSampler().getOutput()
+    movers.set(node, {
+      name: node.getName().replace('part__', '').replace(/\W|__/g, '_'),
+      sound: `${wordLineId}.mp3`,
+      hinge: node.getTranslation(),
+      open: turns.getElement(turns.getCount() - 1, []),
+      seconds: times.getScalar(times.getCount() - 1),
+    })
+  }
+}
+function moverOf(node) {
+  for (let n = node; n; n = n.getParentNode()) if (movers.has(n)) return movers.get(n)
+}
+
 // ------------------------------------------------------------------ geometry
-/** Everything of one material and one vertex colour. */
+/** Everything of one material and one vertex colour, apart for each part that opens. */
 const pieces = new Map()
 for (const node of gltf.listNodes())
   for (const primitive of node.getMesh()?.listPrimitives() ?? []) add(primitive, node)
@@ -38,6 +68,9 @@ function add(primitive, node) {
   if (sx < 0 || Math.abs(sx - sy) > 1e-3 * sx || Math.abs(sx - sz) > 1e-3 * sx)
     throw new Error(`${node.getName()} is mirrored or stretched: its normals would be wrong`)
   const material = primitive.getMaterial()
+  const mover = moverOf(node)
+  // A part that opens turns about its hinge, so its points count from there.
+  const [hx, hy, hz] = mover?.hinge ?? [0, 0, 0]
   const read = (name) => primitive.getAttribute(name)
   const [position, normal, colour] = ['POSITION', 'NORMAL', 'COLOR_0'].map(read)
   const [uv0, uv1, uv2] = [0, 1, 2].map((set) => read(`TEXCOORD_${set}`))
@@ -51,9 +84,20 @@ function add(primitive, node) {
     const tint = corners
       .map(colourAt)
       .reduce((dark, c) => (c[0] + c[1] + c[2] < dark[0] + dark[1] + dark[2] ? c : dark))
-    const key = `${material.getName()} ${tint.map((c) => c.toFixed(3))}`
+    const look = `${material.getName()} ${tint.map((c) => c.toFixed(3))}`
+    const key = `${mover?.name} ${look}`
     if (!pieces.has(key))
-      pieces.set(key, { material, tint, points: [], normals: [], st: [], st1: [], corners: [] })
+      pieces.set(key, {
+        mover,
+        look,
+        material,
+        tint,
+        points: [],
+        normals: [],
+        st: [],
+        st1: [],
+        corners: [],
+      })
     const piece = pieces.get(key)
     // Coloured plastic takes its colour from the vertices and only its grain from a picture.
     const uv = isPlastic(piece) ? uv2 : uv0
@@ -63,7 +107,8 @@ function add(primitive, node) {
       if (!seen.has(id)) {
         seen.set(id, piece.points.length)
         const [x, y, z] = position.getElement(v, [])
-        piece.points.push([0, 1, 2].map((r) => m[r] * x + m[r + 4] * y + m[r + 8] * z + m[r + 12]))
+        const at = [0, 1, 2].map((r) => m[r] * x + m[r + 4] * y + m[r + 8] * z + m[r + 12])
+        piece.points.push([at[0] - hx, at[1] - hy, at[2] - hz])
         const [a, b, c] = normal.getElement(v, [])
         const turned = [0, 1, 2].map((r) => m[r] * a + m[r + 4] * b + m[r + 8] * c)
         const length = Math.hypot(...turned) || 1
@@ -130,9 +175,12 @@ const number = (n) => String(Number(n.toFixed(5)))
 const tuple = (list) => `(${list.map(number).join(', ')})`
 const tuples = (list) => `[${list.map(tuple).join(', ')}]`
 
-async function describe(piece, name) {
+/** Where everything is. The viewer looks for tap actions in the scene of a scene library. */
+const SCENE = '/Root/Scenes/Scene'
+
+async function describeMaterial(piece, name) {
   const { material, tint } = piece
-  const path = `/Car/Materials/${name}`
+  const path = `${SCENE}/Materials/${name}`
   const nodes = []
   const inputs = []
   const reader = (set) => {
@@ -226,14 +274,10 @@ async function describe(piece, name) {
   if (material.getAlphaMode() === 'BLEND')
     inputs.push(`float inputs:opacity = ${number(tint[3] ?? 1)}`)
 
-  const box = [Math.min, Math.max].map((pick) =>
-    [0, 1, 2].map((k) => piece.points.reduce((best, p) => pick(best, p[k]), piece.points[0][k])),
-  )
-  const coordinates = ['st', 'st1']
-    .filter((set) => nodes.some((n) => n.id === `read_${set}`))
-    .map((set) => `texCoord2f[] primvars:${set} = ${tuples(piece[set])} (interpolation = "vertex")`)
   return {
-    material: `def Material "${name}" {
+    path,
+    sets: ['st', 'st1'].filter((set) => nodes.some((n) => n.id === `read_${set}`)),
+    text: `def Material "${name}" {
       token outputs:surface.connect = <${path}/surface.outputs:surface>
       def Shader "surface" {
         uniform token info:id = "UsdPreviewSurface"
@@ -242,7 +286,17 @@ async function describe(piece, name) {
       }
       ${nodes.map((n) => n.text).join('\n      ')}
     }`,
-    mesh: `def Mesh "${name}" (prepend apiSchemas = ["MaterialBindingAPI"]) {
+  }
+}
+
+function describeMesh(piece, name, { path, sets }) {
+  const box = [Math.min, Math.max].map((pick) =>
+    [0, 1, 2].map((k) => piece.points.reduce((best, p) => pick(best, p[k]), piece.points[0][k])),
+  )
+  const coordinates = sets.map(
+    (set) => `texCoord2f[] primvars:${set} = ${tuples(piece[set])} (interpolation = "vertex")`,
+  )
+  return `def Mesh "${name}" (prepend apiSchemas = ["MaterialBindingAPI"]) {
       uniform bool doubleSided = 1
       uniform token subdivisionScheme = "none"
       float3[] extent = ${tuples(box)}
@@ -252,36 +306,140 @@ async function describe(piece, name) {
       normal3f[] normals = ${tuples(piece.normals)} (interpolation = "vertex")
       ${coordinates.join('\n      ')}
       rel material:binding = <${path}>
-    }`,
-  }
+    }`
 }
 
-const described = []
+/** A placed prim. glTF writes a matrix by columns and USD by rows of its transpose: the same order. */
+const placed = (name, [x, y, z], [a, b, c, w], children = '') => `def Xform "${name}" {
+    matrix4d xformOp:transform = ( ${[
+      [1 - 2 * (b * b + c * c), 2 * (a * b + c * w), 2 * (a * c - b * w), 0],
+      [2 * (a * b - c * w), 1 - 2 * (a * a + c * c), 2 * (b * c + a * w), 0],
+      [2 * (a * c + b * w), 2 * (b * c - a * w), 1 - 2 * (a * a + b * b), 0],
+      [x, y, z, 1],
+    ]
+      .map(tuple)
+      .join(', ')} )
+    uniform token[] xformOpOrder = ["xformOp:transform"]
+    ${children}
+  }`
+
+/** Tap: say the word and open, wait, close. Another tap on the way changes nothing. */
+function behaviour({ name, sound, seconds }) {
+  const path = `${SCENE}/Behaviours/tap_${name}`
+  const part = `${SCENE}/${name}`
+  const move = (id, target) => `def Preliminary_Action "${id}" {
+        uniform token info:id = "Transform"
+        rel affectedObjects = [<${part}>]
+        rel xformTarget = <${target}>
+        uniform double duration = ${number(seconds)}
+        uniform token type = "absolute"
+        uniform token easeType = "inout"
+      }`
+  const group = (id, type, actions, children) => `def Preliminary_Action "${id}" {
+      uniform token info:id = "Group"
+      uniform token type = "${type}"
+      uniform token multiplePerformOperation = "ignore"
+      uniform bool loops = 0
+      uniform int performCount = 1
+      rel actions = [${actions.map((action) => `<${path}/${action}>`).join(', ')}]
+      ${children.join('\n      ')}
+    }`
+  return `def Preliminary_Behavior "tap_${name}" {
+    uniform bool exclusive = 0
+    rel triggers = [<${path}/tap>]
+    rel actions = [<${path}/all>]
+    def Preliminary_Trigger "tap" {
+      uniform token info:id = "TapGesture"
+      rel affectedObjects = [<${part}>]
+    }
+    ${group(
+      'all',
+      'parallel',
+      ['all/say', 'all/move'],
+      [
+        `def Preliminary_Action "say" {
+        uniform token info:id = "Audio"
+        rel affectedObjects = [<${part}>]
+        asset audio = @./${sound}@
+        uniform token type = "play"
+        uniform double gain = 1
+        uniform token auralMode = "nonSpatial"
+      }`,
+        group(
+          'move',
+          'serial',
+          ['all/move/open', 'all/move/wait', 'all/move/close'],
+          [
+            move('open', `${SCENE}/${name}_open`),
+            `def Preliminary_Action "wait" {
+        uniform token info:id = "Wait"
+        uniform double duration = ${STAYS_OPEN_SECONDS}
+      }`,
+            move('close', `${SCENE}/${name}_closed`),
+          ],
+        ),
+      ],
+    )}
+  }`
+}
+
+const materials = new Map()
 const counts = {}
+const next = (name) => {
+  counts[name] = (counts[name] ?? 0) + 1
+  return `${name}_${counts[name]}`
+}
+/** Meshes by the part they move with; `undefined` for the ones that stand still. */
+const meshes = new Map([undefined, ...movers.values()].map((mover) => [mover, []]))
 for (const piece of pieces.values()) {
   // Glass with no colour at all is there for the app to tap.
   if (piece.material.getAlphaMode() === 'BLEND' && piece.tint[3] === 0) continue
   const name = piece.material.getName().replaceAll('-', '_')
-  counts[name] = (counts[name] ?? 0) + 1
-  described.push(await describe(piece, `${name}_${counts[name]}`))
+  if (!materials.has(piece.look))
+    materials.set(piece.look, await describeMaterial(piece, next(name)))
+  meshes.get(piece.mover).push(describeMesh(piece, next(`mesh_${name}`), materials.get(piece.look)))
 }
+const still = [0, 0, 0, 1]
+const opening = [...movers.values()].map((mover) => {
+  copyFileSync(join(root, 'apps/web/public/audio', mover.sound), join(work, mover.sound))
+  return [
+    placed(mover.name, mover.hinge, still, meshes.get(mover).join('\n    ')),
+    // Empty: they only tell the viewer where to move the part.
+    placed(`${mover.name}_open`, mover.hinge, mover.open),
+    placed(`${mover.name}_closed`, mover.hinge, still),
+  ].join('\n  ')
+})
 writeFileSync(
   join(work, 'car.usda'),
   `#usda 1.0
 (
-  defaultPrim = "Car"
+  defaultPrim = "Root"
   metersPerUnit = 1
   upAxis = "Y"
 )
-def Xform "Car" (kind = "component") {
+def Xform "Root" {
+def Scope "Scenes" (kind = "sceneLibrary") {
+def Xform "Scene" (
+  customData = {
+    bool preliminary_collidesWithEnvironment = 0
+    string sceneName = "Scene"
+  }
+  sceneName = "Scene"
+) {
   token preliminary:anchoring:type = "plane"
   token preliminary:planeAnchoring:alignment = "horizontal"
-  def Scope "Meshes" {
-    ${described.map((d) => d.mesh).join('\n    ')}
+  def Xform "Body" {
+    ${meshes.get(undefined).join('\n    ')}
   }
+  ${opening.join('\n  ')}
   def Scope "Materials" {
-    ${described.map((d) => d.material).join('\n    ')}
+    ${[...materials.values()].map((m) => m.text).join('\n    ')}
   }
+  def Scope "Behaviours" {
+    ${[...movers.values()].map(behaviour).join('\n    ')}
+  }
+}
+}
 }
 `,
 )
@@ -298,6 +456,6 @@ const pack = spawnSync(
 if (pack.status !== 0) process.exit(1)
 const triangles = [...pieces.values()].reduce((n, p) => n + p.corners.length / 3, 0)
 console.log(
-  `${target}: ${described.length} pieces, ${triangles} triangles, ` +
+  `${target}: ${pieces.size} pieces, ${movers.size} parts that open, ${triangles} triangles, ` +
     `${(statSync(target).size / 1024 ** 2).toFixed(2)} MB`,
 )

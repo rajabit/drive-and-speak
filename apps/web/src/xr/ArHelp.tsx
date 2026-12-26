@@ -1,9 +1,9 @@
 import { Button, buttonClass } from '../ui/Button'
+// Made from car.glb by assets-src/car/quick-look.mjs. Imported, so that a new car gets a new address and
+// no phone keeps showing the old one.
+import quickLookCar from './car.usdz?url'
 import { t } from './strings'
 import { type ArSupport, chromeLink } from './support'
-
-/** Made from car.glb by assets-src/car/quick-look.mjs. */
-const QUICK_LOOK_CAR = '/models/car.usdz'
 
 /** What the learner has to do or know to see the car in the room on this device. */
 export function ArHelp(props: { support: Exclude<ArSupport, 'ready'>; onClose(): void }) {
@@ -24,7 +24,7 @@ export function ArHelp(props: { support: Exclude<ArSupport, 'ready'>; onClose():
           </a>
         )}
         {support === 'quick-look' && (
-          <a rel="ar" href={QUICK_LOOK_CAR} className={buttonClass()}>
+          <a rel="ar" href={quickLookCar} className={buttonClass()}>
             {/* Safari opens the viewer straight away only for a link whose one element is a picture. */}
             <img alt="" hidden />
             {t('openViewer')}

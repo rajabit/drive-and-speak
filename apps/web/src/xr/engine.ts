@@ -38,7 +38,7 @@ let search: Promise<ArEngine | null> | undefined
 
 /**
  * iPhones have no WebXR. They get the ordinary viewer, and `ArHelp` can open the car in
- * Apple's, where its parts cannot be tapped. `@8thwall/engine-binary` 1.0.0 could become a second engine here: it starts under the site's security
+ * Apple's, where only a few parts can be tapped. `@8thwall/engine-binary` 1.0.0 could become a second engine here: it starts under the site's security
  * headers, but whether it finds a floor can only be judged on a real iPhone, and its
  * closed licence (attribution on screen, may be withdrawn) needs the owner's consent.
  */

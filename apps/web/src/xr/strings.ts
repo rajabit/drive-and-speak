@@ -6,7 +6,7 @@ export const t = defineStrings({
   'no-ar-service':
     'To see the car in your room, this phone needs "Google Play Services for AR". Install or update it from the Play Store, then open this page again. Some phones cannot use it.',
   'quick-look':
-    "The car opens in Apple's AR viewer. You can walk round it and look inside. To tap the parts and hear their names, close the viewer and come back here.",
+    "The car opens in Apple's AR viewer. You can walk round it and look inside. Tap a door, the bonnet or the boot to open it and hear its name. To learn the other parts, close the viewer and come back here.",
   'use-safari':
     'This browser cannot show the car in your room. Open this page in Safari on this device:',
   'needs-phone':
