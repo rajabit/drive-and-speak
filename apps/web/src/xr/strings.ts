@@ -5,11 +5,14 @@ export const t = defineStrings({
     'This browser cannot show the car in your room. Open this page in Chrome on this phone:',
   'no-ar-service':
     'To see the car in your room, this phone needs "Google Play Services for AR". Install or update it from the Play Store, then open this page again. Some phones cannot use it.',
-  iphone:
-    'iPhones and iPads cannot show the car in your room from a web page. Use an Android phone with Chrome for that. You can turn the car and explore it here.',
+  'quick-look':
+    "The car opens in Apple's AR viewer. You can walk round it and look inside. To tap the parts and hear their names, close the viewer and come back here.",
+  'use-safari':
+    'This browser cannot show the car in your room. Open this page in Safari on this device:',
   'needs-phone':
-    'To see the car in your room, open this page in Chrome on an Android phone. You can turn the car and explore it here.',
+    'To see the car in your room, open this page on an iPhone or iPad, or in Chrome on an Android phone. You can turn the car and explore it here.',
   openChrome: 'Open in Chrome',
+  openViewer: 'Open the AR viewer',
   stay: 'Stay here',
   exit: 'Exit',
   size: 'Size of the car',

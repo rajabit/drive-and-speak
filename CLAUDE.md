@@ -1,7 +1,7 @@
 # Drive & Speak
 
 Web app that teaches British English to learners at A2–B2. Everything on screen is English. Learners explore a
-right-hand-drive car (AR on Android, 3D viewer elsewhere), then take a simulated UK driving
+right-hand-drive car (AR on Android, Apple's AR viewer on iPhone and iPad, 3D viewer elsewhere), then take a simulated UK driving
 test in 360°. Speech is scored by AI. No accounts: progress stays on the device.
 
 ## Commands
@@ -17,6 +17,7 @@ test in 360°. Speech is scored by AI. No accounts: progress stays on the device
 - `ffmpeg` must be installed: the API uses it to convert recordings, and the media tools and their
   tests need it
 - `pnpm car:placeholder` – rebuild the box car the tests use (`apps/web/src/car/box-car.glb`)
+- `node assets-src/car/quick-look.mjs` – rebuild `car.usdz` for iPhones after changing `car.glb`; needs Blender
 
 ## Map
 

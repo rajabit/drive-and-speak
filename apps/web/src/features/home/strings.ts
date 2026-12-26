@@ -16,7 +16,7 @@ export const t = defineStrings({
   testNote: 'No help, like the real thing',
   xr: 'AR and VR',
   ar: 'AR: the car in your room',
-  arNote: 'On an Android phone, in Chrome',
+  arNote: 'On an iPhone or iPad, or in Chrome on an Android phone',
   vr: 'VR: sit in the car',
   vrNote: 'With a VR headset, or your phone in a VR holder',
   here: 'Your next step',
