@@ -25,34 +25,22 @@ test.describe('a phone browser without AR', () => {
   })
 })
 
-test.describe('an iPhone', () => {
-  test.use({ userAgent: IPHONE })
-  test("opens the car in Apple's viewer", async ({ page, request }) => {
-    // Only Safari on Apple's phones and tablets says yes to this.
-    await page.addInitScript(() => {
-      const supports = DOMTokenList.prototype.supports
-      DOMTokenList.prototype.supports = function (token) {
-        return token === 'ar' || supports.call(this, token)
-      }
-    })
-    await page.goto('/')
-    await page.getByRole('link', { name: /^AR: the car in your room/ }).click()
-    const link = page.getByRole('link', { name: 'Open the AR viewer' })
-    await expect(link).toHaveAttribute('rel', 'ar')
-    // Without a picture as its only element, Safari would leave the page instead.
-    expect(await link.evaluate((a) => [...a.children].map((c) => c.tagName))).toEqual(['IMG'])
-    const file = await request.get((await link.getAttribute('href')) as string)
-    expect(file.headers()['content-type']).toBe('model/vnd.usdz+zip')
-    expect((await file.body()).subarray(0, 2).toString()).toBe('PK')
-  })
-})
-
-test.describe('AR on an iPhone with the engine on trial', () => {
+test.describe('AR on an iPhone', () => {
   test.use({
     userAgent: IPHONE,
     consent: true,
     permissions: ['camera', 'microphone', 'accelerometer', 'gyroscope', 'magnetometer'],
   })
+
+  // Only Safari on Apple's phones and tablets says yes to this.
+  test.beforeEach(({ page }) =>
+    page.addInitScript(() => {
+      const supports = DOMTokenList.prototype.supports
+      DOMTokenList.prototype.supports = function (token) {
+        return token === 'ar' || supports.call(this, token)
+      }
+    }),
+  )
 
   const placeOf = (page: Page) =>
     page.evaluate(() => {
@@ -74,7 +62,8 @@ test.describe('AR on an iPhone with the engine on trial', () => {
 
   test('teaches the parts as on an Android phone', async ({ page }) => {
     await fakeEighthWall(page)
-    await page.goto('/explore?iphone-ar')
+    await page.goto('/')
+    await page.getByRole('link', { name: /^AR: the car in your room/ }).click()
     await carArrived(page)
     await viewSettled(page)
     const home = await placeOf(page)
@@ -124,13 +113,24 @@ test.describe('AR on an iPhone with the engine on trial', () => {
       .toBe(true)
   })
 
-  test('says so when the engine does not load', async ({ page }) => {
+  test("offers Apple's viewer when the engine does not load", async ({ page, request }) => {
     await page.route('**/8thwall/xr.js', (route) => route.abort())
-    await page.goto('/explore?iphone-ar')
+    await page.goto('/explore')
     await carArrived(page)
     await button(page, 'See it in your room (AR)').click()
     await expect(page.getByText('The room view did not open. Try again.')).toBeVisible()
     await expect(button(page, 'See it in your room (AR)')).toBeEnabled()
+
+    const link = page.getByRole('link', { name: 'Open the AR viewer' })
+    await expect(link).toHaveAttribute('rel', 'ar')
+    // Without a picture as its only element, Safari would leave the page instead.
+    expect(await link.evaluate((a) => [...a.children].map((c) => c.tagName))).toEqual(['IMG'])
+    const file = await request.get((await link.getAttribute('href')) as string)
+    expect(file.headers()['content-type']).toBe('model/vnd.usdz+zip')
+    expect((await file.body()).subarray(0, 2).toString()).toBe('PK')
+
+    await button(page, 'Stay here').click()
+    await expect(link).toBeHidden()
   })
 })
 

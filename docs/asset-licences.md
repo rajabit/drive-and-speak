@@ -18,7 +18,7 @@ not connected to or endorsed by DVSA.
 ## Closed software that ships
 
 8th Wall XR Engine 1.0.0 (`@8thwall/engine-binary`), © 2026 Niantic Spatial, Inc. All rights reserved. AR on
-iPhones, on trial at `/explore?iphone-ar`. Not CC0 or CC-BY: the
+iPhones and iPads. Not CC0 or CC-BY: the
 [XR Engine License Agreement](https://github.com/8thwall/engine/blob/main/LICENSE) was accepted by the
 project's owner on 28 December 2026. It asks for unchanged files, a credit with a link to the
 agreement, and no paid product whose value comes mainly from the engine. Niantic Spatial can end it with

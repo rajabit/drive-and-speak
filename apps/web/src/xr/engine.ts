@@ -2,7 +2,7 @@ import type { PartId } from '@ds/contracts'
 import { type ComponentType, type RefObject, useEffect, useState } from 'react'
 import type { Group } from 'three'
 import type { Car } from '../car/Car'
-import { isAndroidPhone } from './support'
+import { isAndroidPhone, isAppleWithAr } from './support'
 
 export type ArSceneProps = {
   car: Car
@@ -39,25 +39,24 @@ const emulated = () => import.meta.env.DEV && new URLSearchParams(location.searc
 let search: Promise<ArEngine | null> | undefined
 
 /**
- * On trial: iPhones have no WebXR, so /explore?iphone-ar gives them the same AR as Android phones
- * through the 8th Wall engine. Everywhere else `ArHelp` opens the car in Apple's viewer, where parts
- * say their names but there are no word cards. Whether the engine finds the floor well enough can only
- * be judged on a real iPhone. Its closed licence may be withdrawn, so Apple's viewer has to stay.
+ * Android phones have WebXR. iPhones and iPads do not, so there the 8th Wall engine does the same
+ * work. Its closed licence may be withdrawn, and it may not start: `ArHelp` then offers Apple's viewer, where
+ * parts say their names but there are no word cards.
  */
-const onTrial = () => new URLSearchParams(location.search).has('iphone-ar')
-
 async function findArEngine(): Promise<ArEngine | null> {
-  const supported =
+  const webXr =
     emulated() ||
     (isAndroidPhone(navigator.userAgent) &&
       (await navigator.xr?.isSessionSupported('immersive-ar').catch(() => false)))
-  if (!supported) {
-    if (!onTrial()) return null
+  if (webXr) {
+    const { createWebXrEngine } = await import('./webxr')
+    return createWebXrEngine({ emulate: emulated() })
+  }
+  if (isAppleWithAr()) {
     const { createEighthWallEngine } = await import('./eighthWall')
     return createEighthWallEngine()
   }
-  const { createWebXrEngine } = await import('./webxr')
-  return createWebXrEngine({ emulate: emulated() })
+  return null
 }
 
 /** The engine for this phone, or null where the car stays an ordinary 3D picture. */

@@ -1,7 +1,7 @@
 # Drive & Speak
 
 Web app that teaches British English to learners at A2–B2. Everything on screen is English. Learners explore a
-right-hand-drive car (AR on Android, Apple's AR viewer on iPhone and iPad, 3D viewer elsewhere), then take a simulated UK driving
+right-hand-drive car (AR on Android phones, iPhones and iPads, 3D viewer elsewhere), then take a simulated UK driving
 test in 360°. Speech is scored by AI. No accounts: progress stays on the device.
 
 ## Commands
@@ -27,8 +27,8 @@ test in 360°. Speech is scored by AI. No accounts: progress stays on the device
 - `packages/scoring` – learning events in, report out.
 - `apps/web/src/car` – `CarModel` and `Car` (`use`, `setOpen`, `press`, `setLight`, `highlight`).
 - `apps/web/src/{ui,audio,speech,progress}` – shared building blocks.
-- `apps/web/src/xr` – AR. `webxr.tsx` for Android; `eighthWall.tsx`, on trial at `/explore?iphone-ar`, for
-  iPhones; Apple's viewer when neither runs. `tools/copy-vendor.mjs` copies the 8th Wall engine out
+- `apps/web/src/xr` – AR. `webxr.tsx` for Android; `eighthWall.tsx` for iPhones and
+  iPads, with Apple's viewer to fall back on. `tools/copy-vendor.mjs` copies the 8th Wall engine out
   of its package. Its licence: never change its files, keep the credit on screen, no paid product built on it.
 - `apps/web/src/features/*` – one folder per area; features do not import each other.
 - `apps/api` – holds the keys. Gemini checks speech, with SpeechSuper for pronunciation when it has

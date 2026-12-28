@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 /**
  * Whether this device can show the car in the learner's room, and if not, what would help:
  * another browser, Google's AR service, or another device. iPhones and iPads have
- * no WebXR; Safari opens the car in Apple's own viewer (Quick Look) instead.
+ * no WebXR; there our own engine runs in Safari, and Apple's viewer (Quick Look) can stand in for it.
  */
 export type ArSupport =
   'ready' | 'quick-look' | 'use-chrome' | 'use-safari' | 'no-ar-service' | 'needs-phone'
@@ -29,6 +29,10 @@ const can = async (mode: XRSessionMode) =>
   (await navigator.xr?.isSessionSupported(mode).catch(() => false)) ?? false
 
 const hasQuickLook = () => document.createElement('a').relList.supports('ar')
+
+/** An iPhone or iPad, in a browser that may use the camera and the motion sensors. */
+export const isAppleWithAr = () =>
+  arSupportOf(navigator.userAgent, false, hasQuickLook()) === 'quick-look'
 
 /** Null until the browser has answered. */
 export function useArSupport(): ArSupport | null {
