@@ -3,6 +3,7 @@ import { Button } from '../ui/Button'
 import type { ArEngine } from './engine'
 import { type ArSize, updateAr, useAr } from './state'
 import { t } from './strings'
+import { isAndroidPhone } from './support'
 
 const SIZES: ArSize[] = ['real', 'table']
 const HELP_AFTER_MS = 9000
@@ -11,6 +12,7 @@ const HELP_AFTER_MS = 9000
 export function ArOverlay({ engine, children }: { engine: ArEngine; children: ReactNode }) {
   const { phase, size } = useAr()
   const advice = useAdvice()
+  const card = phase === 'placed' && children
 
   // Without this, a tap on a button would also reach the car behind it.
   useEffect(() => {
@@ -49,14 +51,25 @@ export function ArOverlay({ engine, children }: { engine: ArEngine; children: Re
         )}
       </div>
       <div className="mx-auto flex min-h-0 w-full max-w-md flex-col gap-3">
-        {(!children || advice === 'lost') && (
+        {(!card || advice === 'lost') && (
           <p role="status" className="rounded-plate bg-paint px-4 py-3 text-center text-lg">
             {t(advice)}
           </p>
         )}
         <div data-solid aria-live="polite" className="min-h-0 overflow-y-auto p-1 empty:p-0">
-          {phase === 'placed' && children}
+          {card}
         </div>
+        {engine.credit && phase !== 'placed' && (
+          <a
+            data-solid
+            href={engine.credit.href}
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-md bg-paint/85 px-3 py-2 text-center text-xs underline"
+          >
+            {engine.credit.text}
+          </a>
+        )}
       </div>
     </div>
   )
@@ -85,16 +98,17 @@ function useAdvice() {
 /** Says in the ordinary viewer what AR is waiting for, or why it did not start or stopped. */
 export function ArProblemNote() {
   const { phase, problem } = useAr()
+  const android = isAndroidPhone(navigator.userAgent)
   if (phase === 'starting')
     return (
       <p role="status" className="basis-full rounded-plate bg-paint px-4 py-3">
-        {t('opening')}
+        {t(android ? 'opening' : 'openingIphone')}
       </p>
     )
   if (!problem) return null
   return (
     <p role="alert" className="basis-full rounded-plate bg-paint px-4 py-3">
-      {t(problem)}
+      {t(problem === 'refused' && !android ? 'refusedIphone' : problem)}
     </p>
   )
 }

@@ -254,6 +254,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@8thwall/engine-binary':
+        specifier: 1.0.0
+        version: 1.0.0
       '@ds/content':
         specifier: workspace:*
         version: link:../../packages/content
@@ -374,6 +377,9 @@ importers:
         version: 7.1.2
 
 packages:
+
+  '@8thwall/engine-binary@1.0.0':
+    resolution: {integrity: sha512-qH0WH7+HHQFtwzKL+TDEg8RT+RadC2eR3c2v+GcJW3Z+7ZedJYadHmA0lZcOXwntBbcQZkeKkj1HYuUKcZanrA==}
 
   '@axe-core/playwright@4.14.1':
     resolution: {integrity: sha512-cSN1ijrWLnlOof22sPN4RtWGSoPpt7GzOVyOKomyhnPsy1fPNoRdBiJAUziuCRs8KoK50kKufiMUFt7itAuwOg==}
@@ -2464,6 +2470,8 @@ packages:
         optional: true
 
 snapshots:
+
+  '@8thwall/engine-binary@1.0.0': {}
 
   '@axe-core/playwright@4.14.1(playwright-core@1.66.1)':
     dependencies:

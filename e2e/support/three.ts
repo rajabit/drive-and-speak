@@ -82,7 +82,9 @@ export function spotsOf(page: Page, part: PartId): Promise<Spot[]> {
       if (spots.length === 8) break
       const x = box.left + ((point.x + 1) / 2) * box.width
       const y = box.top + ((1 - point.y) / 2) * box.height
-      if (document.elementFromPoint(x, y) !== canvas) continue
+      // In AR on an iPhone, taps land on an empty layer over the car.
+      const top = document.elementFromPoint(x, y)
+      if (top !== canvas && top?.id !== 'ar-overlay') continue
       raycaster.setFromCamera(new three.Vector2(point.x, point.y), camera)
       const hit = raycaster.intersectObject(scene, true).find(({ object }: any) => {
         if (partOf(object)) return true

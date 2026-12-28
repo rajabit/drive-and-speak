@@ -1,27 +1,13 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { createXRStore, useXR, useXRHitTest, XR } from '@react-three/xr'
 import { useEffect, useMemo, useRef } from 'react'
-import {
-  type Camera,
-  type Group,
-  Matrix4,
-  Path,
-  Quaternion,
-  Shape,
-  ShapeGeometry,
-  Vector2,
-  Vector3,
-} from 'three'
+import { type Camera, type Group, Matrix4, Quaternion, Vector2, Vector3 } from 'three'
 import { pickPart } from '../car/pick'
 import type { ArEngine, ArSceneProps } from './engine'
 import { Finger } from './finger'
+import { Footprint, LOST_AFTER_SECONDS, stand, TURN_PER_SCREEN, usePutBack } from './inRoom'
 import { type Placement, placeCar } from './placement'
 import { problemFrom, updateAr, useAr } from './state'
-
-/** Short gaps in tracking are normal and not worth a message. */
-const LOST_AFTER_SECONDS = 0.5
-/** A drag across the whole screen turns the car this far. */
-const TURN_PER_SCREEN = Math.PI * 1.2
 
 /** AR in Chrome on Android phones. */
 export function createWebXrEngine({ emulate }: { emulate: boolean }): ArEngine {
@@ -144,7 +130,7 @@ function Room({ car, place, onPartTap, session }: ArSceneProps & { session: XRSe
               room.spot.setFromMatrixPosition(matrix)
               room.viewer.setFromMatrixPosition(xr.getCamera().matrixWorld)
               placeCar(room.viewer, room.spot, car.bounds, size, room.placement)
-              if (marker.current) apply(room.placement, marker.current, 0)
+              if (marker.current) stand(room.placement, marker.current, 0)
             }
           }
           updateAr({ phase: found ? 'found' : 'searching' })
@@ -160,18 +146,7 @@ function Room({ car, place, onPartTap, session }: ArSceneProps & { session: XRSe
     placeCar(room.viewer, room.spot, car.bounds, size, room.placement)
   }, [size, car, room])
 
-  useEffect(() => {
-    const group = place.current
-    if (!group) return
-    group.visible = false
-    return () => {
-      group.visible = true
-      group.position.set(0, 0, 0)
-      group.rotation.y = 0
-      group.scale.setScalar(1)
-      group.updateMatrixWorld()
-    }
-  }, [place])
+  usePutBack(place)
 
   useEffect(() => {
     const { finger } = room
@@ -225,7 +200,7 @@ function Room({ car, place, onPartTap, session }: ArSceneProps & { session: XRSe
     if (marker.current) marker.current.visible = phase === 'found'
     if (place.current) {
       place.current.visible = phase === 'placed'
-      if (phase === 'placed') apply(room.placement, place.current, room.turned)
+      if (phase === 'placed') stand(room.placement, place.current, room.turned)
     }
   })
 
@@ -234,12 +209,6 @@ function Room({ car, place, onPartTap, session }: ArSceneProps & { session: XRSe
       <Footprint car={car} />
     </group>
   )
-}
-
-function apply({ position, turn, scale }: Placement, group: Group, turned: number) {
-  group.position.copy(position)
-  group.rotation.y = turn + turned
-  group.scale.setScalar(scale)
 }
 
 type XrManager = {
@@ -261,39 +230,4 @@ function screenPoint(frame: XRFrame, source: XRInputSource, xr: XrManager) {
   // Any point on the finger's ray lands on the same spot of the screen.
   ray.set(0, 0, -2).applyMatrix4(matrix.fromArray(pose.transform.matrix)).project(eyeOf(xr))
   return { x: ((ray.x + 1) / 2) * innerWidth, y: ((1 - ray.y) / 2) * innerHeight }
-}
-
-/** Outline of the ground the car will cover, with an arrow at the front. */
-function Footprint({ car }: Pick<ArSceneProps, 'car'>) {
-  const geometry = useMemo(() => {
-    const { min, max } = car.bounds
-    const line = 0.05
-    const edge = (inset: number) =>
-      [
-        [min.x + inset, min.z + inset],
-        [max.x - inset, min.z + inset],
-        [max.x - inset, max.z - inset],
-        [min.x + inset, max.z - inset],
-      ].map(([x, z]) => new Vector2(x, z))
-    const frame = new Shape(edge(0))
-    frame.holes.push(new Path(edge(line)))
-    const front = max.z - 0.25
-    const arrow = new Shape([
-      new Vector2(-0.35, front - 0.5),
-      new Vector2(0, front),
-      new Vector2(0.35, front - 0.5),
-    ])
-    return new ShapeGeometry([frame, arrow]).rotateX(Math.PI / 2)
-  }, [car])
-  useEffect(() => () => geometry.dispose(), [geometry])
-  return (
-    <>
-      <mesh geometry={geometry} position-y={0.004}>
-        <meshBasicMaterial color="#ffffff" side={2} toneMapped={false} />
-      </mesh>
-      <mesh geometry={geometry} scale={[1.02, 1, 1.01]}>
-        <meshBasicMaterial color="#1f5fa8" side={2} toneMapped={false} />
-      </mesh>
-    </>
-  )
 }

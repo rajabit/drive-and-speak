@@ -14,7 +14,7 @@ import { useTitle } from '../../ui/useTitle'
 import { ArHelp } from '../../xr/ArHelp'
 import { ArOverlay, ArProblemNote } from '../../xr/ArOverlay'
 import { useArEngine } from '../../xr/engine'
-import { useAr } from '../../xr/state'
+import { updateAr, useAr } from '../../xr/state'
 import { useArSupport } from '../../xr/support'
 import { CameraRig, type Shot, type View } from './CameraRig'
 import { PartCard } from './PartCard'
@@ -38,6 +38,8 @@ export default function Explore() {
   const engine = useArEngine()
   // While it starts, the browser may still be asking things, with this page behind its questions.
   const inAr = useAr((state) => state.phase !== 'off' && state.phase !== 'starting')
+
+  const arFailed = useAr((state) => state.problem !== null)
 
   const [params] = useSearchParams()
   const support = useArSupport()
@@ -145,14 +147,17 @@ export default function Explore() {
         <PartsList opener={partsButton} onChoose={chooseFromList} />
         {car && engine && <Button onClick={engine.start}>{t('startAr')}</Button>}
         {!engine && support && support !== 'ready' && (
-          <>
-            <Button aria-expanded={arHelp} onClick={() => setArHelp(!arHelp)}>
-              {t('startAr')}
-            </Button>
-            {arHelp && <ArHelp support={support} onClose={() => setArHelp(false)} />}
-          </>
+          <Button aria-expanded={arHelp} onClick={() => setArHelp(!arHelp)}>
+            {t('startAr')}
+          </Button>
         )}
         <ArProblemNote />
+        {support && support !== 'ready' && (engine ? arFailed : arHelp) && (
+          <ArHelp
+            support={support}
+            onClose={() => (engine ? updateAr({ problem: null }) : setArHelp(false))}
+          />
+        )}
       </header>
 
       <div

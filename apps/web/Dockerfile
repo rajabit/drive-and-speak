@@ -11,7 +11,7 @@ COPY packages/contracts/package.json packages/contracts/
 COPY packages/scoring/package.json packages/scoring/
 RUN pnpm install --frozen-lockfile --filter "@ds/web..."
 
-COPY tools/copy-basis.mjs tools/
+COPY tools/copy-vendor.mjs tools/
 COPY apps/web apps/web
 COPY packages packages
 RUN pnpm --filter @ds/web build

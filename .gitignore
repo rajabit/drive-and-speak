@@ -15,6 +15,7 @@ assets-src/**/out
 *.blend1
 media-src
 apps/web/public/basis
+apps/web/public/8thwall
 .claude/worktrees
 .claude/settings.local.json
 # Real footage is large and is copied to the server, not committed

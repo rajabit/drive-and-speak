@@ -25,6 +25,8 @@ export type ArEngine = {
   Scene: ComponentType<ArSceneProps>
   /** Element shown on top of the camera picture. */
   overlay: HTMLElement
+  /** What the engine's licence wants on the screen. */
+  credit?: { text: string; href: string }
 }
 
 /**
@@ -37,17 +39,23 @@ const emulated = () => import.meta.env.DEV && new URLSearchParams(location.searc
 let search: Promise<ArEngine | null> | undefined
 
 /**
- * iPhones have no WebXR. They get the ordinary viewer, and `ArHelp` can open the car in
- * Apple's, where parts say their names but there are no word cards. `@8thwall/engine-binary` 1.0.0 could become a second engine here: it starts under the site's security
- * headers, but whether it finds a floor can only be judged on a real iPhone, and its
- * closed licence (attribution on screen, may be withdrawn) needs the owner's consent.
+ * On trial: iPhones have no WebXR, so /explore?iphone-ar gives them the same AR as Android phones
+ * through the 8th Wall engine. Everywhere else `ArHelp` opens the car in Apple's viewer, where parts
+ * say their names but there are no word cards. Whether the engine finds the floor well enough can only
+ * be judged on a real iPhone. Its closed licence may be withdrawn, so Apple's viewer has to stay.
  */
+const onTrial = () => new URLSearchParams(location.search).has('iphone-ar')
+
 async function findArEngine(): Promise<ArEngine | null> {
   const supported =
     emulated() ||
     (isAndroidPhone(navigator.userAgent) &&
       (await navigator.xr?.isSessionSupported('immersive-ar').catch(() => false)))
-  if (!supported) return null
+  if (!supported) {
+    if (!onTrial()) return null
+    const { createEighthWallEngine } = await import('./eighthWall')
+    return createEighthWallEngine()
+  }
   const { createWebXrEngine } = await import('./webxr')
   return createWebXrEngine({ emulate: emulated() })
 }

@@ -27,6 +27,9 @@ test in 360°. Speech is scored by AI. No accounts: progress stays on the device
 - `packages/scoring` – learning events in, report out.
 - `apps/web/src/car` – `CarModel` and `Car` (`use`, `setOpen`, `press`, `setLight`, `highlight`).
 - `apps/web/src/{ui,audio,speech,progress}` – shared building blocks.
+- `apps/web/src/xr` – AR. `webxr.tsx` for Android; `eighthWall.tsx`, on trial at `/explore?iphone-ar`, for
+  iPhones; Apple's viewer when neither runs. `tools/copy-vendor.mjs` copies the 8th Wall engine out
+  of its package. Its licence: never change its files, keep the credit on screen, no paid product built on it.
 - `apps/web/src/features/*` – one folder per area; features do not import each other.
 - `apps/api` – holds the keys. Gemini checks speech, with SpeechSuper for pronunciation when it has
   keys; `SPEECH_CONFIG_FILE` can point at the LinguaCulture `.env` so keys are not copied. The browser sends ids, never reference text or grading rules.

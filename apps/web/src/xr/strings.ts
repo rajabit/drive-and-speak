@@ -35,6 +35,10 @@ export const t = defineStrings({
     'AR did not start. Your phone needs "Google Play Services for AR". Install it from the Play Store if you do not have it. If you have it, close Chrome fully and open this page again. Some phones cannot use AR.',
   opening:
     'Answer the questions from your browser: allow the camera, and install "Google Play Services for AR" if it asks.',
+  openingIphone:
+    'Getting the camera ready. This can take a minute the first time. Allow the motion sensors and the camera if Safari asks.',
+  refusedIphone:
+    'To see the car in your room, allow the motion sensors and the camera. Close Safari fully, open this page again and choose "Allow" both times.',
   interrupted: 'The room view was closed. Open it again to carry on.',
   failed: 'The room view did not open. Try again.',
 })

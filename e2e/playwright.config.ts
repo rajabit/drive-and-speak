@@ -59,7 +59,7 @@ export default defineConfig({
     },
     {
       // Also beside a `pnpm dev` of this same folder, which Vite otherwise refuses.
-      command: 'node ../../tools/copy-basis.mjs && node_modules/.bin/vite --bypass-lock',
+      command: 'node ../../tools/copy-vendor.mjs && node_modules/.bin/vite --bypass-lock',
       cwd: '../apps/web',
       url: `http://localhost:${WEB_PORT}`,
       reuseExistingServer: false,
