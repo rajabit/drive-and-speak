@@ -1,8 +1,9 @@
-import type { Turn } from '../layout'
+import { LAYOUT, type Turn } from '../layout'
+import type { Next } from '../store'
 import { newPilot, type Pilot, steerAlong } from './autopilot'
 import { type Course, newCourse, watch } from './course'
 import { cancelAfterTurn, type Stalk } from './indicators'
-import { type CarState, carAtStart, type Input, STEP, step } from './physics'
+import { BRAKING, type CarState, carAtStart, FRONT, type Input, STEP, step } from './physics'
 
 /** After a long pause the car goes on from where it was, instead of jumping ahead. */
 const LONGEST_FRAME = 0.1
@@ -30,6 +31,7 @@ export type Orders = {
   driving: boolean
   assisted: boolean
   picked: Turn | null
+  pickedNext: Next | null
 }
 
 const poseOf = ({ x, z, heading, lift, pitch, roll }: Pose): Pose => ({
@@ -63,6 +65,12 @@ export function straighten(car: CarState): number {
   return Math.abs(off) < NEARLY_STRAIGHT ? Math.max(-0.4, Math.min(0.4, -off * 2.5)) : 0
 }
 
+/** Gently, but before the houses at the end of the road. */
+function brakeToStop(car: CarState): number {
+  const room = Math.max(1, LAYOUT.cross.reachX - FRONT - 1 - Math.abs(car.x))
+  return Math.min(1, Math.max(0.35, car.speed ** 2 / (2 * BRAKING * room)))
+}
+
 /** Moves the drive on. `keys` is what the learner holds down. */
 export function advance(trip: Trip, seconds: number, keys: Readonly<Input>, orders: Orders) {
   const { car, stalk, course, input, before, shown } = trip
@@ -75,8 +83,8 @@ export function advance(trip: Trip, seconds: number, keys: Readonly<Input>, orde
       const back = car.speed < 0
       input.go = back ? 0.35 : 0
       input.steer = straighten(car)
-      input.brake = car.speed > 0 ? 0.35 : 0
-    } else if (orders.assisted) steerAlong(trip.pilot, car, stalk, orders.picked, input)
+      input.brake = car.speed > 0 ? brakeToStop(car) : 0
+    } else if (orders.assisted) steerAlong(trip.pilot, car, stalk, orders, input)
     else {
       input.go = keys.go
       input.brake = keys.brake
@@ -84,7 +92,7 @@ export function advance(trip: Trip, seconds: number, keys: Readonly<Input>, orde
     }
     step(car, input)
     cancelAfterTurn(stalk, car)
-    if (orders.driving) watch(course, car, stalk.on)
+    if (orders.driving) watch(course, car, stalk.on, orders.assisted && !orders.pickedNext)
   }
   const share = trip.spare / STEP
   for (const key of POSE) shown[key] = before[key] + (car[key] - before[key]) * share

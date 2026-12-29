@@ -8,8 +8,8 @@ export const MPH = 0.44704
 export const FRONT = 2.02
 export const FRONT_AXLE = 1.22
 export const REAR_AXLE = -1.34
-const REAR = -1.98
-const HALF_WIDTH = 0.86
+export const REAR = -1.98
+export const HALF_WIDTH = 0.86
 const HALF_TRACK = 0.75
 const WHEELBASE = FRONT_AXLE - REAR_AXLE
 
@@ -17,7 +17,7 @@ const WHEELBASE = FRONT_AXLE - REAR_AXLE
 const PULL = 2.9
 const TOP_SPEED = 31
 const ENGINE_BRAKING = 1.1
-const BRAKING = 6.5
+export const BRAKING = 6.5
 const REVERSE_PULL = 1.2
 const REVERSE_SPEED = 2
 /** How long the brake is held after stopping before the car goes backwards. */

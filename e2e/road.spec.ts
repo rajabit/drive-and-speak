@@ -7,7 +7,7 @@ import { line } from './support/content'
 test.setTimeout(150_000)
 
 /**
- * Chance picks the way the examiner asks for; below 0.5 is left. Only for a road that is ready:
+ * Chance picks what the examiner asks for: below 0.5 is left and pull up, above is right and go on. Only for a road that is ready:
  * three.js tells textures and models apart by random names, and mixes them up without chance.
  */
 const askFor = (page: Page, way: 'left' | 'right') =>
@@ -28,11 +28,11 @@ const faults = async (page: Page) => {
   return violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`)
 }
 
-for (const [asked, chosen, heading] of [
-  ['right', 'right', 'You went the right way'],
-  ['left', 'right', 'You went the other way'],
+for (const [asked, chosen, after, heading] of [
+  ['right', 'right', 'Keep driving', 'You followed both instructions'],
+  ['left', 'right', 'Stop at the side of the road', 'You followed one instruction'],
 ] as const)
-  test(`the car drives: asked for ${asked}, chose ${chosen}`, async ({ page }) => {
+  test(`the car drives: asked for ${asked}, chose ${chosen}, then ${after}`, async ({ page }) => {
     await openRoad(page)
     await askFor(page, asked)
     expect(await faults(page)).toEqual([])
@@ -40,10 +40,15 @@ for (const [asked, chosen, heading] of [
     await button(page, chosen === 'right' ? 'Go right' : 'Go left').press('Enter', {
       timeout: 60_000,
     })
+    await button(page, after).press('Enter', { timeout: 60_000 })
     await expect(page.getByRole('heading', { name: heading })).toBeFocused({ timeout: 60_000 })
     const said = line(asked === 'left' ? 's05-end-of-road-left' : 'road-end-right').text
     await expect(page.getByText(said)).toBeVisible()
     await expect(page.getByText(`You turned ${chosen}.`)).toBeVisible()
+    const next = asked === 'left' ? 's05-pull-up-left' : 's05-continue-straight'
+    await expect(page.getByText(line(next).text)).toBeVisible()
+    const did = asked === 'left' ? 'You pulled up on the left.' : 'You drove on along the road.'
+    await expect(page.getByText(did)).toBeVisible()
     expect(await faults(page)).toEqual([])
   })
 

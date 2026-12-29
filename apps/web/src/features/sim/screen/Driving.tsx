@@ -6,8 +6,8 @@ import { Button, buttonClass } from '../../../ui/Button'
 import { KeepFocus } from '../../../ui/KeepFocus'
 import { SignPlate } from '../../../ui/SignPlate'
 import type { Turn } from '../layout'
-import { type Indicator, useSim } from '../store'
-import { MOVE_OFF, TURN_LINES } from './lines'
+import { type Indicator, type Next, useSim } from '../store'
+import { MOVE_OFF, NEXT_LINES, TURN_LINES } from './lines'
 import { LIMIT_MPH } from './notes'
 import { recordChoice } from './record'
 import { t } from './strings'
@@ -94,14 +94,45 @@ function useNews() {
   return [news, setNews] as const
 }
 
-export function Driving({ onShowWords }: { onShowWords(): void }) {
-  const { asked, assisted, picked, instructed } = useSim()
+/** For the learner who lets the car drive. */
+function Choices<T extends Turn | Next>({
+  ways,
+  picked,
+  onPick,
+}: {
+  ways: readonly T[]
+  picked: T | null
+  onPick(way: T, button: Element): void
+}) {
+  return (
+    <div className="flex w-full max-w-md justify-between gap-3 sm:mt-16">
+      {picked ? (
+        <p className="mx-auto rounded-plate bg-paint px-4 py-2 text-lg font-bold">
+          {t(`chosen${picked}`)}
+        </p>
+      ) : (
+        ways.map((way) => (
+          <Button
+            key={way}
+            className={`on-green pointer-events-auto flex-1 !text-xl !font-bold ring-2 ring-paint ring-inset ${way === 'right' ? 'flex-row-reverse' : ''}`}
+            onClick={(event) => onPick(way, event.currentTarget)}
+          >
+            {(way === 'left' || way === 'right') && <Arrow way={way} className="size-7" />}
+            {t(`go${way}`)}
+          </Button>
+        ))
+      )}
+    </div>
+  )
+}
+
+export function Driving() {
+  const { asked, next, assisted, picked, pickedNext, stage } = useSim()
   const [shown, setShown] = useState(false)
   const [news, setNews] = useNews()
   const top = useRef<HTMLDivElement>(null)
-  /** Saw the instruction itself, so the answer says nothing about their listening. */
-  const read = useRef(false)
-  const lineId = instructed ? TURN_LINES[asked] : MOVE_OFF
+  const lineId =
+    stage === 'move-off' ? MOVE_OFF : stage === 'turn' ? TURN_LINES[asked] : NEXT_LINES[next]
 
   useEffect(() => toRoad(top.current), [])
 
@@ -110,7 +141,9 @@ export function Driving({ onShowWords }: { onShowWords(): void }) {
     // Announced after the examiner has finished, so a screen reader does not talk over them.
     void playLine(lineId).then(() => {
       const state = useSim.getState()
-      if (live && state.assisted && state.instructed && !state.picked) setNews(t('chooseNow'))
+      if (!live || !state.assisted) return
+      if (state.stage === 'turn' && !state.picked) setNews(t('chooseNow'))
+      if (state.stage === 'next' && !state.pickedNext) setNews(t('chooseNext'))
     })
     return () => {
       live = false
@@ -119,15 +152,12 @@ export function Driving({ onShowWords }: { onShowWords(): void }) {
   }, [lineId, setNews])
 
   useEffect(() => {
-    if (!shown || !instructed) return
-    read.current = true
-    onShowWords()
-  }, [shown, instructed, onShowWords])
+    if (shown) useSim.setState(({ read }) => ({ read: [...read, stage] }))
+  }, [shown, stage])
 
-  function go(way: Turn, button: Element) {
+  function choose(way: Turn | Next, correct: boolean, button: Element) {
     toRoad(button)
-    useSim.setState({ picked: way })
-    recordChoice(asked, way, !read.current)
+    recordChoice(lineId, correct, !useSim.getState().read.includes(stage))
     setNews(t(`chosen${way}`))
   }
 
@@ -151,25 +181,25 @@ export function Driving({ onShowWords }: { onShowWords(): void }) {
             </SignPlate>
           )}
         </div>
-        {assisted && instructed && (
-          <div className="flex w-full max-w-md justify-between gap-3 sm:mt-16">
-            {picked ? (
-              <p className="mx-auto rounded-plate bg-paint px-4 py-2 text-lg font-bold">
-                {t(`chosen${picked}`)}
-              </p>
-            ) : (
-              (['left', 'right'] as const).map((way) => (
-                <Button
-                  key={way}
-                  className={`on-green pointer-events-auto grow !text-xl !font-bold ring-2 ring-paint ring-inset ${way === 'right' ? 'flex-row-reverse' : ''}`}
-                  onClick={(event) => go(way, event.currentTarget)}
-                >
-                  <Arrow way={way} className="size-7" />
-                  {t(`go${way}`)}
-                </Button>
-              ))
-            )}
-          </div>
+        {assisted && stage === 'turn' && (
+          <Choices
+            ways={['left', 'right']}
+            picked={picked}
+            onPick={(way, button) => {
+              useSim.setState({ picked: way })
+              choose(way, way === asked, button)
+            }}
+          />
+        )}
+        {assisted && stage === 'next' && (
+          <Choices
+            ways={['pull-up', 'continue']}
+            picked={pickedNext}
+            onPick={(way, button) => {
+              useSim.setState({ pickedNext: way })
+              choose(way, way === next, button)
+            }}
+          />
         )}
       </div>
 

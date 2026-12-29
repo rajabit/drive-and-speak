@@ -50,6 +50,13 @@ const atPost = (x: number, z: number) =>
     (post) => Math.abs(x - post.x) < POST_HALF_WIDTH && Math.abs(z - post.z) < POST_HALF_WIDTH,
   )
 
+/**
+ * Whether a car between these two points would keep somebody in or out of their drive. Metres from
+ * the middle of the junction, along the kerb on the learner's left after that turn.
+ */
+export const blocksDriveway = (took: Turn, from: number, to: number) =>
+  data.driveways[took].some(([start = 0, end = 0]) => from < end && to > start)
+
 /** What is at a point on the ground. Garden walls, parked cars, signs and poles are `blocked`. */
 export function surfaceAt(x: number, z: number): Surface {
   if (inParkedCar(x, z) || atPost(x, z)) return 'blocked'

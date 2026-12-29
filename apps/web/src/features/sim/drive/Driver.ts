@@ -70,6 +70,7 @@ export class Driver {
       driving,
       assisted: orders.assisted,
       picked: orders.picked,
+      pickedNext: orders.pickedNext,
     })
     if (!driving) trip.stalk.on = 'off'
 
@@ -146,14 +147,14 @@ export class Driver {
   }
 
   /** Writes to the store what the screen needs, and only when it changed. */
-  private tell({ phase, ready, mph, indicator, instructed }: ReturnType<typeof useSim.getState>) {
+  private tell({ phase, ready, mph, indicator, stage }: ReturnType<typeof useSim.getState>) {
     const { car, course } = this.trip
     if (this.frames++ === WARM_UP && !ready) useSim.setState({ ready: true })
     const speed = Math.round(Math.abs(car.speed) / MPH)
     if (speed !== mph) useSim.setState({ mph: speed })
     if (this.indicator !== indicator) useSim.setState({ indicator: this.indicator })
     if (phase !== 'driving') return
-    if (course.instructed && !instructed) useSim.setState({ instructed: true })
+    if (course.stage !== stage) useSim.setState({ stage: course.stage })
     if (course.result) useSim.setState({ result: course.result, phase: 'done' })
   }
 

@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Button } from '../../../ui/Button'
-import { startDrive, useSim } from '../store'
+import { useSim } from '../store'
 import { Panel } from './Panel'
-import { randomTurn } from './randomTurn'
+import { startNew } from './startNew'
 import { t } from './strings'
 
 /** A phone or tablet with nothing but a finger to point with, so probably no keyboard. */
@@ -99,7 +99,7 @@ export function Start() {
             // Not `disabled`: the keyboard can wait here for the road.
             aria-disabled={!ready}
             className="flex-col !gap-0 aria-disabled:!cursor-default aria-disabled:opacity-60"
-            onClick={() => ready && startDrive(randomTurn(), assisted)}
+            onClick={() => ready && startNew(assisted)}
           >
             {t(assisted ? 'assisted' : 'self')}
             {assisted && <span className="text-sm font-normal">{t('assistedNote')}</span>}

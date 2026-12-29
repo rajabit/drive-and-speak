@@ -1,6 +1,6 @@
-import { GIVE_WAY_Z, LAYOUT } from '../layout'
-import type { DriveResult, Indicator } from '../store'
-import { type CarState, FRONT, MPH } from './physics'
+import { blocksDriveway, GIVE_WAY_Z, LAYOUT, type Turn } from '../layout'
+import type { DriveResult, Indicator, Stage, Stop } from '../store'
+import { type CarState, FRONT, HALF_WIDTH, MPH, REAR, STEP } from './physics'
 
 /** The examiner speaks here: time enough to listen, indicate and slow down. */
 const INSTRUCTION_Z = 45
@@ -13,10 +13,16 @@ const TURNING = 0.26
 const JUNCTION_Z = GIVE_WAY_Z - 20
 /** Metres on the wrong side that still count as a small mistake. */
 const WRONG_SIDE = 10
+/** By here the turn is over, and the car is on the side of the road the learner chose. */
+const SETTLED_X = 25
+/** Standing still this long is pulling up, not a moment to think. */
+const PULLED_UP = 2.5
+/** Metres from the kerb. An examiner wants less, but arrow keys are not a steering wheel. */
+const CLOSE = 1
 
 /** What has been noticed on this drive so far. */
 export type Course = {
-  instructed: boolean
+  stage: Stage
   indicated: Indicator
   turning: boolean
   slowestAtLine: number
@@ -28,12 +34,16 @@ export type Course = {
   /** Metres driven forwards on the wrong side before the junction. */
   onRight: number
   lastZ: number
-  /** Filled in once the car is well down the road across the end. */
+  /** On the left-hand side of the new road. */
+  leftAfterTurn: boolean | null
+  still: number
+  signalled: boolean
+  /** Filled in once the car has pulled up on the new road, or driven on to the end of it. */
   result: DriveResult | null
 }
 
 export const newCourse = (): Course => ({
-  instructed: false,
+  stage: 'move-off',
   indicated: 'off',
   turning: false,
   slowestAtLine: Number.POSITIVE_INFINITY,
@@ -42,15 +52,39 @@ export const newCourse = (): Course => ({
   arrivedOnRight: false,
   onRight: 0,
   lastZ: LAYOUT.start.z,
+  leftAfterTurn: null,
+  still: 0,
+  signalled: false,
   result: null,
 })
 
-/** Call after every step of the car. */
-export function watch(course: Course, car: CarState, indicator: Indicator) {
+const tookBy = (car: CarState): Turn => (car.x > 0 ? 'left' : 'right')
+const onLeft = (car: CarState) => car.z < LAYOUT.cross.centreZ === (tookBy(car) === 'left')
+
+function stopOf(car: CarState, signalled: boolean): Stop {
+  const took = tookBy(car)
+  const left = onLeft(car)
+  const out = Math.abs(car.x)
+  const onKerb = car.onKerb.includes(true)
+  const fromKerb = LAYOUT.cross.halfWidth - Math.abs(car.z - LAYOUT.cross.centreZ) - HALF_WIDTH
+  return {
+    side: left ? 'left' : 'right',
+    close: !onKerb && fromKerb < CLOSE,
+    onKerb,
+    blocking: left && blocksDriveway(took, out + REAR, out + FRONT),
+    signalled,
+  }
+}
+
+/**
+ * Call after every step of the car. `waiting`: the car stands still because the learner has not
+ * chosen yet, which is not pulling up.
+ */
+export function watch(course: Course, car: CarState, indicator: Indicator, waiting = false) {
   if (course.result) return
   const speed = Math.abs(car.speed)
   course.topSpeed = Math.max(course.topSpeed, speed)
-  if (car.z >= INSTRUCTION_Z) course.instructed = true
+  if (course.stage === 'move-off' && car.z >= INSTRUCTION_Z) course.stage = 'turn'
 
   // Read until the line comes near: after that a right turn may cross the middle.
   if (car.z < GIVE_WAY_Z - BEFORE_LINE - FRONT) {
@@ -73,16 +107,28 @@ export function watch(course: Course, car: CarState, indicator: Indicator) {
   // Straightening up before the line was only a wobble; after it, the turn has been made.
   if (turning || car.z < GIVE_WAY_Z) course.turning = turning
 
-  if (Math.abs(car.x) < LAYOUT.finishX) return
-  const took = car.x > 0 ? 'left' : 'right'
-  const nearSide = car.z < LAYOUT.cross.centreZ
+  const out = Math.abs(car.x)
+  if (out < LAYOUT.speakAgainX) return
+  course.stage = 'next'
+  if (out >= SETTLED_X) course.leftAfterTurn ??= onLeft(car)
+
+  // As the car stops, not later: an indicator switched on afterwards told nobody anything.
+  if (speed > 0) course.signalled = indicator === 'left'
+  // Pushing against something it has hit is not pulling up either.
+  const resting = speed === 0 && car.accelerator === 0 && !waiting
+  course.still = resting ? course.still + STEP : 0
+  const stopped = course.still >= PULLED_UP
+  if (!stopped && out < LAYOUT.finishX) return
   course.result = {
-    took,
+    took: tookBy(car),
     indicated: course.indicated,
     topMph: Math.round(course.topSpeed / MPH),
     bumps: car.bumps,
     gaveWay: course.slowestAtLine <= GIVE_WAY_SPEED,
     keptLeft:
-      !course.arrivedOnRight && course.onRight < WRONG_SIDE && nearSide === (took === 'left'),
+      !course.arrivedOnRight &&
+      course.onRight < WRONG_SIDE &&
+      (course.leftAfterTurn ?? onLeft(car)),
+    stop: stopped ? stopOf(car, course.signalled) : null,
   }
 }

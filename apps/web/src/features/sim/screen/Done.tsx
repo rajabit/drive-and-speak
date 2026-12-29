@@ -3,11 +3,12 @@ import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import { Button, buttonClass } from '../../../ui/Button'
 import { SignPlate } from '../../../ui/SignPlate'
-import { type DriveResult, startDrive, useSim } from '../store'
-import { TURN_LINES } from './lines'
-import { drivingNotes } from './notes'
+import { type DriveResult, useSim } from '../store'
+import { followed } from './followed'
+import { NEXT_LINES, TURN_LINES } from './lines'
+import { drivingNotes, stopNotes } from './notes'
 import { Panel } from './Panel'
-import { randomTurn } from './randomTurn'
+import { startNew } from './startNew'
 import { t } from './strings'
 
 function Mark({ good }: { good: boolean }) {
@@ -18,11 +19,34 @@ function Mark({ good }: { good: boolean }) {
   )
 }
 
+function Instruction({ lineId, good, did }: { lineId: string; good: boolean; did: string }) {
+  return (
+    <li className="grid gap-2">
+      <SignPlate kind="route">
+        <p className="text-base font-normal">{t('examinerSaid')}</p>
+        <p className="text-2xl leading-snug font-bold">{line(lineId).text}</p>
+      </SignPlate>
+      <p className="grid grid-cols-[1.25rem_1fr] text-lg leading-snug">
+        <Mark good={good} />
+        <span>
+          <span className="sr-only">{t(good ? 'asAsked' : 'notAsked')} </span>
+          {did}
+        </span>
+      </p>
+    </li>
+  )
+}
+
 export function Done({ result }: { result: DriveResult }) {
   const asked = useSim((state) => state.asked)
   const assisted = useSim((state) => state.assisted)
   const heading = useRef<HTMLHeadingElement>(null)
-  const right = result.took === asked
+  const next = useSim((state) => state.next)
+  const did = followed(result, asked, next)
+  const count = did.turn && did.next ? 2 : did.turn || did.next ? 1 : 0
+  const { stop } = result
+  const notes = drivingNotes(result)
+  if (stop && next === 'pull-up') notes.push(...stopNotes(stop))
 
   useEffect(() => heading.current?.focus({ preventScroll: true }), [])
 
@@ -31,16 +55,21 @@ export function Done({ result }: { result: DriveResult }) {
       <h1
         ref={heading}
         tabIndex={-1}
-        className={`text-3xl leading-tight font-extrabold outline-none ${right ? 'text-route' : 'text-stop'}`}
+        className={`text-3xl leading-tight font-extrabold outline-none ${count === 2 ? 'text-route' : 'text-stop'}`}
       >
-        <span aria-hidden="true">{right ? '✓ ' : '✗ '}</span>
-        {t(right ? 'rightWay' : 'wrongWay')}
+        {count === 2 && <span aria-hidden="true">✓ </span>}
+        {t(`followed${count}`)}
       </h1>
-      <SignPlate kind="route">
-        <p className="text-base font-normal">{t('examinerSaid')}</p>
-        <p className="text-2xl leading-snug font-bold">{line(TURN_LINES[asked]).text}</p>
-      </SignPlate>
-      <p className="text-lg">{t(`youWent${result.took}`)}</p>
+      <ol className="grid gap-4">
+        <Instruction lineId={TURN_LINES[asked]} good={did.turn} did={t(`youWent${result.took}`)} />
+        <Instruction
+          lineId={NEXT_LINES[next]}
+          good={did.next}
+          did={t(
+            !stop ? 'droveOn' : next === 'continue' ? 'stoppedAnyway' : `pulledUp${stop.side}`,
+          )}
+        />
+      </ol>
       {assisted ? (
         <p className="leading-snug">{t('carDrove')}</p>
       ) : (
@@ -49,7 +78,7 @@ export function Done({ result }: { result: DriveResult }) {
             {t('notes')}
           </h2>
           <ul className="grid gap-2">
-            {drivingNotes(result).map((note) => (
+            {notes.map((note) => (
               <li key={note.text} className="grid grid-cols-[1.25rem_1fr] leading-snug">
                 <Mark good={note.good} />
                 {note.text}
@@ -59,7 +88,7 @@ export function Done({ result }: { result: DriveResult }) {
         </section>
       )}
       <div className="sticky bottom-0 mt-auto flex flex-wrap gap-2 bg-overcast py-1">
-        <Button className="grow" onClick={() => startDrive(randomTurn(), assisted)}>
+        <Button className="grow" onClick={() => startNew(assisted)}>
           {t('again')}
         </Button>
         <Link to="/" className={buttonClass('plain')}>
