@@ -1,6 +1,7 @@
 /**
- * Stage 6: packs the street for the app. Geometry, props and repeating pictures go into
- * models/street.glb; light maps and sky are loose files, because glTF has no place for them.
+ * Stage 6: packs a section for the app, `street` or `crossroads`. Geometry, props and repeating
+ * pictures go into models/street.glb; light maps and sky are loose files, because glTF has no place
+ * for them. models/crossroads.glb has no pictures: the app uses the street's, by name of material.
  */
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -14,19 +15,22 @@ const root = join(import.meta.dirname, '../..')
 const sharp = createRequire(join(root, 'node_modules/.pnpm/node_modules/'))('sharp')
 sharp.concurrency(8)
 const out = join(import.meta.dirname, 'out')
+const section = process.env.SECTION ?? 'street'
+const first = section === 'street'
+const work = join(out, section)
 const loose = join(root, 'apps/web/public/street')
 mkdirSync(loose, { recursive: true })
 await MeshoptEncoder.ready
 
-const { meshes } = JSON.parse(readFileSync(join(out, 'mesh.json'), 'utf8'))
-const bin = readFileSync(join(out, 'mesh.bin'))
+const { meshes } = JSON.parse(readFileSync(join(work, 'mesh.json'), 'utf8'))
+const bin = readFileSync(join(work, 'mesh.bin'))
 const doc = new Document()
 doc.setLogger(new Logger(Logger.Verbosity.ERROR))
 doc.getRoot().getAsset().copyright =
   'Drive & Speak. Textures from ambientCG (CC0); see docs/asset-licences.md'
-doc.createExtension(EXTTextureWebP).setRequired(true)
+if (first) doc.createExtension(EXTTextureWebP).setRequired(true)
 const buffer = doc.createBuffer()
-const scene = doc.createScene('street')
+const scene = doc.createScene(section)
 
 const take = (Type, at, count) =>
   new Type(bin.buffer.slice(bin.byteOffset + at, bin.byteOffset + at + count * 4))
@@ -35,10 +39,11 @@ const accessor = (type, array) =>
 
 /** Quality for each; fine grain needs more, plain plaster hardly any. */
 const QUALITY = { road: 78, brick: 80, paving: 82, openings: 88, decals: 86, plain: 70, fence: 72 }
-/** Street.tsx multiplies vertex colours by this again. */
+/** The app multiplies vertex colours by this again. */
 const COLOUR_MAX = 4
 const materials = new Map()
 async function material(name) {
+  if (!first && !materials.has(name)) materials.set(name, doc.createMaterial(name))
   if (!materials.has(name)) {
     const colour = sharp(join(out, `tiles/${name}.png`))
     const alpha = join(out, `tiles/${name}-alpha.png`)
@@ -90,7 +95,7 @@ const io = new NodeIO()
   .registerDependencies({ 'meshopt.encoder': MeshoptEncoder })
 await doc.transform(
   weld(),
-  // One grid for the whole street, or neighbouring stretches would be rounded apart and leave cracks
+  // One grid for the whole section, or neighbouring stretches would be rounded apart and leave cracks
   meshopt({
     encoder: MeshoptEncoder,
     level: 'medium',
@@ -101,31 +106,30 @@ await doc.transform(
     quantizeNormal: 12,
   }),
 )
-const target = join(root, 'apps/web/public/models/street.glb')
+const target = join(root, `apps/web/public/models/${section}.glb`)
 await io.write(target, doc)
 
 const picture = (from, to, options, change = (i) => i) =>
-  change(sharp(join(out, from)).removeAlpha())
+  change(sharp(from).removeAlpha())
     .webp({ effort: 6, smartSubsample: true, ...options })
     .toFile(join(loose, to))
-await picture('tiles/light-ground.png', 'light-ground.webp', { quality: 86 })
-await picture('tiles/light-walls.png', 'light-walls.webp', { quality: 86 })
-await picture('sky-visible.png', 'sky.webp', { quality: 90 }, (i) => i.resize(3072, 768))
-// Before the first panorama is taken, the sky alone will do
-if (!existsSync(join(out, 'around.png')))
-  await sharp(join(out, 'sky-visible.png'))
-    .resize(1024, 256)
-    .extend({ bottom: 256, background: '#5a5956' })
-    .toFile(join(out, 'around.png'))
-await picture('around.png', 'around.webp', { quality: 88 })
+const light = first ? 'light' : section
+for (const page of ['ground', 'walls'])
+  await picture(join(work, `light-${page}.png`), `${light}-${page}.webp`, { quality: 86 })
+if (first) {
+  const sky = join(out, 'sky-visible.png')
+  const around = join(out, 'around.png')
+  await picture(sky, 'sky.webp', { quality: 90 }, (i) => i.resize(3072, 768))
+  // Before the first panorama is taken, the sky alone will do
+  if (!existsSync(around))
+    await sharp(sky).resize(1024, 256).extend({ bottom: 256, background: '#5a5956' }).toFile(around)
+  await picture(around, 'around.webp', { quality: 88 })
+}
 
 let total = 0
-for (const f of [
-  target,
-  ...['light-ground', 'light-walls', 'sky', 'around'].map((n) => join(loose, `${n}.webp`)),
-]) {
-  if (!existsSync(f)) continue
+const pictures = [`${light}-ground`, `${light}-walls`, ...(first ? ['sky', 'around'] : [])]
+for (const f of [target, ...pictures.map((n) => join(loose, `${n}.webp`))]) {
   total += statSync(f).size
   console.log((statSync(f).size / 1e6).toFixed(2), 'MB', f.split('/').at(-1))
 }
-console.log(total / 1e6, 'MB in all')
+console.log((total / 1e6).toFixed(2), 'MB in all')

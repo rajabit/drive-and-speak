@@ -1,5 +1,6 @@
 /**
- * Opens the street alone in Chromium, through the app's own code, and photographs it.
+ * Opens the street and the crossroads in Chromium, through the app's own code, without the learner's
+ * car, and photographs them.
  *
  *   node view.mjs around          stage 7: what the glass and the learner's car reflect
  *   node view.mjs <folder> [names]   pictures from the learner's eye, with draw calls and triangles
@@ -26,18 +27,19 @@ import { Canvas, useThree } from '@react-three/fiber'
 import { createElement as h, Suspense, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import * as THREE from 'three'
-import { Street } from '/src/features/sim/world/Street.tsx'
+import { useSim } from '/src/features/sim/store.ts'
+import { World } from '/src/features/sim/world/World.tsx'
 const q = new URLSearchParams(location.search)
 function Ready() {
   const state = useThree()
-  useEffect(() => { Object.assign(window, { state, THREE }) })
+  useEffect(() => { Object.assign(window, { state, THREE, useSim }) })
   return null
 }
 // As in SimCanvas.tsx
 const gl = { preserveDrawingBuffer: true, toneMapping: THREE[(q.get('tone') ?? 'ACESFilmic') + 'ToneMapping'], toneMappingExposure: Number(q.get('exposure') ?? 1.6) }
 createRoot(document.getElementById('root')).render(
   h(Canvas, { dpr: 1, frameloop: 'never', camera: { near: 0.1, far: 400 }, gl },
-    h(Suspense, { fallback: null }, h(Street), h(Ready))))`
+    h(Suspense, { fallback: null }, h(World), h(Ready))))`
 
 const server = await createServer({
   root: web,
@@ -62,7 +64,7 @@ const server = await createServer({
 await server.listen()
 const browser = await chromium.launch({
   executablePath: '/usr/bin/chromium',
-  args: ['--enable-gpu', '--use-angle=gl-egl', '--ignore-gpu-blocklist'],
+  args: ['--enable-gpu', '--use-angle=vulkan', '--ignore-gpu-blocklist'],
 })
 try {
   const page = await browser.newPage({ viewport: { width: 1600, height: 900 } })
@@ -77,7 +79,7 @@ try {
   await server.close()
 }
 
-/** The whole view from the middle of the road, as one picture. AROUND_MAX of Street.tsx is its white. */
+/** The whole view from the middle of the road, as one picture. AROUND_MAX in world/sky.ts is its white. */
 async function around(page) {
   const url = await page.evaluate(async () => {
     const { THREE, state } = window
@@ -147,6 +149,17 @@ async function around(page) {
 
 async function pictures(page) {
   mkdirSync(mode, { recursive: true })
+  // The crossroads follows once the learner could drive
+  await page.evaluate(() => window.useSim.setState({ ready: true }))
+  await page.waitForFunction(
+    () => {
+      const found = []
+      window.state.scene.traverse((o) => o.name.startsWith('main__') && found.push(o))
+      return found.length > 0
+    },
+    null,
+    { timeout: 60_000, polling: 200 },
+  )
   /** x, z, turned to the left by, looking up by, field of view */
   const eyes = {
     z0: [2.2, 0, 0, 0, 60],
@@ -166,6 +179,31 @@ async function pictures(page) {
     'house-right': [2.2, 60, -65, 4, 60],
     'car-close': [2.2, 27, -35, -3, 60],
     ground: [2.2, 20, 8, -22, 60],
+    // From the street over the seam, and back
+    'seam-east': [92, 158.2, 90, 0, 60],
+    'seam-west': [-92, 161.8, -90, 0, 60],
+    'seam-east-down': [106, 158.2, 90, -14, 60],
+    'seam-west-down': [-106, 161.8, -90, -14, 60],
+    'seam-east-back': [128, 161.8, -90, 0, 60],
+    'seam-west-back': [-128, 158.2, 90, 0, 60],
+    // At the crossroads
+    'c-40': [140, 158.2, 90, 0, 60],
+    lights: [166, 158.2, 90, 0, 60],
+    'lights-right': [166, 158.2, 40, 0, 60],
+    'lights-left': [166, 158.2, 140, 0, 60],
+    'lights-west': [-166, 161.8, -90, 0, 60],
+    'c-middle': [178, 158.2, 60, 0, 60],
+    'exit-ahead': [192, 158.2, 90, 0, 60],
+    'exit-north': [181.8, 172, 0, 0, 60],
+    'exit-south': [178.2, 148, 180, 0, 60],
+    'exit-west': [-192, 161.8, -90, 0, 60],
+    'far-north': [181.8, 212, 0, 0, 60],
+    'back-ahead': [240, 158.2, -90, 0, 60],
+    'back-west': [-240, 161.8, 90, 0, 60],
+    'back-north': [181.8, 222, 180, 0, 60],
+    pub: [184, 158.2, -52, 6, 60],
+    shop: [174, 158.2, 48, 5, 60],
+    corner: [-166, 161.8, -72, 3, 60],
   }
   for (const [name, eye] of Object.entries(eyes)) {
     if (only && !only.split(',').includes(name)) continue

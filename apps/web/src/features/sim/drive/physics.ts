@@ -1,4 +1,5 @@
-import { LAYOUT, type Surface, surfaceAt } from '../layout'
+import { LAYOUT, type Surface } from '../layout'
+import { surfaceAt } from '../places'
 
 /** Every step is the same length, so the car behaves alike on a slow and a fast computer. */
 export const STEP = 1 / 120

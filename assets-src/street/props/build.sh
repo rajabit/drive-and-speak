@@ -5,7 +5,7 @@
 set -e
 cd "$(dirname "$0")"
 [ $# -gt 0 ] || set -- parked-car parked-car-b tree-a tree-b hedge bush lamp-post wheelie-bin \
-  sign-give-way sign-20-zone sign-street-name telegraph-pole gate post-box
+  sign-give-way sign-20-zone sign-street-name telegraph-pole gate post-box traffic-light
 mkdir -p ../out/props/.work/shared
 leaves= art=
 for name in "$@"; do
@@ -16,7 +16,7 @@ for name in "$@"; do
     parked-car-b) script=van.py ;;
     tree-a | tree-b) script=trees.py leaves=${leaves:-needed} ;;
     hedge | bush) script=shrubs.py leaves=${leaves:-needed} ;;
-    lamp-post | wheelie-bin | telegraph-pole | gate) script=furniture.py ;;
+    lamp-post | wheelie-bin | telegraph-pole | gate | traffic-light) script=furniture.py ;;
     sign-give-way | sign-20-zone | sign-street-name | post-box) script=furniture.py art=${art:-needed} ;;
     *) echo "unknown prop: $name" >&2; exit 1 ;;
   esac

@@ -4,19 +4,17 @@ import { button, expect, test } from './support/app'
 import { line } from './support/content'
 
 /** The street and the car are heavy, and the car needs time to drive down the road. */
-test.setTimeout(150_000)
+test.setTimeout(210_000)
 
 /**
- * Chance picks what the examiner asks for: below 0.5 is left and pull up, above is right and go on. Only for a road that is ready:
- * three.js tells textures and models apart by random names, and mixes them up without chance.
+ * Chance picks what the examiner asks for: 0.2 is left, pull up, left; 0.5 is right, go on, ahead.
+ * Only for a road that is ready: three.js tells textures and models apart by random names, and
+ * mixes them up without chance.
  */
-const askFor = (page: Page, way: 'left' | 'right') =>
-  page.evaluate(
-    (pick) => {
-      Math.random = () => pick
-    },
-    way === 'left' ? 0.2 : 0.8,
-  )
+const askFor = (page: Page, chance: number) =>
+  page.evaluate((pick) => {
+    Math.random = () => pick
+  }, chance)
 
 async function openRoad(page: Page) {
   await page.goto('/road')
@@ -28,27 +26,44 @@ const faults = async (page: Page) => {
   return violations.map(({ id, nodes }) => `${id}: ${nodes[0]?.html}`)
 }
 
-for (const [asked, chosen, after, heading] of [
-  ['right', 'right', 'Keep driving', 'You followed both instructions'],
-  ['left', 'right', 'Stop at the side of the road', 'You followed one instruction'],
-] as const)
-  test(`the car drives: asked for ${asked}, chose ${chosen}, then ${after}`, async ({ page }) => {
+const DRIVES = [
+  {
+    name: 'all three instructions followed',
+    chance: 0.5,
+    asked: ['road-end-right', 's05-continue-straight', 'lights-ahead'],
+    choose: ['Go right', 'Keep driving', 'Go straight on'],
+    heading: 'You followed all three instructions',
+    did: [
+      'Correct: You turned right.',
+      'Correct: You drove on along the road.',
+      'Correct: You went straight on.',
+    ],
+  },
+  {
+    name: 'the first instruction missed',
+    chance: 0.2,
+    asked: ['s05-end-of-road-left', 's05-pull-up-left', 's06-traffic-lights-left'],
+    choose: ['Go right', 'Stop at the side of the road', 'Go left'],
+    heading: 'You followed two instructions',
+    did: [
+      'Not what the examiner asked: You turned right.',
+      'Correct: You pulled up on the left.',
+      'Correct: You turned left.',
+    ],
+  },
+]
+
+for (const { name, chance, asked, choose, heading, did } of DRIVES)
+  test(`the car drives: ${name}`, async ({ page }) => {
     await openRoad(page)
-    await askFor(page, asked)
+    await askFor(page, chance)
     expect(await faults(page)).toEqual([])
     await page.getByRole('button', { name: /^Let the car drive/ }).press('Enter')
-    await button(page, chosen === 'right' ? 'Go right' : 'Go left').press('Enter', {
-      timeout: 60_000,
-    })
-    await button(page, after).press('Enter', { timeout: 60_000 })
+    for (const choice of choose) await button(page, choice).press('Enter', { timeout: 90_000 })
+    await expect(page.getByText('The lights are green.')).toBeAttached({ timeout: 60_000 })
     await expect(page.getByRole('heading', { name: heading })).toBeFocused({ timeout: 60_000 })
-    const said = line(asked === 'left' ? 's05-end-of-road-left' : 'road-end-right').text
-    await expect(page.getByText(said)).toBeVisible()
-    await expect(page.getByText(`You turned ${chosen}.`)).toBeVisible()
-    const next = asked === 'left' ? 's05-pull-up-left' : 's05-continue-straight'
-    await expect(page.getByText(line(next).text)).toBeVisible()
-    const did = asked === 'left' ? 'You pulled up on the left.' : 'You drove on along the road.'
-    await expect(page.getByText(did)).toBeVisible()
+    for (const id of asked) await expect(page.getByText(line(id).text)).toBeVisible()
+    for (const text of did) await expect(page.getByText(text, { exact: true })).toBeVisible()
     expect(await faults(page)).toEqual([])
   })
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { surfaceAt } from '../layout'
+import { surfaceAt } from '../places'
 import { type CarState, carAtStart, type Input, MPH, STEP, step, touches } from './physics'
 
 const NOTHING: Input = { go: 0, brake: 0, steer: 0 }

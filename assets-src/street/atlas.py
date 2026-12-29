@@ -1,7 +1,7 @@
 """
 Stage 3: windows and doors, modelled in full and photographed straight on into one sheet.
 Even light from all sides leaves only the shade of the shape itself; the street's own light is
-multiplied in later. The second picture marks the glass, which Street.tsx makes reflect.
+multiplied in later. The second picture marks the glass, which the app makes reflect.
 """
 
 import math
@@ -281,6 +281,34 @@ class Item:
             self.box(a + 0.08, a + 0.105, 0.6, 1.7, 0.0, 0.025, "chrome", 0.01)
         self.furniture(a + 0.06 if colour == "grey" else b - 0.06, 1.12 if colour == "white" else 0.86, "chrome")
 
+    def shop_window(self, seed):
+        """Painted frame with small panes along the top, and shelves of goods in a lit shop."""
+        w, h, t = self.w, self.h, 0.06
+        rng = random.Random(seed)
+        self.ring(0, w, 0, h, t, -0.09, 0, "navy", 0.008)
+        top = h - 0.33
+        self.box(t, w - t, top, top + 0.045, -0.08, -0.012, "navy", 0.006)
+        for i in range(1, 8):
+            x = t + (w - 2 * t) * i / 8
+            self.box(x - 0.011, x + 0.011, top + 0.045, h - t, -0.075, -0.02, "navy", 0.003)
+        x = w * (0.36 if seed % 2 else 0.62)
+        self.box(x - 0.02, x + 0.02, t, top, -0.08, -0.012, "navy", 0.006)
+        self.room(t, w - t, t, h - t, 0.9, "linen")
+        goods = ["amber", "ruby", "leaf", "vase", "pot", "blind", "shade", "net", "slate-cloth", "rust-cloth", "sage-cloth"]
+        for y in (t, t + 0.33, t + 0.64):
+            z = -0.62 if y > t else -0.36
+            self.box(t, w - t, y, y + 0.02, z - 0.18, z + 0.02, "sill", 0)
+            x = t + 0.03
+            while x < w - t - 0.12:
+                # The same thing stands several times side by side
+                wide, tall, key = rng.uniform(0.05, 0.11), rng.uniform(0.11, 0.24), rng.choice(goods)
+                for _ in range(rng.randint(2, 5)):
+                    if x + wide < w - t:
+                        self.box(x, x + wide * 0.93, y + 0.02, y + 0.02 + tall, z - 0.12, z, key, 0.006)
+                        self.box(x + wide * 0.12, x + wide * 0.8, y + 0.02 + tall * 0.35, y + 0.02 + tall * 0.62, z, z + 0.002, "linen", 0)
+                    x += wide
+                x += rng.uniform(0.0, 0.06)
+
     def garage(self):
         self.ring(0, self.w, -0.06, self.h, 0.06, -0.09, 0, "paint", 0.006)
         n = 15
@@ -302,6 +330,8 @@ def build(name):
         i.casement([0.5, 0.5], [(True, False), (True, True), (False, True)][n], ["drapes", "nets", "venetian"][n])
     elif kind == "picture":
         i.casement([0.25, 0.5, 0.25], (True, False, True), ["drapes", "half"][n])
+    elif kind == "shopfront":
+        i.shop_window(n)
     elif kind == "bayfront":
         i.casement([0.5, 0.5], (True, True), ["drapes", "nets"][n], lead="top")
     elif kind == "bayside":

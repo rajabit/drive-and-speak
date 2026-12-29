@@ -1,7 +1,7 @@
 import { Canvas } from '@react-three/fiber'
 import { Suspense } from 'react'
 import { ACESFilmicToneMapping } from 'three'
-import { Street } from '../world/Street'
+import { World } from '../world/World'
 import { LearnerCar } from './LearnerCar'
 
 /** Mirrors draw the street a second time, which is too much for a phone; there the car drives itself. */
@@ -24,7 +24,7 @@ export function SimCanvas({ label }: { label: string }) {
       camera={{ fov: 58, near: 0.1, far: 400 }}
     >
       <Suspense fallback={null}>
-        <Street />
+        <World />
         <LearnerCar mirrors={!onPhone} />
       </Suspense>
     </Canvas>

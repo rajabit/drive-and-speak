@@ -22,8 +22,8 @@ describe('surfaceAt', () => {
   })
 
   it('has road both ways at the end, and none straight on', () => {
-    expect(surfaceAt(LAYOUT.finishX, 158)).toBe('road')
-    expect(surfaceAt(-LAYOUT.finishX, 162)).toBe('road')
+    expect(surfaceAt(LAYOUT.speakAgainX, 158)).toBe('road')
+    expect(surfaceAt(-LAYOUT.speakAgainX, 162)).toBe('road')
     expect(surfaceAt(0, 170)).toBe('blocked')
   })
 

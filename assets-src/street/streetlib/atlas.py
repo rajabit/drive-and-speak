@@ -18,6 +18,7 @@ OPENINGS = {
     **{f"door-30s-{i}": (1.0, 2.1) for i in ("sage", "black")},
     **{f"door-new-{i}": (0.95, 2.1) for i in ("white", "blue", "grey")},
     "garage": (2.3, 2.1),
+    **{f"shopfront-{i}": (2.3, 1.35) for i in "ab"},
 }
 
 DECALS = {
@@ -33,6 +34,9 @@ DECALS = {
     "crack": (2.0, 0.4),
     "weeds": (2.0, 0.3),
     "nameplate": (1.6, 0.36),
+    "fascia-shop": (1.9, 0.32),
+    "fascia-pub": (1.9, 0.32),
+    "pubsign": (0.7, 0.95),
     "meter": (0.42, 0.56),
     "alarm": (0.26, 0.3),
     "vent": (0.24, 0.16),

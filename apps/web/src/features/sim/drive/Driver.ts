@@ -5,10 +5,11 @@ import { Cockpit } from './Cockpit'
 import { type Controls, listenToKeys } from './controls'
 import { calm, Head } from './Head'
 import { flick } from './indicators'
+import { signalsOf } from './lights'
 import { RoadBehind } from './mirror'
 import { type Input, MPH } from './physics'
 import { DrivingSound, revsAt } from './sound'
-import { advance, newTrip, type Trip } from './trip'
+import { advance, newTrip, type Orders, type Trip } from './trip'
 
 /** Where the needles are at the end of the car's own animations. */
 const SPEEDOMETER_MPH = 30
@@ -30,6 +31,13 @@ export class Driver {
   private readonly cockpit: Cockpit
   private readonly head: Head
   private trip: Trip = newTrip()
+  private readonly orders: Orders = {
+    driving: false,
+    assisted: false,
+    picked: null,
+    pickedNext: null,
+    pickedLights: null,
+  }
   private drive = useSim.getState().drive
   private controls: Controls | null = null
   private sound: DrivingSound | null = null
@@ -59,19 +67,21 @@ export class Driver {
   /** Call every frame. */
   update(scene: Scene, frame: number) {
     const seconds = Math.min(frame, LONGEST_FRAME)
-    const orders = useSim.getState()
-    const driving = orders.phase === 'driving'
-    if (orders.drive !== this.drive) this.startAgain(orders.drive)
+    const state = useSim.getState()
+    const driving = state.phase === 'driving'
+    if (state.drive !== this.drive) this.startAgain(state.drive)
     this.listen(driving)
 
     const { trip } = this
     const { car } = trip
-    advance(trip, seconds, this.controls?.input ?? NOTHING, {
-      driving,
-      assisted: orders.assisted,
-      picked: orders.picked,
-      pickedNext: orders.pickedNext,
-    })
+    // One object for all frames, so there is nothing to tidy up.
+    const { orders } = this
+    orders.driving = driving
+    orders.assisted = state.assisted
+    orders.picked = state.picked
+    orders.pickedNext = state.pickedNext
+    orders.pickedLights = state.pickedLights
+    advance(trip, seconds, this.controls?.input ?? NOTHING, orders)
     if (!driving) trip.stalk.on = 'off'
 
     this.placeCar()
@@ -82,7 +92,7 @@ export class Driver {
     this.camera.position.copy(this.cockpit.eye).applyMatrix4(this.place.matrixWorld)
     this.behind?.update(this.renderer, scene, this.place)
     this.sound?.follow(this.revs, car.speed, car.accelerator)
-    this.tell(orders)
+    this.tell(state)
 
     const moving = car.speed !== 0 || Math.abs(car.pitchRate) + Math.abs(car.rollRate) > SETTLED
     if (driving || moving || looking || this.frames <= WARM_UP) this.invalidate()
@@ -147,13 +157,16 @@ export class Driver {
   }
 
   /** Writes to the store what the screen needs, and only when it changed. */
-  private tell({ phase, ready, mph, indicator, stage }: ReturnType<typeof useSim.getState>) {
-    const { car, course } = this.trip
+  private tell(state: ReturnType<typeof useSim.getState>) {
+    const { phase, ready, mph, indicator, stage, signals } = state
+    const { car, course, lights } = this.trip
     if (this.frames++ === WARM_UP && !ready) useSim.setState({ ready: true })
     const speed = Math.round(Math.abs(car.speed) / MPH)
     if (speed !== mph) useSim.setState({ mph: speed })
     if (this.indicator !== indicator) useSim.setState({ indicator: this.indicator })
     if (phase !== 'driving') return
+    const { x, z } = signalsOf(lights)
+    if (x !== signals.x || z !== signals.z) useSim.setState({ signals: { x, z } })
     if (course.stage !== stage) useSim.setState({ stage: course.stage })
     if (course.result) useSim.setState({ result: course.result, phase: 'done' })
   }

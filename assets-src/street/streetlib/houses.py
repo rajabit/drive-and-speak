@@ -53,10 +53,11 @@ def opening(s, f, a, y, name, *, depth=0.09, tint=None, reveal=WHITE, tilt=None,
            normals=normals)  # fmt: skip
     b, t = a + w, y + h
     dark = reveal * 0.9
-    s.small("plain", [f.at(a, y, -depth), f.at(a, y, 0), f.at(a, t, 0), f.at(a, t, -depth)], dark, f.a)
-    s.small("plain", [f.at(b, y, -depth), f.at(b, y, 0), f.at(b, t, 0), f.at(b, t, -depth)], dark, -f.a)
-    s.small("plain", [f.at(a, t, -depth), f.at(b, t, -depth), f.at(b, t, 0), f.at(a, t, 0)], dark, -UP)
-    s.small("plain", [f.at(a, y, -depth), f.at(b, y, -depth), f.at(b, y, 0), f.at(a, y, 0)], dark, UP)
+    # Thin, but without them there is a gap round every window
+    s.small("plain", [f.at(a, y, -depth), f.at(a, y, 0), f.at(a, t, 0), f.at(a, t, -depth)], dark, f.a, reveal=True)
+    s.small("plain", [f.at(b, y, -depth), f.at(b, y, 0), f.at(b, t, 0), f.at(b, t, -depth)], dark, -f.a, reveal=True)
+    s.small("plain", [f.at(a, t, -depth), f.at(b, t, -depth), f.at(b, t, 0), f.at(a, t, 0)], dark, -UP, reveal=True)
+    s.small("plain", [f.at(a, y, -depth), f.at(b, y, -depth), f.at(b, y, 0), f.at(a, y, 0)], dark, UP, reveal=True)
     return a, b, y, t
 
 

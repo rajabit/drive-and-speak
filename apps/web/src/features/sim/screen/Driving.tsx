@@ -1,13 +1,14 @@
 import { line } from '@ds/content'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { useShallow } from 'zustand/react/shallow'
 import { playLine, stopLine } from '../../../audio/playLine'
 import { Button, buttonClass } from '../../../ui/Button'
 import { KeepFocus } from '../../../ui/KeepFocus'
 import { SignPlate } from '../../../ui/SignPlate'
 import type { Turn } from '../layout'
-import { type Indicator, type Next, useSim } from '../store'
-import { MOVE_OFF, NEXT_LINES, TURN_LINES } from './lines'
+import { type Indicator, type Next, type Signal, type Stage, useSim, type Way } from '../store'
+import { LIGHTS_LINES, MOVE_OFF, NEXT_LINES, TURN_LINES } from './lines'
 import { LIMIT_MPH } from './notes'
 import { recordChoice } from './record'
 import { t } from './strings'
@@ -19,13 +20,12 @@ import { t } from './strings'
 const toRoad = (from: Element | null) =>
   from?.closest<HTMLElement>('[role="group"]')?.focus({ preventScroll: true })
 
-function Arrow({ way, className = '' }: { way: Turn; className?: string }) {
+/** The drawing points left; the other ways are turned from it. */
+const POINTING: Record<Way, string> = { left: '', ahead: 'rotate-90', right: '-scale-x-100' }
+
+function Arrow({ way, className = '' }: { way: Way; className?: string }) {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      className={`${way === 'right' ? '-scale-x-100' : ''} ${className}`}
-    >
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={`${POINTING[way]} ${className}`}>
       <path d="M11 3L2 12l9 9v-5h11V8H11z" fill="currentColor" />
     </svg>
   )
@@ -76,6 +76,40 @@ function Dials() {
   )
 }
 
+const LAMPS = [
+  { colour: 'fill-stop', lit: ['red', 'red-amber'] },
+  { colour: 'fill-[#ffb000]', lit: ['amber', 'red-amber'] },
+  { colour: 'fill-[#2fd07a]', lit: ['green'] },
+]
+
+/** The light in words, for anyone who cannot tell its colours apart. */
+function LightSign({ signal }: { signal: Signal }) {
+  return (
+    // Hidden from screen readers, which get each change as a sentence instead.
+    <div
+      aria-hidden="true"
+      className="flex items-center gap-2 rounded-plate bg-paint px-3 py-2 shadow-[0_2px_8px_rgb(36_40_45/0.4)]"
+    >
+      <svg viewBox="0 0 16 40" aria-hidden="true" className="h-12 w-auto shrink-0">
+        <rect width="16" height="40" rx="4" className="fill-tarmac" />
+        {LAMPS.map(({ colour, lit }, index) => (
+          <circle
+            key={colour}
+            cx="8"
+            cy={8 + index * 12}
+            r="4.5"
+            className={lit.includes(signal) ? colour : 'fill-kerb'}
+          />
+        ))}
+      </svg>
+      <p className="text-sm leading-tight font-semibold">
+        {t('light')}
+        <span className="block text-xl font-extrabold">{t(`signal${signal}`)}</span>
+      </p>
+    </div>
+  )
+}
+
 /** Says what changed, for screen readers. The speed itself would never stop talking. */
 function useNews() {
   const [news, setNews] = useState('')
@@ -95,7 +129,7 @@ function useNews() {
 }
 
 /** For the learner who lets the car drive. */
-function Choices<T extends Turn | Next>({
+function Choices<T extends Way | Next>({
   ways,
   picked,
   onPick,
@@ -104,8 +138,10 @@ function Choices<T extends Turn | Next>({
   picked: T | null
   onPick(way: T, button: Element): void
 }) {
+  // Three do not fit side by side on a phone unless each arrow sits above its words.
+  const three = ways.length === 3
   return (
-    <div className="flex w-full max-w-md justify-between gap-3 sm:mt-16">
+    <div className={`flex w-full max-w-md justify-between sm:mt-16 ${three ? 'gap-2' : 'gap-3'}`}>
       {picked ? (
         <p className="mx-auto rounded-plate bg-paint px-4 py-2 text-lg font-bold">
           {t(`chosen${picked}`)}
@@ -114,10 +150,12 @@ function Choices<T extends Turn | Next>({
         ways.map((way) => (
           <Button
             key={way}
-            className={`on-green pointer-events-auto flex-1 !text-xl !font-bold ring-2 ring-paint ring-inset ${way === 'right' ? 'flex-row-reverse' : ''}`}
+            className={`on-green pointer-events-auto flex-1 !font-bold ring-2 ring-paint ring-inset ${three ? 'basis-0 flex-col !gap-1 !px-2' : `!text-xl ${way === 'right' ? 'flex-row-reverse' : ''}`}`}
             onClick={(event) => onPick(way, event.currentTarget)}
           >
-            {(way === 'left' || way === 'right') && <Arrow way={way} className="size-7" />}
+            {(way === 'left' || way === 'ahead' || way === 'right') && (
+              <Arrow way={way} className="size-7" />
+            )}
             {t(`go${way}`)}
           </Button>
         ))
@@ -127,12 +165,32 @@ function Choices<T extends Turn | Next>({
 }
 
 export function Driving() {
-  const { asked, next, assisted, picked, pickedNext, stage } = useSim()
+  // Without the speed, which changes all the time and has its own small part of the screen.
+  const { asked, next, askedLights, assisted, picked, pickedNext, pickedLights, stage } = useSim(
+    useShallow((state) => ({
+      asked: state.asked,
+      next: state.next,
+      askedLights: state.askedLights,
+      assisted: state.assisted,
+      picked: state.picked,
+      pickedNext: state.pickedNext,
+      pickedLights: state.pickedLights,
+      stage: state.stage,
+    })),
+  )
+  const signal = useSim((state) => state.signals.x)
   const [shown, setShown] = useState(false)
+  // The last stage whose line has been said.
+  const [heard, setHeard] = useState<Stage | null>(null)
   const [news, setNews] = useNews()
   const top = useRef<HTMLDivElement>(null)
-  const lineId =
-    stage === 'move-off' ? MOVE_OFF : stage === 'turn' ? TURN_LINES[asked] : NEXT_LINES[next]
+  const lineId = {
+    'move-off': MOVE_OFF,
+    turn: TURN_LINES[asked],
+    next: NEXT_LINES[next],
+    'move-on': MOVE_OFF,
+    lights: LIGHTS_LINES[askedLights],
+  }[stage]
 
   useEffect(() => toRoad(top.current), [])
 
@@ -140,22 +198,25 @@ export function Driving() {
     let live = true
     // Announced after the examiner has finished, so a screen reader does not talk over them.
     void playLine(lineId).then(() => {
+      if (!live) return
+      setHeard(stage)
       const state = useSim.getState()
-      if (!live || !state.assisted) return
-      if (state.stage === 'turn' && !state.picked) setNews(t('chooseNow'))
-      if (state.stage === 'next' && !state.pickedNext) setNews(t('chooseNext'))
+      if (!state.assisted) return
+      if (stage === 'turn' && !state.picked) setNews(t('chooseNow'))
+      if (stage === 'next' && !state.pickedNext) setNews(t('chooseNext'))
+      if (stage === 'lights' && !state.pickedLights) setNews(t('chooseLights'))
     })
     return () => {
       live = false
       stopLine()
     }
-  }, [lineId, setNews])
+  }, [stage, lineId, setNews])
 
   useEffect(() => {
     if (shown) useSim.setState(({ read }) => ({ read: [...read, stage] }))
   }, [shown, stage])
 
-  function choose(way: Turn | Next, correct: boolean, button: Element) {
+  function choose(way: Way | Next, correct: boolean, button: Element) {
     toRoad(button)
     recordChoice(lineId, correct, !useSim.getState().read.includes(stage))
     setNews(t(`chosen${way}`))
@@ -201,10 +262,23 @@ export function Driving() {
             }}
           />
         )}
+        {assisted && stage === 'lights' && (
+          <Choices
+            ways={['left', 'ahead', 'right']}
+            picked={pickedLights}
+            onPick={(way, button) => {
+              useSim.setState({ pickedLights: way })
+              choose(way, way === askedLights, button)
+            }}
+          />
+        )}
       </div>
 
       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <Dials />
+        <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-end">
+          {stage === 'lights' && <LightSign signal={signal} />}
+          <Dials />
+        </div>
         <div className="flex flex-col gap-2">
           <Button
             tone="plain"
@@ -231,6 +305,11 @@ export function Driving() {
 
       <p role="status" className="sr-only">
         {news}
+      </p>
+      {/* Its own region, so a light changing does not wipe the other news. It starts after the
+          examiner has finished, so as not to talk over them. */}
+      <p role="status" className="sr-only">
+        {stage === 'lights' && heard === 'lights' && t(`lights${signal}`)}
       </p>
     </KeepFocus>
   )

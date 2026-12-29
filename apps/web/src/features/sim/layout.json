@@ -7,7 +7,6 @@
   "limitMph": 20,
   "start": { "x": 2.5, "z": 0, "heading": 0 },
   "speakAgainX": 16,
-  "finishX": 88,
   "sunDirection": [0.45, 0.62, -0.64],
   "driveways": {
     "left": [

@@ -6,7 +6,26 @@ export type Indicator = 'left' | 'right' | 'off'
 /** What the examiner asks for after the turn. */
 export type Next = 'pull-up' | 'continue'
 /** What the examiner has said last. */
-export type Stage = 'move-off' | 'turn' | 'next'
+export type Stage = 'move-off' | 'turn' | 'next' | 'move-on' | 'lights'
+
+export type Way = Turn | 'ahead'
+/** What a traffic light shows, in the British order: red, red and amber, green, amber. */
+export type Signal = 'red' | 'red-amber' | 'green' | 'amber'
+
+/** What happened at the traffic lights. */
+export type LightsResult = {
+  took: Way
+  /** Which indicator was on as the car began to turn, or crossed the middle. */
+  indicated: Indicator
+  /** Went over the stop line on red, or on red and amber. */
+  ranRed: boolean
+  /** Went over it on amber, with room to stop when that came on. */
+  ranAmber: boolean
+  /** Where the car stood for the red light. Null for a light that was green when it got there. */
+  waited: 'at-line' | 'far-back' | null
+  /** On the left-hand side both on the way to the lights and on the new road. */
+  keptLeft: boolean
+}
 
 /** Where and how the learner pulled up. */
 export type Stop = {
@@ -36,6 +55,7 @@ export type DriveResult = {
   keptLeft: boolean
   /** Null when the learner drove on. */
   stop: Stop | null
+  lights: LightsResult
 }
 
 type SimState = {
@@ -44,11 +64,16 @@ type SimState = {
   asked: Turn
   /** What the examiner asks for after that. */
   next: Next
+  /** The way the examiner asks for at the traffic lights. */
+  askedLights: Way
   /** The car steers and keeps its speed by itself; the learner only says which way. */
   assisted: boolean
   /** The way the learner picked for an assisted drive. */
   picked: Turn | null
   pickedNext: Next | null
+  pickedLights: Way | null
+  /** The lights for each of the two roads of the crossroads. The 3D side changes them. */
+  signals: Record<'x' | 'z', Signal>
   /** The street and the car are loaded and drawn. */
   ready: boolean
   /** Whole miles per hour, so it changes a few times a second at most. */
@@ -65,15 +90,18 @@ type SimState = {
 
 /**
  * Between the screen (`screen/`) and the 3D side (`drive/`). The screen sets `phase` to `driving`,
- * `asked`, `next`, `assisted`, `picked`, `pickedNext` and `read`; the 3D side sets everything else, and `phase` to `done`.
+ * `asked`, `next`, `askedLights`, `assisted`, `picked`, `pickedNext`, `pickedLights` and `read`; the 3D side sets everything else, and `phase` to `done`.
  */
 export const useSim = create<SimState>(() => ({
   phase: 'start',
   asked: 'left',
   next: 'pull-up',
+  askedLights: 'left',
   assisted: false,
   picked: null,
   pickedNext: null,
+  pickedLights: null,
+  signals: { x: 'red', z: 'green' },
   ready: false,
   mph: 0,
   indicator: 'off',
@@ -83,14 +111,17 @@ export const useSim = create<SimState>(() => ({
   drive: 0,
 }))
 
-export function startDrive(asked: Turn, next: Next, assisted: boolean) {
+export function startDrive(asked: Turn, next: Next, askedLights: Way, assisted: boolean) {
   useSim.setState(({ drive }) => ({
     phase: 'driving',
     asked,
     next,
+    askedLights,
     assisted,
     picked: null,
     pickedNext: null,
+    pickedLights: null,
+    signals: { x: 'red', z: 'green' },
     mph: 0,
     indicator: 'off',
     stage: 'move-off',

@@ -9,7 +9,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from streetlib import core  # noqa: E402
 
-data = pickle.loads((core.OUT / "model.pickle").read_bytes())
+data = pickle.loads((core.WORK / "model.pickle").read_bytes())
 
 
 def settle(a, noise, rounds=2):
@@ -32,11 +32,11 @@ def settle(a, noise, rounds=2):
 
 strength = 0.16 if "--quick" in sys.argv else 0.05
 for page in core.PAGES:
-    a = np.load(core.OUT / f"light-{page}.npy")
+    a = np.load(core.WORK / f"light-{page}.npy")
     for c in data["charts"]:
         if c["page"] == page:
             w, h = (c["ph"], c["pw"]) if c["turned"] else (c["pw"], c["ph"])
             box = (slice(c["y"], c["y"] + h), slice(c["x"], c["x"] + w))
             a[box] = settle(a[box], strength)
-    np.save(core.OUT / f"light-{page}-clean.npy", a)
+    np.save(core.WORK / f"light-{page}-clean.npy", a)
 print("denoised")

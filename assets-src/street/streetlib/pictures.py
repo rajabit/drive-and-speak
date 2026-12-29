@@ -23,6 +23,8 @@ def save(path, a):
     exr = str(path).endswith(".exr")
     a = a.astype(np.float32) if exr else (np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)
     spec = oiio.ImageSpec(a.shape[1], a.shape[0], a.shape[2], oiio.HALF if exr else oiio.UINT8)
+    # An EXR is dated otherwise, and a new date looks like a new sky, which bakes everything again
+    spec.attribute("DateTime", "2026:01:01 00:00:00")
     out = oiio.ImageOutput.create(str(path))
     out.open(str(path), spec)
     if not out.write_image(a):

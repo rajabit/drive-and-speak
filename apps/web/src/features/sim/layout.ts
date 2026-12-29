@@ -34,21 +34,31 @@ function onRoad(x: number, z: number, wider = 0): boolean {
   return dx > 0 && dz > 0 && Math.hypot(dx, dz) >= cornerRadius - wider
 }
 
-function inParkedCar(x: number, z: number): boolean {
-  return parkedCars.some((car) => {
+type Spot = { x: number; z: number }
+
+/** Plain loops here: the car feels the ground thousands of times a second. */
+export function inParkedCar(
+  cars: readonly (Spot & { heading: number })[],
+  x: number,
+  z: number,
+): boolean {
+  for (const car of cars) {
     const turn = (car.heading * Math.PI) / 180
     const dx = x - car.x
     const dz = z - car.z
     const along = dx * Math.sin(turn) + dz * Math.cos(turn)
     const beside = dx * Math.cos(turn) - dz * Math.sin(turn)
-    return Math.abs(along) < PARKED_HALF_LENGTH && Math.abs(beside) < PARKED_HALF_WIDTH
-  })
+    if (Math.abs(along) < PARKED_HALF_LENGTH && Math.abs(beside) < PARKED_HALF_WIDTH) return true
+  }
+  return false
 }
 
-const atPost = (x: number, z: number) =>
-  posts.some(
-    (post) => Math.abs(x - post.x) < POST_HALF_WIDTH && Math.abs(z - post.z) < POST_HALF_WIDTH,
-  )
+export function atPost(all: readonly Spot[], x: number, z: number): boolean {
+  for (const post of all)
+    if (Math.abs(x - post.x) < POST_HALF_WIDTH && Math.abs(z - post.z) < POST_HALF_WIDTH)
+      return true
+  return false
+}
 
 /**
  * Whether a car between these two points would keep somebody in or out of their drive. Metres from
@@ -59,7 +69,7 @@ export const blocksDriveway = (took: Turn, from: number, to: number) =>
 
 /** What is at a point on the ground. Garden walls, parked cars, signs and poles are `blocked`. */
 export function surfaceAt(x: number, z: number): Surface {
-  if (inParkedCar(x, z) || atPost(x, z)) return 'blocked'
+  if (inParkedCar(parkedCars, x, z) || atPost(posts, x, z)) return 'blocked'
   if (onRoad(x, z)) return 'road'
   return onRoad(x, z, pavementWidth) ? 'pavement' : 'blocked'
 }

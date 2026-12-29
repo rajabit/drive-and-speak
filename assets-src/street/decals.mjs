@@ -14,6 +14,9 @@ const grid = (w, h, n, m, draw) =>
     draw(((i % n) * w) / n, (Math.floor(i / n) * h) / m, w / n, h / m),
   ).join('')
 const iron = '#4a4642'
+/** Lettering for the painted board over a shop. */
+const board = (w, h, letters, size, words) =>
+  `<text x="${w / 2}" y="${h * (0.5 + size * 0.33)}" font-family="Liberation Serif" font-weight="bold" font-size="${h * size}" text-anchor="middle" fill="${letters}">${words}</text>`
 /** Drawn in pixels of the item's own box, top left at 0, 0. */
 const draw = {
   white: (w, h) => `<rect width="${w}" height="${h}" fill="#e6e5df"/>`,
@@ -41,6 +44,29 @@ const draw = {
   nameplate: (w, h) => `<rect width="${w}" height="${h}" fill="#17181a"/>
     <rect x="5" y="5" width="${w - 10}" height="${h - 10}" fill="#eceae2"/>
     <text x="${w / 2}" y="${h * 0.68}" font-family="Liberation Sans" font-weight="bold" font-size="${h * 0.5}" text-anchor="middle" textLength="${w * 0.88}" fill="#17181a">LARKSPUR ROAD</text>`,
+  'fascia-shop': (w, h) => board(w, h, '#ece4cf', 0.62, 'GENERAL STORE'),
+  'fascia-pub': (w, h) => board(w, h, '#d2ad5e', 0.78, 'FREE HOUSE'),
+  pubsign: (w, h) => `<rect width="${w}" height="${h}" fill="#1f3a2e"/>
+    <rect x="7" y="7" width="${w - 14}" height="${h - 14}" fill="#c69c4c"/>
+    <rect x="11" y="11" width="${w - 22}" height="${h - 22}" fill="#9cb7c0"/>
+    <circle cx="${w * 0.72}" cy="${h * 0.24}" r="13" fill="#ecd9a0"/>
+    <path d="M11 ${h * 0.7}Q${w * 0.35} ${h * 0.56} ${w * 0.6} ${h * 0.66}T${w - 11} ${h * 0.62}V${h - 11}H11Z" fill="#5d7238"/>
+    <path d="M11 ${h * 0.84}Q${w * 0.5} ${h * 0.72} ${w - 11} ${h * 0.86}V${h - 11}H11Z" fill="#7f9147"/>
+    <path d="M${w * 0.44} ${h * 0.8}C${w * 0.48} ${h * 0.68} ${w * 0.46} ${h * 0.6} ${w * 0.42} ${h * 0.5}H${w * 0.56}C${w * 0.52} ${h * 0.6} ${w * 0.52} ${h * 0.7} ${w * 0.57} ${h * 0.8}Z" fill="#4a3524"/>
+    ${[
+      [0.32, 0.42, 21],
+      [0.5, 0.3, 25],
+      [0.67, 0.42, 21],
+      [0.42, 0.45, 19],
+      [0.58, 0.46, 19],
+      [0.36, 0.33, 17],
+      [0.63, 0.32, 17],
+    ]
+      .map(
+        ([x, y, r], i) =>
+          `<circle cx="${w * x}" cy="${h * y}" r="${r}" fill="${i % 2 ? '#3d5a2b' : '#4b6b33'}"/>`,
+      )
+      .join('')}`,
   railing: (w, h) => {
     const bar = (i) => (i + 0.5) * (w / 8)
     return `<rect y="22" width="${w}" height="7" fill="#17181a"/><rect y="${h - 14}" width="${w}" height="7" fill="#17181a"/>

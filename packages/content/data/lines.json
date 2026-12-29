@@ -1060,6 +1060,16 @@
     "text": "At the traffic lights, turn left."
   },
   {
+    "id": "lights-right",
+    "speaker": "examiner",
+    "text": "At the traffic lights, turn right."
+  },
+  {
+    "id": "lights-ahead",
+    "speaker": "examiner",
+    "text": "At the traffic lights, go straight ahead."
+  },
+  {
     "id": "s06-junction-right",
     "speaker": "examiner",
     "text": "At the junction, turn right."

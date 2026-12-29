@@ -8,6 +8,7 @@ Small ones carry their light in their vertex colours and point at a white texel.
 
 import json
 import math
+import os
 from pathlib import Path
 
 import numpy as np
@@ -17,6 +18,11 @@ ROOT = HERE.parent.parent
 OUT = HERE / "out"
 VENDOR = HERE.parent / "vendor/ambientcg"
 LAYOUT = json.loads((ROOT / "apps/web/src/features/sim/layout.json").read_text())
+CROSSROADS = json.loads((ROOT / "apps/web/src/features/sim/crossroads.json").read_text())
+
+"""Which part of the world this run builds. Pictures and props are shared; the rest has a folder of its own."""
+SECTION = os.environ.get("SECTION", "street")
+WORK = OUT / SECTION
 
 HALF = LAYOUT["street"]["halfWidth"]
 CROSS_Z = LAYOUT["cross"]["centreZ"]
@@ -28,9 +34,12 @@ GIVE_WAY_Z = CROSS_Z - CROSS_HALF
 BACK = HALF + PAVEMENT
 """The scenery goes on past where the learner can drive, so that no road stops in a void."""
 START_Z = LAYOUT["street"]["fromZ"] - 48
-REACH_X = LAYOUT["cross"]["reachX"] + 8
+"""Here the crossroads takes over, on both sides, with its middle this far from the street's."""
+REACH_X = LAYOUT["cross"]["reachX"]
+APART = REACH_X + CROSSROADS["reach"]
 
-PAGES = {"ground": 2048, "walls": 2048}
+"""Width and height of each light map."""
+PAGES = {"street": {"ground": (2048, 2048), "walls": (2048, 2048)}, "crossroads": {"ground": (2048, 1024), "walls": (2048, 1024)}}[SECTION]
 """What the brightest texel of the light map stands for: light on a white surface, over pi."""
 LIGHT_MAX = 1.5
 
@@ -81,6 +90,8 @@ class Street:
         self.drops = []
         # Off where only distant glimpses are possible: small things are left out there
         self.fine = True
+        # Set while building something that is a chunk of its own
+        self.part = None
 
     # ---------------------------------------------------------------- the store
     def quad(self, material, points, uvs, tint, normal, chart=-1, st=None, **flags):
@@ -103,7 +114,7 @@ class Street:
             order = [0, 2, 1, 1]
         self.quads.append(
             dict(material=material, p=p[order], uv=uvs[order], c=tint[order], n=np.asarray(normals)[order],
-                 chart=chart, st=st[order], **flags)
+                 chart=chart, st=st[order], part=self.part, **flags)
         )  # fmt: skip
 
     def chart(self, page, w, h, density, origin, u, v, kind, **about):
@@ -199,16 +210,17 @@ class Street:
                 self.small(material, [p1, p1 + da * r1, p1 + db * r1, p1 + db * r1], np.asarray(tint) * 0.35, axis)
 
     def prop(self, name, x, y, z, heading=0.0, scale=1.0, **more):
-        self.props.append(dict(prop=name, x=x, y=y, z=z, heading=heading, scale=scale, **more))
+        self.props.append(dict(prop=name, x=x, y=y, z=z, heading=heading, scale=scale, part=self.part, **more))
 
 
 def pack(charts, page):
     """Shelf packing: gives every chart of a page its corner and size in texels, as large as will fit."""
     mine = [c for c in charts if c["page"] == page]
     share = 1.4
-    while (rows := _shelves(mine, PAGES[page], share)) > PAGES[page]:
+    width, height = PAGES[page]
+    while (rows := _shelves(mine, width, share)) > height:
         share *= 0.98
-    print(f"light map {page}: {len(mine)} charts, {rows}/{PAGES[page]} rows, detail x{share:.2f}")
+    print(f"light map {page}: {len(mine)} charts, {rows}/{height} rows, detail x{share:.2f}")
 
 
 def _shelves(mine, size, share):
@@ -219,7 +231,7 @@ def _shelves(mine, size, share):
     long = lambda c: max(c["pw"], c["ph"])  # noqa: E731
     short = lambda c: min(c["pw"], c["ph"])  # noqa: E731
     if max(map(long, mine)) + 2 > size:
-        return size + 1
+        return math.inf
     gap = 3
     shelves = []  # [y, height, next free x]
     top = 8  # the first rows hold the white texels

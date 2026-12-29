@@ -1,8 +1,11 @@
-import { LAYOUT, type Turn } from '../layout'
-import type { Next } from '../store'
+import type { Turn } from '../layout'
+import { CROSSROADS } from '../places'
+import type { Next, Way } from '../store'
+import { aheadOf, leftOf } from './approach'
 import { newPilot, type Pilot, steerAlong } from './autopilot'
 import { type Course, newCourse, watch } from './course'
 import { cancelAfterTurn, type Stalk } from './indicators'
+import { changeLights, type Lights, newLights, signalsOf } from './lights'
 import { BRAKING, type CarState, carAtStart, FRONT, type Input, STEP, step } from './physics'
 
 /** After a long pause the car goes on from where it was, instead of jumping ahead. */
@@ -19,6 +22,7 @@ export type Trip = {
   car: CarState
   stalk: Stalk
   course: Course
+  lights: Lights
   pilot: Pilot
   input: Input
   /** Where to draw the car: between the last two steps, or it would tremble on some screens. */
@@ -32,6 +36,7 @@ export type Orders = {
   assisted: boolean
   picked: Turn | null
   pickedNext: Next | null
+  pickedLights: Way | null
 }
 
 const poseOf = ({ x, z, heading, lift, pitch, roll }: Pose): Pose => ({
@@ -49,6 +54,7 @@ export function newTrip(): Trip {
     car,
     stalk: { on: 'off', heading: car.heading },
     course: newCourse(),
+    lights: newLights(),
     pilot: newPilot(),
     input: { go: 0, brake: 0, steer: 0 },
     shown: poseOf(car),
@@ -65,15 +71,16 @@ export function straighten(car: CarState): number {
   return Math.abs(off) < NEARLY_STRAIGHT ? Math.max(-0.4, Math.min(0.4, -off * 2.5)) : 0
 }
 
-/** Gently, but before the houses at the end of the road. */
+/** Gently, but before the end of the road the learner took from the crossroads. */
 function brakeToStop(car: CarState): number {
-  const room = Math.max(1, LAYOUT.cross.reachX - FRONT - 1 - Math.abs(car.x))
+  const out = Math.max(Math.abs(aheadOf(car.x)), Math.abs(leftOf(car.x, car.z)))
+  const room = Math.max(1, CROSSROADS.reach - FRONT - 1 - out)
   return Math.min(1, Math.max(0.35, car.speed ** 2 / (2 * BRAKING * room)))
 }
 
 /** Moves the drive on. `keys` is what the learner holds down. */
 export function advance(trip: Trip, seconds: number, keys: Readonly<Input>, orders: Orders) {
-  const { car, stalk, course, input, before, shown } = trip
+  const { car, stalk, course, lights, input, before, shown } = trip
   trip.spare += Math.min(seconds, LONGEST_FRAME)
   while (trip.spare >= STEP) {
     trip.spare -= STEP
@@ -84,7 +91,7 @@ export function advance(trip: Trip, seconds: number, keys: Readonly<Input>, orde
       input.go = back ? 0.35 : 0
       input.steer = straighten(car)
       input.brake = car.speed > 0 ? brakeToStop(car) : 0
-    } else if (orders.assisted) steerAlong(trip.pilot, car, stalk, orders, input)
+    } else if (orders.assisted) steerAlong(trip, orders)
     else {
       input.go = keys.go
       input.brake = keys.brake
@@ -92,7 +99,9 @@ export function advance(trip: Trip, seconds: number, keys: Readonly<Input>, orde
     }
     step(car, input)
     cancelAfterTurn(stalk, car)
-    if (orders.driving) watch(course, car, stalk.on, orders.assisted && !orders.pickedNext)
+    if (!orders.driving) continue
+    changeLights(lights, car)
+    watch(course, car, stalk.on, orders.assisted && !orders.pickedNext, signalsOf(lights).x)
   }
   const share = trip.spare / STEP
   for (const key of POSE) shown[key] = before[key] + (car[key] - before[key]) * share

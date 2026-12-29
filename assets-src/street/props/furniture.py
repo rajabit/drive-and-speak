@@ -1,4 +1,5 @@
-"""Street furniture: lamp post, wheelie bin, road signs, telegraph pole, garden gate, pillar box.
+"""Street furniture: lamp post, wheelie bin, road signs, telegraph pole, garden gate, pillar box,
+traffic light.
 
 blender -b --factory-startup -P furniture.py -- <name>     (art.mjs first: build.sh does)
 
@@ -6,6 +7,7 @@ Blender space: front faces -Y. Road dirt low down is in the vertex colours, so t
 pictures can be shared between props.
 """
 
+import json
 import math
 import os
 import sys
@@ -454,6 +456,212 @@ def post_box(model):
     model.add('red', grime(whole, 0.38, 0.55, 8))
 
 
+# ------------------------------------------------------------------ traffic light
+
+
+"""Where the app draws the lit lens, 5 mm in front of ours: read from the file it reads itself."""
+with open(os.path.join(C.ROOT, 'apps/web/src/features/sim/crossroads.json')) as _f:
+    SIGNAL = json.load(_f)['signalHead']
+
+# regions of the signal head's picture: (left, top, right, bottom) in texels of 512
+BOARD = (0, 0, 240, 512)
+LENS = {'red': (256, 0, 384, 128), 'amber': (384, 0, 512, 128), 'green': (256, 128, 384, 256)}
+BLACK = (384, 128, 512, 256)
+YELLOW = (256, 256, 384, 384)
+BUTTON_FACE = (384, 256, 512, 492)
+BOARD_SIZE = (0.54, 1.16)
+BOARD_CORNER = 0.05
+
+
+def region(box, inset=2):
+    """A region as (u0, v0, u1, v1), a little inside it so that mipmaps do not mix neighbours."""
+    x0, y0, x1, y1 = box
+    return ((x0 + inset) / 512, (y0 + inset) / 512, (x1 - inset) / 512, (y1 - inset) / 512)
+
+
+def signal_texture():
+    """Black paint, the bordered backing board, three lenses that are off, and the yellow button box."""
+    col = np.zeros((512, 512, 3)) + C.rgb('#131416')
+    col *= (0.9 + 0.2 * C.noise((512, 512), 14, 31, 3))[..., None]
+    rough = np.full((512, 512), 0.9)  # matte: a low sun otherwise greys the black
+    y, x = np.mgrid[0:512, 0:512] + 0.5
+
+    def inside(px, py, cx, cy, w, h, r):
+        """Distance inwards from the edge of a rounded rectangle."""
+        qx, qy = np.abs(px - cx) - (w / 2 - r), np.abs(py - cy) - (h / 2 - r)
+        out = np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0)
+        return r - out
+
+    # the white border: 25 mm wide, a hand's edge in from the outline
+    scale = BOARD[3] / BOARD_SIZE[1]
+    d = inside(x, y, BOARD[2] / 2, BOARD[3] / 2, BOARD[2], BOARD[3], BOARD_CORNER * scale) / scale
+    band = (x < BOARD[2]) & (d > 0.008) & (d < 0.033)
+    col[band] = C.rgb('#e2e3df')
+    col[band] *= (0.93 + 0.1 * C.noise((512, 512), 6, 32, 2))[band][..., None]
+    for name, glass in (('red', '#571a17'), ('amber', '#5a3c0c'), ('green', '#0e3b33')):
+        x0, y0, x1, y1 = LENS[name]
+        px, py = x - (x0 + x1) / 2, y - (y0 + y1) / 2
+        r = np.hypot(px, py) / 64
+        # pressed glass: rows of small round prisms, each catching a little light on its upper side
+        row = np.floor(py / 7.8)
+        dx = (px + (row % 2) * 4.5) % 9 - 4.5
+        dy = py - (row + 0.5) * 7.8
+        bead = C.smooth(4.6, 1.5, np.hypot(dx, dy)) * (1 - 0.5 * dy / 4.5)
+        shade = (0.72 + 0.5 * bead) * (1.08 - 0.35 * r**2) * np.where(r > 0.9, 0.55, 1.0)
+        here = (x > x0) & (x < x1) & (y > y0) & (y < y1)
+        col[here] = (C.rgb(glass) * shade[..., None])[here]
+        rough[here] = 0.12
+    for x0, y0, x1, y1 in (YELLOW, BUTTON_FACE):
+        here = (x > x0) & (x < x1) & (y > y0) & (y < y1)
+        col[here] = (C.rgb('#d8a712') * (0.9 + 0.16 * C.noise((512, 512), 20, 33, 3))[..., None])[here]
+        rough[here] = 0.65
+    # the box's face: a dark window where the wait lamp sits, and a dark seat for the button
+    x0, y0, x1, y1 = BUTTON_FACE
+    window = (x > x0) & (y > y0) & (inside(x, y, (x0 + x1) / 2, y0 + 56, 96, 68, 8) > 0)
+    col[window] = C.rgb('#1b1c1f')
+    rough[window] = 0.15
+    seat = (x > x0) & (y > y0 + 100) & (np.hypot(x - (x0 + x1) / 2, (y - (y0 + 160)) * 0.96) < 34)
+    col[seat] = C.rgb('#202124')
+    mr = np.stack([np.zeros_like(rough), rough, np.zeros_like(rough)], -1)
+    return col, mr
+
+
+def fan(points, normal_y):
+    """A flat face in an upright plane, its corners given anticlockwise as seen from the front (-Y)."""
+    n = len(points)
+    t = [(0, i, i + 1) for i in range(1, n - 1)]
+    return C.Mesh(points, t if normal_y < 0 else [f[::-1] for f in t])
+
+
+def prism(outline, front, back, face=None, sides=BLACK):
+    """An upright slab: `outline` (x, z) anticlockwise seen from -Y, from y = front to y = back.
+    Its front shows the region `face` stretched over its bounds."""
+    n = len(outline)
+    a = np.column_stack([outline[:, 0], np.full(n, front), outline[:, 1]])
+    b = a + (0, back - front, 0)
+    low, high = outline.min(0), outline.max(0)
+
+    def paint(mesh, box):
+        u0, v0, u1, v1 = region(box)
+        p = mesh.v[mesh.t]
+        at = (p[..., [0, 2]] - low) / (high - low)
+        mesh.uv = np.stack([u0 + (u1 - u0) * at[..., 0], v1 + (v0 - v1) * at[..., 1]], -1)
+        return mesh
+
+    t = []
+    for i in range(n):
+        j = (i + 1) % n
+        t += [(i, n + i, n + j), (i, n + j, j)]
+    rim = C.Mesh(np.concatenate([a, b]), t)
+    u0, v0, u1, v1 = region(sides, 16)
+    rim.uv = np.tile(np.array([(u0, v0), (u1, v0), (u1, v1)]), (rim.count, 1, 1))
+    out = paint(fan(a, -1), face or sides).add(rim).add(paint(fan(b, 1), sides))
+    return out.smooth_normals(50)
+
+
+def outline(w, h, corner, per_corner, z):
+    return C.rounded_rect(w, h, corner, per_corner) + (0, z)
+
+
+def disc_ring(radius, y, z, count=16):
+    a = np.arange(count) * math.tau / count
+    return np.column_stack([radius * np.cos(a), np.full(count, y), z + radius * np.sin(a)])
+
+
+def lens(box, z):
+    """Flat glass with its front exactly `out` from the pole, and a black rim round it."""
+    front = disc_ring(SIGNAL['lens'], -SIGNAL['out'], z)
+    back = disc_ring(SIGNAL['lens'] + 0.007, -0.304, z)
+    glass = fan(front, -1)
+    u0, v0, u1, v1 = region(box, 1)
+    p = (glass.v[glass.t] - (0, 0, z)) / SIGNAL['lens']
+    glass.uv = np.stack([u0 + (u1 - u0) * (p[..., 0] + 1) / 2, v1 + (v0 - v1) * (p[..., 2] + 1) / 2], -1)
+    n = len(front)
+    t = []
+    for i in range(n):
+        j = (i + 1) % n
+        t += [(i, n + i, n + j), (i, n + j, j)]
+    rim = C.Mesh(np.concatenate([front, back]), t).smooth_normals(50)
+    rim.uv[:] = (region(BLACK)[0] + 0.05, region(BLACK)[1] + 0.05)
+    return glass.add(rim)
+
+
+def hood(z):
+    """The visor: over the top and down the sides, open below. All of it lies outside the lens."""
+    angles = np.radians(np.linspace(-25, 205, 9))
+    reach = 0.035 + 0.115 * np.maximum(np.sin(angles), 0) ** 0.8
+    out = C.Mesh()
+    for radius, inwards in ((0.118, False), (0.112, True)):
+        x, up = radius * np.cos(angles), z + radius * np.sin(angles)
+        rows = np.stack([np.column_stack([x, -0.304 - reach, up]), np.column_stack([x, np.full(len(x), -0.304), up])])
+        n = len(angles)
+        t = []
+        for i in range(n - 1):
+            t += [(i, n + i, n + i + 1), (i, n + i + 1, i + 1)]
+        part = C.Mesh(rows.reshape(-1, 3), t)
+        # outwards on the outer skin, inwards on the inner one
+        mid = part.v[part.t].mean(1) - np.array((0, 0, z))
+        facing = (C.face_normals(part.v, part.t)[:, [0, 2]] * mid[:, [0, 2]]).sum(1) > 0
+        if facing.mean() < 0.5 and not inwards or facing.mean() > 0.5 and inwards:
+            part.t = part.t[:, ::-1]
+            part = C.Mesh(part.v, part.t)
+        part.smooth_normals(50)
+        u0, v0, u1, v1 = region(BLACK, 16)
+        part.uv = np.tile(np.array([(u0, v0), (u1, v0), (u1, v1)]), (part.count, 1, 1))
+        out.add(part)
+    return out
+
+
+def head():
+    """One signal head facing -Y, as it hangs on a pole at the origin."""
+    heights = [SIGNAL[k] for k in ('red', 'amber', 'green')]
+    middle = SIGNAL['amber']
+    mesh = prism(outline(*BOARD_SIZE, BOARD_CORNER, 2, middle), -0.3, -0.293, face=BOARD)
+    mesh.add(prism(outline(0.3, 0.92, 0.06, 3, middle), -0.305, -0.09))
+    for name, z in zip(('red', 'amber', 'green'), heights):
+        mesh.add(lens(LENS[name], z)).add(hood(z))
+    for z in (heights[2] - 0.05, heights[0] + 0.05):
+        bracket = C.box((0.08, 0.055, 0.06), (0, -0.07, z))
+        bracket.uv[:] = (region(BLACK)[0] + 0.1, region(BLACK)[1] + 0.1)
+        mesh.add(bracket)
+    return mesh
+
+
+def traffic_light(model):
+    metal(model)
+    colour, mr = signal_texture()
+    model.material('signal', map=model.texture('signal', colour), mr_map=model.texture('signal-mr', mr), metallic=1.0, roughness=1.0)
+
+    profile = [(0.0, 0.11), (0.022, 0.11), (0.024, 0.066), (0.07, 0.057), (3.38, 0.057), (3.4, 0.047)]
+    profile = split_z(profile, (0.18, 0.38, 0.65, 2.0))
+    pole = column(profile, 12, 1.0)
+    pole.add(planar(C.cap(np.column_stack([0.047 * np.cos(np.arange(12) * math.tau / 12), 0.047 * np.sin(np.arange(12) * math.tau / 12), np.full(12, 3.4)])), 1.0))
+    # the access door on the side away from the button, its two screws, and the flange's bolts
+    pole.add(planar(C.box((0.014, 0.072, 0.4), (0.055, 0, 0.52), bevel=0.004), 1.0))
+    for z in (0.36, 0.68):
+        pole.add(planar(C.box((0.008, 0.018, 0.018), (0.065, 0, z)), 1.0))
+    for a in range(4):
+        angle = math.pi / 4 + a * math.pi / 2
+        pole.add(planar(C.box((0.018, 0.018, 0.016), (0.087 * math.cos(angle), 0.087 * math.sin(angle), 0.03)), 1.0))
+
+    front = head()
+    signal = front.moved(C.turn((0, 0, 1), 180)).add(front)
+    # the button box, built facing -Y and then turned to face -X
+    to_side = C.turn((0, 0, 1), -90)
+    box = prism(outline(0.125, 0.23, 0.022, 2, 1.05), -0.145, -0.048, face=BUTTON_FACE, sides=YELLOW)
+    signal.add(box.moved(to_side))
+    rear, front_ring = disc_ring(0.022, -0.145, 1.013, 10), disc_ring(0.019, -0.16, 1.013, 10)
+    t = []
+    for i in range(10):
+        j = (i + 1) % 10
+        t += [(i, 10 + i, 10 + j), (i, 10 + j, j)]
+    knob = C.Mesh(np.concatenate([front_ring, rear]), t).smooth_normals(50).add(fan(front_ring, -1))
+    pole.add(planar(knob, 1.0).moved(to_side))
+
+    model.add('metal', grime(pole, 0.5, 0.65))
+    model.add('signal', grime(signal, 0.45, 0.6))
+
+
 PROPS = {
     'lamp-post': lamp_post,
     'wheelie-bin': wheelie_bin,
@@ -463,6 +671,7 @@ PROPS = {
     'telegraph-pole': telegraph_pole,
     'gate': garden_gate,
     'post-box': post_box,
+    'traffic-light': traffic_light,
 }
 
 

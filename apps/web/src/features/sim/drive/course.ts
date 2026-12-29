@@ -1,6 +1,8 @@
 import { blocksDriveway, GIVE_WAY_Z, LAYOUT, type Turn } from '../layout'
-import type { DriveResult, Indicator, Stage, Stop } from '../store'
+import type { DriveResult, Indicator, Signal, Stage, Stop } from '../store'
+import { type Crossing, newCrossing, watchCrossing } from './crossing'
 import { type CarState, FRONT, HALF_WIDTH, MPH, REAR, STEP } from './physics'
+import { noticeTurn, TURNING, type Turned, WRONG_SIDE } from './turned'
 
 /** The examiner speaks here: time enough to listen, indicate and slow down. */
 const INSTRUCTION_Z = 45
@@ -8,37 +10,39 @@ const INSTRUCTION_Z = 45
 const GIVE_WAY_SPEED = 5.5 * MPH
 const BEFORE_LINE = 5
 const AFTER_LINE = 1
-/** Pointing this far from straight on, near the end of the road, is the start of the turn. */
-const TURNING = 0.26
 const JUNCTION_Z = GIVE_WAY_Z - 20
-/** Metres on the wrong side that still count as a small mistake. */
-const WRONG_SIDE = 10
 /** By here the turn is over, and the car is on the side of the road the learner chose. */
 const SETTLED_X = 25
 /** Standing still this long is pulling up, not a moment to think. */
 const PULLED_UP = 2.5
 /** Metres from the kerb. An examiner wants less, but arrow keys are not a steering wheel. */
 const CLOSE = 1
+/**
+ * The examiner speaks here again: the lights are still far enough away to listen first. Up to here
+ * the learner can pull up.
+ */
+const LIGHTS_X = 95
 
 /** What has been noticed on this drive so far. */
-export type Course = {
+export type Course = Turned & {
   stage: Stage
-  indicated: Indicator
-  turning: boolean
   slowestAtLine: number
   /** Past the line: slowing down or reversing back over it now is not giving way. */
   crossed: boolean
   topSpeed: number
   /** Arrived at the junction on the wrong side of the road. */
   arrivedOnRight: boolean
-  /** Metres driven forwards on the wrong side before the junction. */
+  /** Metres driven forwards on the wrong side, up to the traffic lights. */
   onRight: number
   lastZ: number
   /** On the left-hand side of the new road. */
   leftAfterTurn: boolean | null
   still: number
   signalled: boolean
-  /** Filled in once the car has pulled up on the new road, or driven on to the end of it. */
+  /** The first junction and the stop, once the car has pulled up on the new road or driven on. */
+  soFar: Omit<DriveResult, 'topMph' | 'bumps' | 'lights'> | null
+  crossing: Crossing
+  /** Filled in once the car has left the traffic lights behind. */
   result: DriveResult | null
 }
 
@@ -55,6 +59,8 @@ export const newCourse = (): Course => ({
   leftAfterTurn: null,
   still: 0,
   signalled: false,
+  soFar: null,
+  crossing: newCrossing(),
   result: null,
 })
 
@@ -76,14 +82,9 @@ function stopOf(car: CarState, signalled: boolean): Stop {
   }
 }
 
-/**
- * Call after every step of the car. `waiting`: the car stands still because the learner has not
- * chosen yet, which is not pulling up.
- */
-export function watch(course: Course, car: CarState, indicator: Indicator, waiting = false) {
-  if (course.result) return
+/** From the start to the new road. */
+function watchFirstTurn(course: Course, car: CarState, indicator: Indicator) {
   const speed = Math.abs(car.speed)
-  course.topSpeed = Math.max(course.topSpeed, speed)
   if (course.stage === 'move-off' && car.z >= INSTRUCTION_Z) course.stage = 'turn'
 
   // Read until the line comes near: after that a right turn may cross the middle.
@@ -103,32 +104,62 @@ export function watch(course: Course, car: CarState, indicator: Indicator, waiti
     course.slowestAtLine = Math.min(course.slowestAtLine, speed)
 
   const turning = car.z > JUNCTION_Z && Math.abs(Math.sin(car.heading)) > TURNING
-  if (turning && !course.turning) course.indicated = indicator
-  // Straightening up before the line was only a wobble; after it, the turn has been made.
-  if (turning || car.z < GIVE_WAY_Z) course.turning = turning
+  noticeTurn(course, turning, car.z < GIVE_WAY_Z, indicator)
 
   const out = Math.abs(car.x)
   if (out < LAYOUT.speakAgainX) return
   course.stage = 'next'
-  if (out >= SETTLED_X) course.leftAfterTurn ??= onLeft(car)
+  if (out >= SETTLED_X) {
+    course.leftAfterTurn ??= onLeft(car)
+    if (!onLeft(car)) course.onRight += Math.max(0, car.speed * STEP)
+  }
 
   // As the car stops, not later: an indicator switched on afterwards told nobody anything.
   if (speed > 0) course.signalled = indicator === 'left'
-  // Pushing against something it has hit is not pulling up either.
-  const resting = speed === 0 && car.accelerator === 0 && !waiting
-  course.still = resting ? course.still + STEP : 0
   const stopped = course.still >= PULLED_UP
-  if (!stopped && out < LAYOUT.finishX) return
-  course.result = {
+  if (!stopped && out < LIGHTS_X) return
+  if (stopped) course.stage = 'move-on'
+  course.soFar = {
     took: tookBy(car),
     indicated: course.indicated,
-    topMph: Math.round(course.topSpeed / MPH),
-    bumps: car.bumps,
     gaveWay: course.slowestAtLine <= GIVE_WAY_SPEED,
     keptLeft:
       !course.arrivedOnRight &&
       course.onRight < WRONG_SIDE &&
       (course.leftAfterTurn ?? onLeft(car)),
     stop: stopped ? stopOf(car, course.signalled) : null,
+  }
+}
+
+/**
+ * Call after every step of the car. `waiting`: the car stands still because the learner has not
+ * chosen yet, which is not pulling up. `signal`: what the learner's traffic light shows.
+ */
+export function watch(
+  course: Course,
+  car: CarState,
+  indicator: Indicator,
+  waiting = false,
+  signal: Signal = 'red',
+) {
+  if (course.result) return
+  course.topSpeed = Math.max(course.topSpeed, Math.abs(car.speed))
+  // Pushing against something it has hit is not pulling up either.
+  const resting = car.speed === 0 && car.accelerator === 0 && !waiting
+  course.still = resting ? course.still + STEP : 0
+
+  if (!course.soFar) watchFirstTurn(course, car, indicator)
+  if (!course.soFar) return
+
+  const out = Math.abs(car.x)
+  if (out >= LIGHTS_X) course.stage = 'lights'
+  if (out < LAYOUT.cross.reachX) return
+  const lights = watchCrossing(course.crossing, car, indicator, signal)
+  if (!lights) return
+  course.result = {
+    ...course.soFar,
+    topMph: Math.round(course.topSpeed / MPH),
+    bumps: car.bumps,
+    lights,
   }
 }

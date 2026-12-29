@@ -38,14 +38,27 @@ DESIGNS = {
 }
 
 
+"""Chunks that come with small things to be seen close by, and others with lighter props for further away."""
+SPLIT = ("street-0", "street-1", "street-2", "street-3", "cross-left", "cross-middle", "cross-right")
+
+
+def chunk(x, z):
+    """The stretch of road something belongs to, so that what is behind the learner is not drawn."""
+    if z < GIVE_WAY_Z - 9:
+        return "street-0" if z < -12 else "street-1" if z < 34 else "street-2" if z < 90 else "street-3"
+    return "cross-left" if x > 30 else "cross-right" if x < -30 else "cross-middle"
+
+
 class Plan:
+    ground = Ground
+
     def __init__(self, seed=7):
         self.rng = random.Random(seed)
         self.s = Street()
         self.trees = []
         # How far each run of houses has come
         self.done = {}
-        self.g = Ground(self.s)
+        self.g = self.ground(self.s)
         self.numbers = {"left": 2, "right": 1, "far": 40, "near-left": 41, "near-right": 14}
 
     def frame(self, run, c, d=0.0, y=KERB):
@@ -53,13 +66,19 @@ class Plan:
         return Frame(o + along * c + out * d + UP * y, along, out)
 
     # ------------------------------------------------------------------ houses
-    def block(self, run, c, design, units, *, brick=RED, roof=SLATE_GREY, renders=("#e4dfd0",), drive=0.0, garden=None, band=None, ends="lh"):
-        """A terrace or pair starting at `c` along the run; `drive` is the width kept free on both sides. Returns its end."""
+    def block(self, run, c, design, units, *, brick=RED, roof=SLATE_GREY, renders=("#e4dfd0",), drive=0.0, garden=None, band=None, leave=0, joined="", cars=None):  # fmt: skip
+        """
+        A terrace or pair starting at `c` along the run; `drive` is the width kept free on both sides. Returns its end.
+        `leave`: how many of its first houses stand beyond the seam, where the next section builds them.
+        `joined`: the end, l(ow) or h(igh), that leans on a house of the next section. `cars`: whether gardens are drives.
+        """
         build, w, deep = DESIGNS[design]
         rng, s = self.rng, self.s
         deep = garden or deep
         at = c + drive
-        s.fine = run != "end" and (-12 < at if run in ("left", "right") else abs(at) < 62)
+        s.fine = self.near(run, at)
+        elsewhere = Street()
+        elsewhere.fine, elsewhere.drops = s.fine, s.drops
         self.alley(run, self.done.get(run, c), c)
         self.done[run] = c + units * w + 2 * drive
         width = units * w
@@ -81,34 +100,44 @@ class Plan:
             looks.append(look)
             mirrored = i % 2 == 1
             f = base.shift(a=i * w)
-            eaves, _, pitch = build(s, f.mirrored(w) if mirrored else f, w, look)
+            store = elsewhere if i < leave else s
+            eaves, _, pitch = build(store, f.mirrored(w) if mirrored else f, w, look)
             if rng.random() < 0.4 and design != "edwardian":
-                h.dish(s, f, w * (0.9 if mirrored else 0.1), 4.9)
+                h.dish(store, f, w * (0.9 if mirrored else 0.1), 4.9)
         depth = 8.0
         first, last = looks[0], looks[-1]
         dark = design in ("victorian", "semi")
-        h.hidden_box(s, base, width, eaves, depth)
+        start = leave * w
+        h.hidden_box(s, base.shift(a=start), width - start, eaves, depth)
         if design == "semi":
             self.hipped(base, width, eaves, depth, pitch, first)
             top = eaves + depth / 2 * math.tan(pitch)
         else:
-            top = h.gable_roof(s, base, 0, width, eaves, depth, pitch, first)
-        h.gutter(s, base, 0, width, eaves - 0.06, 0.3, h.BLACK if dark else h.UPVC * 0.9)
-        for a, sign, look in ((0, -1, first), (width, 1, last)):
+            top = h.gable_roof(s, base, start, width, eaves, depth, pitch, first, ends="lh".replace("l" if leave else joined or " ", ""))
+        h.gutter(s, base, start, width, eaves - 0.06, 0.3, h.BLACK if dark else h.UPVC * 0.9)
+        for a, sign, look, inside in ((start, -1, first, leave or joined == "l"), (width, 1, last, joined == "h")):
             side = dict(material="brick")
             if design in ("semi", "edwardian"):
                 side = dict(material="plain", tint=look.render, split=2.6 if design == "semi" else 0.76)
-            h.end_wall(s, base, a, sign, eaves, depth, pitch, look, triangle=design != "semi", **side)
+            h.end_wall(elsewhere if inside else s, base, a, sign, eaves, depth, pitch, look, triangle=design != "semi", **side)
         for i in range(0, units + 1, 2 if design != "victorian" else 1):
+            if i < leave:
+                continue
             h.pipe(s, base, min(max(i * w, 0.12), width - 0.12), 0, eaves - 0.35, h.BLACK if dark else h.UPVC * 0.9)
         self.chimneys(base, design, units, w, depth, top, looks)
         for i in range(units):
             mirrored = i % 2 == 1
             lo = c + drive + i * w - (drive if i == 0 else 0)
             hi = c + drive + (i + 1) * w + (drive if i == units - 1 else 0)
+            self.s = elsewhere if i < leave else s
             self.garden(run, lo, hi, deep, looks[i], design, c + drive + i * w, w, mirrored,
-                        "low" if i == 0 and drive > 2 else "high" if i == units - 1 and drive > 2 else None)  # fmt: skip
+                        "low" if i == 0 and drive > 2 else "high" if i == units - 1 and drive > 2 else None, cars)  # fmt: skip
+        self.s = s
         return c + width + 2 * drive
+
+    def near(self, run, at):
+        """Whether small things show on a house here."""
+        return run != "end" and (-12 < at if run in ("left", "right") else abs(at) < 62)
 
     def alley(self, run, a0, a1):
         """The narrow way between two blocks, closed by a boarded gate."""
@@ -151,7 +180,7 @@ class Plan:
             h.chimney(s, f, a, -depth / 2 - 0.1 + rng.uniform(-0.3, 0.3), top - 0.75, top + rng.uniform(0.85, 1.2), looks[0], wide, 0.55, pots, rng)
 
     # ------------------------------------------------------------------ gardens
-    def garden(self, run, lo, hi, deep, look, design, house, w, mirrored, drive):
+    def garden(self, run, lo, hi, deep, look, design, house, w, mirrored, drive, cars=None):
         """Everything between the pavement and one front door. `lo`, `hi`, `house` are metres along the run."""
         rng, s = self.rng, self.s
         f = self.frame(run, lo)
@@ -163,7 +192,7 @@ class Plan:
         if drive:
             d = (0.35, 3.0) if drive == "low" else (total - 3.0, total - 0.35)
             gaps.append(("drive", *d))
-        elif design in ("sixties", "modern") and total > 4.8 and rng.random() < 0.75:
+        elif design in ("sixties", "modern") and total > 4.8 and (rng.random() < 0.75 if cars is None else cars):
             # Front garden given over to the car
             d = (door + 0.75, total - 0.15) if door < total / 2 else (0.15, door - 0.75)
             d = (d[0], min(d[1], d[0] + 3.1)) if door < total / 2 else (max(d[0], d[1] - 3.1), d[1])
@@ -365,7 +394,8 @@ class Plan:
         """A run of hedge from a0 to a1; stock.py cuts it into props."""
         self.s.props.append(
             dict(prop="hedge", x=float(f.at((a0 + a1) / 2, 0, d)[0]), y=KERB, z=float(f.at((a0 + a1) / 2, 0, d)[2]),
-                 heading=math.degrees(math.atan2(f.n[0], f.n[2])), length=float(a1 - a0), height=float(height), tint=self.green())
+                 heading=math.degrees(math.atan2(f.n[0], f.n[2])), length=float(a1 - a0), height=float(height), tint=self.green(),
+                 part=self.s.part)
         )  # fmt: skip
 
     def divider(self, f, a, deep, design):
@@ -391,7 +421,9 @@ class Plan:
         s, rng = self.s, self.rng
         self.street_rows()
         self.junction()
-        self.ends()
+        self.close(vec(0, KERB, START_Z), vec(1, 0, 0), vec(0, 0, 1))
+        s.drops[:] = [d for d in s.drops if d["run"] != "none"]
+        self.up_to_the_seams()
         self.behind()
         self.furniture()
         self.g.road()
@@ -433,8 +465,8 @@ class Plan:
         z = self.block("right", z + 0.8, "victorian", 6, brick=DEEP)
         self.street_end["right"] = z
         print("street rows end at", {k: round(v, 1) for k, v in self.street_end.items()}, "of", round(GIVE_WAY_Z - PAVEMENT, 1))
-        x = -REACH_X
-        x = self.block("far", x, "sixties", 5, brick=RED, roof=BROWN_TILE)
+        # The first two of these houses stand on the crossroads, which has them too
+        x = self.block("far", -REACH_X - 8, "sixties", 5, brick=RED, roof=BROWN_TILE, leave=2)
         x = self.block("far", x + 1, "semi", 2, brick=DEEP, roof=RED_TILE, renders=(white, cream), drive=3.1)
         x = self.block("far", x, "victorian", 6, brick=PALE)
         x = self.block("far", x + 1.2, "semi", 2, brick=RED, roof=RED_TILE, renders=(cream, white), drive=3.1, band=hung)
@@ -443,7 +475,6 @@ class Plan:
         x = self.block("far", x + 1, "edwardian", 4, brick=DEEP, renders=(white, cream, mint))
         x = self.block("far", x + 1, "victorian", 7, brick=RED)
         x = self.block("far", x + 1.2, "semi", 2, brick=PLUM, roof=RED_TILE, renders=(white, cream), drive=3.1)
-        self.far_end = x
         for run, first in (("near-left", 33), ("near-right", 31)):
             c = first
             c = self.block(run, c, "semi" if run == "near-left" else "modern", 2, brick=RED, roof=BROWN_TILE, renders=(white, cream), drive=3.1)
@@ -482,34 +513,49 @@ class Plan:
             s.panel("grass", f.at(end, -0.03, -28), f.a, f.n, UP, GIVE_WAY_Z - PAVEMENT - end, 28, vec(1, 1, 1) * 0.9,
                     scale=1.7, density=4, page="ground", kind="flat-grass")  # fmt: skip
 
-    def ends(self):
-        """Houses and hedges close the three roads beyond where anyone can drive."""
-        s, rng = self.s, self.rng
-        for origin, along, out in (
-            (vec(0, KERB, START_Z), vec(1, 0, 0), vec(0, 0, 1)),
-            (vec(REACH_X, KERB, CROSS_Z), vec(0, 0, 1), vec(-1, 0, 0)),
-            (vec(-REACH_X, KERB, CROSS_Z), vec(0, 0, 1), vec(1, 0, 0)),
-        ):
-            f = Frame(origin, along, out)
-            look = h.Look(rng, brick=RED)
-            # In front of the garden walls of the houses there: two walls on one line would both bake black
-            self.low_wall(f.shift(d=0.3), -9, 9, 0.8, look, "old")
-            self.hedge("", f, -9, 9, -0.6, 1.8)
-            RUNS["end"] = (origin - UP * KERB, along, out, ("none", 0))
-            self.numbers["end"] = 100
-            self.block("end", -10.0, "semi", 2, brick=RED, roof=RED_TILE, renders=("#eceae3",), garden=9)
-            # Neighbours of the house that closes the road, so that it does not stand alone
-            for a in (-38, 15):
-                self.plain_row(Frame(f.at(a, 0, -13), along, out), 16.5)
-            self.plain_row(Frame(f.at(-24, 0, -46), along, out), 44)
-        s.drops[:] = [d for d in s.drops if d["run"] != "none"]
+    def up_to_the_seams(self):
+        """The last houses before each crossroads. Built after the rest, whose drives are known to the app."""
+        cream, white, mint = "#e8e0c8", "#eceae3", "#cfd8cc"
+        c = self.block("far", self.done["far"] + 1.2, "victorian", 3, brick=RED)
+        self.alley("far", c, REACH_X)
+        c = self.block("near-left", self.done["near-left"] + 1.2, "edwardian", 2, brick=RED, roof=SLATE_GREY, renders=(cream, mint))
+        self.alley("near-left", c, REACH_X)
+        c = self.block("near-right", self.done["near-right"] + 1.2, "edwardian", 3, brick=DEEP, roof=RED_TILE, renders=(white, cream))
+        self.alley("near-right", c, REACH_X)
+
+    def close(self, origin, along, out):
+        """Houses, a wall and a hedge close a road beyond where anyone can drive."""
+        rng = self.rng
+        f = Frame(origin, along, out)
+        look = h.Look(rng, brick=RED)
+        # In front of the garden walls of the houses there: two walls on one line would both bake black
+        self.low_wall(f.shift(d=0.3), -9, 9, 0.8, look, "old")
+        self.hedge("", f, -9, 9, -0.6, 1.8)
+        RUNS["end"] = (origin - UP * KERB, along, out, ("none", 0))
+        self.numbers["end"] = 100
+        self.block("end", -10.0, "semi", 2, brick=RED, roof=RED_TILE, renders=("#eceae3",), garden=9)
+        # Neighbours of the house that closes the road, so that it does not stand alone
+        for a in (-38, 15):
+            self.plain_row(Frame(f.at(a, 0, -13), along, out), 16.5)
+        self.plain_row(Frame(f.at(-24, 0, -46), along, out), 44)
+        for a, d, scale in ((-13, -3, 1.15), (-6, -4, 0.8), (7.5, -3.4, 0.95), (13, -4, 1.25), (-19, -10, 1.4), (20, -12, 1.5), (-11, -24, 1.7),
+                            (0, -27, 1.8), (12, -25, 1.6), (-30, -20, 1.7), (31, -21, 1.7), (24, -30, 1.8), (-23, -32, 1.8)):  # fmt: skip
+            p = f.at(a, 0, d)
+            self.tree(p[0], p[2], scale)
+
+    def tree(self, x, z, scale):
+        rng = self.rng
+        self.s.prop(rng.choice(("tree-a", "tree-a", "tree-b")), float(x), KERB, float(z), rng.uniform(0, 360), scale, tint=self.green())
+
+    def field(self, x0, x1, z0, z1):
+        """What lies under everything, seen through the gaps."""
+        self.s.panel("grass", vec(x0, -0.04, z0), vec(1, 0, 0), vec(0, 0, 1), UP, x1 - x0, z1 - z0, vec(0.8, 0.85, 0.75), scale=3.1,
+                     density=0.5, page="ground", kind="field", cuts=np.arange(40, x1 - x0 - 1, 40))  # fmt: skip
 
     def behind(self):
         """Ground, and the roofs of the next streets seen through the gaps."""
         s, rng = self.s, self.rng
-        size = 260
-        s.panel("grass", vec(-size, -0.04, 80 - size), vec(1, 0, 0), vec(0, 0, 1), UP, 2 * size, 2 * size, vec(0.8, 0.85, 0.75), scale=3.1,
-                density=0.5, page="ground", kind="field", cuts=np.arange(40, 2 * size, 40))  # fmt: skip
+        self.field(-REACH_X, REACH_X, -180, 340)
         for side in (1, -1):
             for x in (46, ):
                 z = -80.0
@@ -518,8 +564,8 @@ class Plan:
                     f = Frame(vec(side * x, 0, z), vec(0, 0, 1), vec(-side, 0, 0))
                     self.plain_row(f, n * 5.5)
                     z += n * 5.5 + rng.uniform(4, 8)
-        x = -115.0
-        while x < 110:
+        x = -104.0
+        while x < 90:
             n = rng.choice((2, 3, 4))
             self.plain_row(Frame(vec(x, 0, FAR_KERB + 42), vec(1, 0, 0), vec(0, 0, -1)), n * 5.5)
             x += n * 5.5 + rng.uniform(4, 8)
@@ -541,23 +587,15 @@ class Plan:
     def furniture(self):
         """Trees, lamp posts, signs. Trees stand in the gardens, their crowns over the pavement."""
         s, rng = self.s, self.rng
-        kinds = ("tree-a", "tree-a", "tree-b")
-        tree = lambda x, z, scale: s.prop(rng.choice(kinds), x, KERB, z, rng.uniform(0, 360), scale, tint=self.green())  # noqa: E731
+        tree = self.tree
         for side in (1, -1):
             # Behind the houses, showing over the roofs and through the gaps
             for z in range(-70, 146, 12):
                 tree(side * rng.uniform(23, 36), z + rng.uniform(-5, 5), rng.uniform(1.1, 1.75))
-            for x in (22, 27, 38, 52, 66, 80, 95, 108):
+            for x in (22, 27, 38, 52, 66, 80, 95):
                 tree(side * x, GIVE_WAY_Z - PAVEMENT - rng.uniform(19, 27) if x > 30 else GIVE_WAY_Z - PAVEMENT - rng.uniform(2, 4), rng.uniform(1.1, 1.5) if x > 30 else 0.9)
-        for x in range(-124, 128, 13):
+        for x in range(-104, 108, 13):
             tree(x + rng.uniform(-5, 5), FAR_KERB + PAVEMENT + rng.uniform(20, 32), rng.uniform(1.2, 1.8))
-        # Around the houses that close each road
-        for out, along in ((vec(0, 0, 1), vec(1, 0, 0)), (vec(-1, 0, 0), vec(0, 0, 1)), (vec(1, 0, 0), vec(0, 0, 1))):
-            o = vec(0, 0, START_Z) if out[2] else vec(-out[0] * REACH_X, 0, CROSS_Z)
-            for a, d, scale in ((-13, -3, 1.15), (-6, -4, 0.8), (7.5, -3.4, 0.95), (13, -4, 1.25), (-19, -10, 1.4), (20, -12, 1.5), (-11, -24, 1.7),
-                                (0, -27, 1.8), (12, -25, 1.6), (-30, -20, 1.7), (31, -21, 1.7), (24, -30, 1.8), (-23, -32, 1.8)):  # fmt: skip
-                p = o + along * a + out * d
-                tree(p[0], p[2], scale)
         for z in (-58, -20, 18, 54, 92, 130):
             side = 1 if (z // 36) % 2 else -1
             s.prop("lamp-post", side * (BACK - 0.22), KERB, z, 90 if side < 0 else -90)

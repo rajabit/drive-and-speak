@@ -27,26 +27,32 @@ REGIONS = [
     *[
         (min(s * a, s * b), max(s * a, s * b), GIVE_WAY_Z - PAVEMENT, FAR_KERB + PAVEMENT, density)
         for s in (1, -1)
-        for a, b, density in ((14, 52, 24), (52, 82, 14), (82, REACH_X, 9))
+        for a, b, density in ((14, 52, 24), (52, 82, 16), (82, REACH_X, 14))
     ],
 ]
 Z_CUTS = sorted({r[2] for r in REGIONS[:7]} | {r[3] for r in REGIONS[:6]})
 X_CUTS = sorted({v for r in REGIONS[7:] for v in r[:2]} | {-14, 14})
 
 
+def length(stations):
+    return sum(float(np.linalg.norm(b[0] - a[0])) for a, b in zip(stations, stations[1:]))
+
+
 class Ground:
+    regions = REGIONS
+
     def __init__(self, street):
         self.s = street
         self.region_charts = [
             street.chart("ground", x1 - x0, z1 - z0, density, (x0, 0, z0), (1, 0, 0), (0, 0, 1), "street")
-            for x0, x1, z0, z1, density in REGIONS
+            for x0, x1, z0, z1, density in self.regions
         ]
 
     def lit(self, points):
         """The chart under some points and where they are on it."""
         p = np.asarray(points, float)
         x, z = p[:, 0].mean(), p[:, 2].mean()
-        for chart, (x0, x1, z0, z1, _) in zip(self.region_charts, REGIONS):
+        for chart, (x0, x1, z0, z1, _) in zip(self.region_charts, self.regions):
             if x0 <= x <= x1 and z0 <= z <= z1:
                 st = np.stack([np.clip(p[:, 0], x0, x1) - x0, np.clip(p[:, 2], z0, z1) - z0], -1)
                 return chart, st
@@ -93,9 +99,10 @@ class Ground:
                 (vec(side * x, 0, GIVE_WAY_Z), vec(0, 0, -1))
                 for x in self.stations(side, "near", [abs(x) for x in X_CUTS], ARC_X, REACH_X)[1:]
             ]
-            self.strip(straight + curve + away, side)
+            # Slabs are counted from the seam, where those of the crossroads carry on
+            self.strip(straight + curve + away, -length(straight + curve + away))
         far = [(vec(x, 0, FAR_KERB), vec(0, 0, 1)) for x in self.stations(0, "far", X_CUTS, -REACH_X, REACH_X)]
-        self.strip(far, 1)
+        self.strip(far)
 
     def stations(self, side, run, cuts, start, end):
         points = {start, end, *(c for c in cuts if start < c < end)}
@@ -109,7 +116,10 @@ class Ground:
     def kerb_height(self, p, back):
         run = "z" if abs(back[0]) == 1 else "near" if back[2] == -1 else "far" if back[2] == 1 else None
         along = p[2] if run == "z" else abs(p[0]) if run == "near" else p[0]
-        side = 0 if run == "far" else math.copysign(1, p[0])
+        return self.dropped(run, 0 if run == "far" else math.copysign(1, p[0]), along)
+
+    def dropped(self, run, side, along):
+        """The height of the kerb there, which dips in front of a drive."""
         for drop in self.s.drops:
             if drop["run"] == run and drop["side"] == side:
                 outside = max(drop["from"] - along, along - drop["to"], 0)
@@ -117,12 +127,13 @@ class Ground:
                     return 0.025 + (KERB - 0.025) * outside / 0.9
         return KERB
 
-    def strip(self, stations, side):
-        s = 0.0
+    def strip(self, stations, start=0.0, flow=1):
+        """Kerb and slabs along `stations`: points on the kerb with the way back from the road. `flow` -1 counts slabs down."""
+        s = start
         at = lambda q, back, d, y: q + back * d + UP * y  # noqa: E731
         for (p0, b0), (p1, b1) in zip(stations, stations[1:]):
             h0, h1 = self.kerb_height(p0, b0), self.kerb_height(p1, b1)
-            e = s + np.linalg.norm(p1 - p0)
+            e = s + flow * np.linalg.norm(p1 - p0)
             u0, u1 = s / STRIP_LENGTH, e / STRIP_LENGTH
             v = lambda d: d / STRIP_WIDTH  # noqa: E731
             face = [at(p0, b0, 0, -0.02), at(p1, b1, 0, -0.02), at(p1, b1, 0.012, h1), at(p0, b0, 0.012, h0)]
@@ -175,7 +186,9 @@ class Ground:
         for side in (1, -1):
             x = 13.0
             while x < REACH_X:
-                self.line("white", side * (x + 1), CROSS_Z, 0.1, 2, quarter, rng)
+                # The crossroads paints the rest of the mark on the seam
+                long = min(2, REACH_X - x)
+                self.line("white", side * (x + long / 2), CROSS_Z, 0.1, long, quarter, rng)
                 x += 6
         # Give way: two rows of 600 mm marks with 300 mm gaps, 200 mm wide and 300 mm apart,
         # from the kerb to the centre line; the learner's half only

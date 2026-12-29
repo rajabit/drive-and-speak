@@ -10,10 +10,15 @@ import numpy as np
 from . import props
 from .core import CROSS_Z, OUT, srgb
 
-SHEET = (1024, 1152)
+SHEET = (1024, 1280)
+"""Where on the sheet it is plain white."""
+PLAIN = (8 / 1024, 8 / 1280)
 """Side of each picture on the sheet. Everything not named gets 128."""
-ROOM = {"car-colour": 512, "van-colour": 512, "signs": 512, "wheel-colour": 256}
-"""How much is kept of each prop close by, a little further away, and far off."""
+ROOM = {"car-colour": 512, "van-colour": 512, "signs": 512, "wheel-colour": 256, "signal": 256}
+"""
+How much is kept of each prop close by, a little further away, and far off. The traffic light is
+left out: the app draws the lit lenses where the dark ones are, and thinning would move them.
+"""
 SHARES = {"parked-car": (0.4, 0.15, 0.07), "parked-car-b": (0.4, 0.15, 0.07), "tree-a": (0.55, 0.24, 0.065), "tree-b": (0.55, 0.24, 0.065),
           "bush": (0.25, 0.04, 0.025), "hedge": (0.25, 0.045, 0.02),
           "lamp-post": (0.55, 0.25, 0.1), "telegraph-pole": (0.6, 0.25, 0.1), "wheelie-bin": (0.35, 0.13, 0.07), "gate": (0.2, 0.13, 0.08),
@@ -53,8 +58,8 @@ def level(p, versions):
     """Which copy to use: the best where the learner drives past closely, the lightest far off."""
     x, z = abs(p["x"]), p["z"]
     near_road = min(x if z < CROSS_Z else 999, abs(z - CROSS_Z) if x < 60 else 999)
-    past = -12 < z < CROSS_Z + 20 and x < 60
-    close = 9.5 if p["prop"].startswith("tree") else 6
+    past = -12 < z < CROSS_Z + 20 and x < (60 if p["prop"].startswith("parked") else 46)
+    close = 7 if p["prop"].startswith("tree") else 6
     choice = 0 if past and near_road < close else 1 if past and near_road < 16 else 2
     return min(choice, versions - 1)
 
@@ -73,8 +78,8 @@ def hedge_pieces(p):
     return pieces
 
 
-def place(data):
-    """Every placed prop as arrays of triangles in app space, with what the shader needs to know."""
+def place(data, far=False):
+    """Every placed prop as arrays of triangles in app space, with what the shader needs to know. `far`: the lightest copy of each."""
     ready = load()
     batches = []
     paint = 0
@@ -82,7 +87,7 @@ def place(data):
         if p["prop"] not in ready:
             continue
         versions = ready[p["prop"]]
-        choice = p.get("level", level(p, len(versions)))
+        choice = len(versions) - 1 if far else p.get("level", level(p, len(versions)))
         m = props.matrix(p)
         turn = np.linalg.inv(m[:3, :3]).T
         colour = PAINTS[(paint * 7 + 3) % len(PAINTS)]
@@ -96,7 +101,7 @@ def place(data):
             if group == "leaves":
                 tint = tint * p.get("tint", 1.0)
             batches.append(
-                dict(group=group, prop=p["prop"], level=choice, matrix=m, p=g["p"] @ m[:3, :3].T + m[:3, 3], uv=g["uv"], tint=tint, shine=g["shine"],
+                dict(group=group, prop=p["prop"], level=choice, matrix=m, p=g["p"] @ m[:3, :3].T + m[:3, 3], uv=g["uv"], tint=tint, shine=g["shine"], part=p["part"],
                      n=n / np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9), at=(p["x"], p["z"]))
             )  # fmt: skip
     return batches
