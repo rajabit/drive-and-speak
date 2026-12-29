@@ -1020,6 +1020,11 @@
     "text": "At the end of the road, turn left."
   },
   {
+    "id": "road-end-right",
+    "speaker": "examiner",
+    "text": "At the end of the road, turn right."
+  },
+  {
     "id": "s05-next-road-right",
     "speaker": "examiner",
     "text": "Take the next road on the right."

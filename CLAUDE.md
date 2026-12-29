@@ -30,6 +30,10 @@ test in 360°. Speech is scored by AI. No accounts: progress stays on the device
 - `apps/web/src/xr` – AR. `webxr.tsx` for Android; `eighthWall.tsx` for iPhones and
   iPads, with Apple's viewer to fall back on. `tools/copy-vendor.mjs` copies the 8th Wall engine out
   of its package. Its licence: never change its files, keep the credit on screen, no paid product built on it.
+- `apps/web/src/features/sim` – the drivable road at `/road`, a trial. `layout.json` is the one place for
+  roads, kerbs and parked cars: the physics and the Blender scripts both read it. Its `posts` only stop the car;
+  move a pole in `furniture` in `assets-src/street/streetlib/plan.py` as well. `assets-src/street/build.sh`
+  rebuilds `street.glb` and its baked light; the scanned textures in `assets-src/vendor` are not in git.
 - `apps/web/src/features/*` – one folder per area; features do not import each other.
 - `apps/api` – holds the keys. Gemini checks speech, with SpeechSuper for pronunciation when it has
   keys; `SPEECH_CONFIG_FILE` can point at the LinguaCulture `.env` so keys are not copied. The browser sends ids, never reference text or grading rules.

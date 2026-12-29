@@ -11,6 +11,7 @@ const Home = lazy(() => import('./features/home'))
 const Explore = lazy(() => import('./features/explore'))
 const Quiz = lazy(() => import('./features/quiz'))
 const Drive = lazy(() => import('./features/drive'))
+const Sim = lazy(() => import('./features/sim'))
 const Report = lazy(() => import('./features/report'))
 
 const root = document.getElementById('root')
@@ -28,6 +29,7 @@ createRoot(root).render(
             <Route path="/explore" element={<Explore />} />
             <Route path="/quiz" element={<Quiz />} />
             <Route path="/drive" element={<Drive />} />
+            <Route path="/road" element={<Sim />} />
             <Route path="/report" element={<Report />} />
             <Route path="*" element={<NoSuchPage />} />
           </Routes>

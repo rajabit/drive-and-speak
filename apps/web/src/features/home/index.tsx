@@ -42,7 +42,9 @@ function Actions({ stop, onSign }: { stop: Stop; onSign: boolean }) {
 /** Three places along one road; the learner's next one is on the sign. */
 export default function Home() {
   useTitle()
-  const { events, loaded } = useProgress()
+  const { events: all, loaded } = useProgress()
+  // The trial road is not a stop on the way to the test, so it does not move the sign.
+  const events = all.filter((event) => event.sceneId !== 'road')
   const next = nextStop(events)
   const last = events.at(-1)
   const scene = last?.source === 'drive' ? scenes.find((s) => s.id === last.sceneId) : undefined
@@ -108,7 +110,13 @@ export default function Home() {
             )
           })}
         </ol>
-        {events.length > 0 && (
+        <Link to="/road" className={`${buttonClass('plain')} mt-2 !justify-start !text-start`}>
+          <span className="grid">
+            {t('road')}
+            <span className="text-sm font-normal">{t('roadNote')}</span>
+          </span>
+        </Link>
+        {all.length > 0 && (
           <Link
             to="/report"
             className="mt-4 inline-flex min-h-11 items-center self-start font-semibold text-motorway underline underline-offset-4"

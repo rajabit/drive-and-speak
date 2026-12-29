@@ -495,6 +495,10 @@
     "from": "53d97d0af4ed82276e98566f41a81a9bb631ffc3afee5a03f4f8ee13b3a306db",
     "file": "6b75cb2a21a874f01475fbec4b50dc9243a27692738eb30763d15d0fea3215ba"
   },
+  "road-end-right": {
+    "from": "a730ad582ca86298f300ba0e182788b77dd2cecf8ee22baf73cd53599c4e5b06",
+    "file": "873eae5bfaf24625785728bd2767ddf8469163be6327b6a6f658bca43ad498d4"
+  },
   "roof-1": {
     "from": "fbf2bd9c251d96755aaa3991d87b35f3545c8a98f3e1a321de907a81b3319eaf",
     "file": "4cdd97b5c799a42406e3e8c91e666b47f5afdc758f76a2c15a2037605a54147d"

@@ -58,6 +58,18 @@ describe('Car', () => {
     expect(car.sweepOf(bonnet).max.y).toBeGreaterThan(closedTop + 0.3)
   })
 
+  it('holds the bonnet partway, and shuts it again', () => {
+    car.setPartway('bonnet', 1)
+    const open = bonnetTurn()
+    expect(open).toBeGreaterThan(0.5)
+    car.setPartway('bonnet', 0.5)
+    run(1)
+    expect(bonnetTurn()).toBeGreaterThan(0.1)
+    expect(bonnetTurn()).toBeLessThan(open)
+    car.setPartway('bonnet', 0)
+    expect(bonnetTurn()).toBeCloseTo(0)
+  })
+
   it('works the wipers with their stalk', () => {
     vi.useFakeTimers()
     car.use('wiper-stalk')

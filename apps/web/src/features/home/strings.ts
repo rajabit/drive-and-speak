@@ -19,6 +19,8 @@ export const t = defineStrings({
   arNote: 'On an iPhone or iPad, or in Chrome on an Android phone',
   vr: 'VR: sit in the car',
   vrNote: 'With a VR headset, or your phone in a VR holder',
+  road: 'Drive a real road',
+  roadNote: 'Trial version. Listen, then turn the right way.',
   here: 'Your next step',
   lastExplore: 'Last time you were exploring the car.',
   lastQuiz: 'Last time you were practising.',

@@ -177,6 +177,18 @@ export class Car {
     this.onChange?.()
   }
 
+  /** Holds a part partway through its movement: 0 is at rest, 1 is as far as it goes. */
+  setPartway(id: PartId, fraction: number) {
+    const action = this.actions.get(id)
+    if (!action) return
+    action.enabled = true
+    action.paused = true
+    action.time = fraction * action.getClip().duration
+    action.play()
+    this.mixer.update(0)
+    this.onChange?.()
+  }
+
   /** Presses a part and lets go: horn, pedals, wiper stalk. */
   press(id: PartId) {
     const action = this.actions.get(id)

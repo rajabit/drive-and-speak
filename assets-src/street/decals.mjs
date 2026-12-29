@@ -1,0 +1,71 @@
+/** Clean drawings of the decals sheet: out/decals-clean.png. tiles.py wears them down. */
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { join } from 'node:path'
+
+const root = join(import.meta.dirname, '../..')
+const sharp = createRequire(join(root, 'node_modules/.pnpm/node_modules/'))('sharp')
+const out = join(import.meta.dirname, 'out')
+mkdirSync(out, { recursive: true })
+const { size, density, placed } = JSON.parse(readFileSync(join(out, 'decals.json'), 'utf8'))
+
+const grid = (w, h, n, m, draw) =>
+  Array.from({ length: n * m }, (_, i) =>
+    draw(((i % n) * w) / n, (Math.floor(i / n) * h) / m, w / n, h / m),
+  ).join('')
+const iron = '#4a4642'
+/** Drawn in pixels of the item's own box, top left at 0, 0. */
+const draw = {
+  white: (w, h) => `<rect width="${w}" height="${h}" fill="#e6e5df"/>`,
+  yellow: (w, h) => `<rect width="${w}" height="${h}" fill="#d8b13c"/>`,
+  tar: (w, h) => `<rect width="${w}" height="${h}" fill="#1d1d1f"/>`,
+  roundel: (w, h) => {
+    const s = w / 100
+    return `<g transform="scale(${s} ${h / 100})" fill="none" stroke="#e6e5df">
+      <ellipse cx="50" cy="50" rx="45" ry="46.5" stroke-width="7"/>
+      <path d="M 25 40 C 25 28 46 28 46 40 C 46 50 26 60 26 70 L 47 70" stroke-width="7"/>
+      <ellipse cx="65" cy="51" rx="10" ry="19" stroke-width="7"/></g>`
+  },
+  manhole: (w, h) => `<rect width="${w}" height="${h}" rx="5" fill="#6d6b67"/>
+    <rect x="9" y="9" width="${w - 18}" height="${h - 18}" fill="#23211f"/>
+    <rect x="13" y="13" width="${w - 26}" height="${h - 26}" fill="${iron}"/>
+    ${grid(w - 34, h - 34, 11, 11, (x, y, a, b) => `<rect x="${17 + x + 2}" y="${17 + y + 2}" width="${a - 4}" height="${b - 4}" rx="2" fill="${(Math.round(x / a) + Math.round(y / b)) % 2 ? '#5d5852' : '#3a3734'}"/>`)}
+    <rect x="${w / 2 - 14}" y="15" width="28" height="9" fill="#1c1a18"/><rect x="${w / 2 - 14}" y="${h - 24}" width="28" height="9" fill="#1c1a18"/>`,
+  'manhole-long': (w, h) => `<rect width="${w}" height="${h}" fill="#7b7973"/>
+    ${[0, 1].map((i) => `<rect x="${8 + (i * (w - 12)) / 2}" y="8" width="${(w - 20) / 2}" height="${h - 16}" fill="#2a2826"/><rect x="${11 + (i * (w - 12)) / 2}" y="11" width="${(w - 20) / 2 - 6}" height="${h - 22}" fill="#8f8b83"/>`).join('')}`,
+  gully: (w, h) => `<rect width="${w}" height="${h}" fill="${iron}"/>
+    ${grid(w - 14, h - 14, 2, 9, (x, y, a, b) => `<rect x="${7 + x + 3}" y="${7 + y + 2}" width="${a - 6}" height="${b - 4.5}" fill="#0c0b0a"/>`)}`,
+  crack: () => '',
+  weeds: () => '',
+  leaves: () => '',
+  nameplate: (w, h) => `<rect width="${w}" height="${h}" fill="#17181a"/>
+    <rect x="5" y="5" width="${w - 10}" height="${h - 10}" fill="#eceae2"/>
+    <text x="${w / 2}" y="${h * 0.68}" font-family="Liberation Sans" font-weight="bold" font-size="${h * 0.5}" text-anchor="middle" textLength="${w * 0.88}" fill="#17181a">LARKSPUR ROAD</text>`,
+  railing: (w, h) => {
+    const bar = (i) => (i + 0.5) * (w / 8)
+    return `<rect y="22" width="${w}" height="7" fill="#17181a"/><rect y="${h - 14}" width="${w}" height="7" fill="#17181a"/>
+    ${Array.from({ length: 8 }, (_, i) => `<path d="M${bar(i) - 2.4} ${h}V12L${bar(i)} 0L${bar(i) + 2.4} 12V${h}Z" fill="#1b1c1f"/>`).join('')}`
+  },
+  meter: (w, h) => `<rect width="${w}" height="${h}" fill="#bdbbb3"/>
+    <rect x="4" y="4" width="${w - 8}" height="${h - 8}" fill="#e3e1d9"/>
+    <rect x="9" y="${h * 0.45}" width="8" height="14" rx="3" fill="#77756f"/>`,
+  alarm: (w, h) => `<path d="M0 0H${w}V${h * 0.6}L${w / 2} ${h}L0 ${h * 0.6}Z" fill="#c9ccd0"/>
+    <path d="M4 4H${w - 4}V${h * 0.57}L${w / 2} ${h - 5}L4 ${h * 0.57}Z" fill="#2f4f8f"/>`,
+  vent: (w, h) => `<rect width="${w}" height="${h}" fill="#8d5a45"/>
+    ${grid(w, h, 6, 4, (x, y, a, b) => `<rect x="${x + 2.5}" y="${y + 2.5}" width="${a - 5}" height="${b - 5}" fill="#1f1613"/>`)}`,
+  stopcock: (w, h) =>
+    `<rect width="${w}" height="${h}" fill="#5b5751"/><rect x="5" y="5" width="${w - 10}" height="${h - 10}" fill="#3a3733"/>`,
+}
+for (let i = 0; i < 10; i++)
+  draw[`digit-${i}`] = (w, h) =>
+    `<text x="${w / 2}" y="${h * 0.93}" font-family="Liberation Sans" font-weight="bold" font-size="${h * 1.2}" text-anchor="middle" fill="#d9d4c2" stroke="#2a2723" stroke-width="1.5">${i}</text>`
+
+const parts = Object.entries(placed).map(([name, [x, y, w, h]]) => {
+  const [px, py, pw, ph] = [x, size[1] / density - y - h, w, h].map((v) => v * density)
+  return `<svg x="${px}" y="${py}" width="${pw}" height="${ph}">${draw[name](pw, ph)}</svg>`
+})
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size[0]}" height="${size[1]}">${parts.join('')}</svg>`
+writeFileSync(join(out, 'decals.svg'), svg)
+const sheet = sharp(Buffer.from(svg))
+await sheet.clone().removeAlpha().png().toFile(join(out, 'decals-clean.png'))
+await sheet.clone().extractChannel(3).png().toFile(join(out, 'decals-clean-alpha.png'))
