@@ -14,7 +14,9 @@ export function observeThree() {
     if (!renderer?.isWebGLRenderer) return
     const render = renderer.render
     renderer.render = function (scene: unknown, camera: { isPerspectiveCamera?: boolean }) {
-      if (!renderer.getRenderTarget() && camera.isPerspectiveCamera)
+      // The simulated room is drawn on a canvas that is not on the page.
+      const onPage = renderer.domElement.isConnected
+      if (onPage && !renderer.getRenderTarget() && camera.isPerspectiveCamera)
         Object.assign(window, { __view: { scene, camera, canvas: renderer.domElement } })
       return render.call(this, scene, camera)
     }

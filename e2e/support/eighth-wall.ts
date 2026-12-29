@@ -15,6 +15,7 @@ export function fakeEighthWall(page: Page) {
 function engine() {
   let modules: any[] = []
   let frame = 0
+  let lens = Number.NaN
   const down = (25 * Math.PI) / 180
   const every = (name: string, value?: unknown) => {
     for (const module of [...modules]) module[name]?.(value)
@@ -32,7 +33,8 @@ function engine() {
       const tick = () => {
         frame = requestAnimationFrame(tick)
         const tall = 1 / Math.tan((60 * Math.PI) / 360)
-        const wide = (tall * canvas.height) / canvas.width
+        // Like the real engine, which knows no lens before it knows the size of the picture.
+        const wide = (tall * canvas.height) / canvas.width / lens
         const depth = (far + near) / (near - far)
         const reality = {
           position: { x: 0, y: 1.5, z: 0 },
@@ -55,7 +57,9 @@ function engine() {
     GlTextureRenderer: { pipelineModule: () => ({ name: 'picture' }) },
     XrController: {
       configure() {},
-      updateCameraProjectionMatrix() {},
+      updateCameraProjectionMatrix({ cam }: any) {
+        lens = cam.pixelRectWidth > 0 && cam.pixelRectHeight > 0 ? 1 : Number.NaN
+      },
       pipelineModule: () => ({ name: 'reality' }),
       hitTest: () => [],
     },

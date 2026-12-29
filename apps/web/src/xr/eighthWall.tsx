@@ -9,6 +9,8 @@ import { type Placement, placeCar } from './placement'
 import { type ArProblem, problemFrom, updateAr, useAr } from './state'
 import { surfaceHeight } from './surface'
 
+/** Metres above the floor. The engine takes all other lengths from it, so the car's real size depends on it. */
+const PHONE_HEIGHT = 1.4
 /** Further away than this, a small movement of the phone would throw the car across the room. */
 const REACH_METRES = 8
 /** Where to look for a table: around the middle of the screen, from 0 to 1. */
@@ -38,9 +40,14 @@ type Xr8 = {
   stop(): void
   GlTextureRenderer: { pipelineModule(): PipelineModule }
   XrController: {
-    configure(options: { scale: 'absolute' }): void
+    configure(options: { scale: 'responsive' }): void
     updateCameraProjectionMatrix(options: {
-      cam: { nearClipPlane: number; farClipPlane: number }
+      cam: {
+        pixelRectWidth: number
+        pixelRectHeight: number
+        nearClipPlane: number
+        farClipPlane: number
+      }
       origin: Point
       facing: Point & { w: number }
     }): void
@@ -91,6 +98,8 @@ export function createEighthWallEngine(): ArEngine {
   let stage: Stage | null = null
   let lastTracked = 0
   let hasTracked = false
+  /** Of the surface in the middle of the screen. */
+  let height = 0
 
   const picture = document.createElement('canvas')
   picture.setAttribute('aria-hidden', 'true')
@@ -152,14 +161,14 @@ export function createEighthWallEngine(): ArEngine {
   function aim(camera: PerspectiveCamera, into: Vector3): boolean {
     if (!xr8 || !hasTracked || !useAr.getState().tracking) return false
     const { hitTest } = xr8.XrController
-    const height =
+    const heights =
       useAr.getState().size === 'table'
-        ? surfaceHeight(
-            LOOK_AT.flatMap(([x, y]) =>
-              hitTest(x, y, ['FEATURE_POINT']).map(({ position }) => position.y),
-            ),
+        ? LOOK_AT.flatMap(([x, y]) =>
+            hitTest(x, y, ['FEATURE_POINT']).map(({ position }) => position.y),
           )
-        : 0
+        : []
+    // Smoothed, or the outline would tremble.
+    height += (surfaceHeight(heights, camera.position.y) - height) * 0.15
     into.set(0, 0, 0.5).unproject(camera).sub(camera.position).normalize()
     const distance = (height - camera.position.y) / into.y
     if (into.y >= 0 || distance <= 0 || distance > REACH_METRES) return false
@@ -193,16 +202,24 @@ export function createEighthWallEngine(): ArEngine {
         // The learner may have left the page meanwhile.
         if (!stage || useAr.getState().phase !== 'starting') return
         hasTracked = false
+        height = 0
         const { canvas, camera } = stage
         fit(canvas)
         canvas.before(picture)
         canvas.style.position = 'relative'
         document.body.append(overlay)
-        // Real metres, so that the car has its real size.
-        xr8.XrController.configure({ scale: 'absolute' })
+        // 'absolute' would measure real metres, but only once the learner has pushed the phone forward and
+        // back. Many never find the floor that way; this finds it at once.
+        xr8.XrController.configure({ scale: 'responsive' })
         xr8.XrController.updateCameraProjectionMatrix({
-          cam: { nearClipPlane: camera.near, farClipPlane: camera.far },
-          origin: { x: 0, y: 1.5, z: 0 },
+          cam: {
+            // Without its size the engine reports a lens of NaN, and the car is nowhere.
+            pixelRectWidth: picture.width,
+            pixelRectHeight: picture.height,
+            nearClipPlane: camera.near,
+            farClipPlane: camera.far,
+          },
+          origin: { x: 0, y: PHONE_HEIGHT, z: 0 },
           facing: { w: 1, x: 0, y: 0, z: 0 },
         })
         xr8.addCameraPipelineModules([

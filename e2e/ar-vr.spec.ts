@@ -2,7 +2,8 @@
 import type { Page } from '@playwright/test'
 import { button, carArrived, expect, finishRecording, test } from './support/app'
 import { fakeEighthWall } from './support/eighth-wall'
-import { tapPart, viewSettled } from './support/three'
+import { simulateRoom } from './support/room'
+import { spotOf, tapAt, tapPart, viewSettled } from './support/three'
 
 const IPHONE =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1'
@@ -111,6 +112,24 @@ test.describe('AR on an iPhone', () => {
         (await eyeOf(page)).every((n, i) => Math.abs(n - (eye[i] as number)) < 0.05),
       )
       .toBe(true)
+  })
+
+  test('the real engine finds the floor and puts the car on it', async ({ page }) => {
+    await page.addInitScript(simulateRoom)
+    await page.goto('/explore')
+    await carArrived(page)
+    await button(page, 'See it in your room (AR)').click()
+    await expect(page.getByText(/^Tap to put the car here/)).toBeVisible()
+    await page.touchscreen.tap(187, 400)
+    // Real tracking always trembles a little, so there is no waiting for the car to stand still.
+    await expect
+      .poll(async () => {
+        const spot = await spotOf(page, 'bonnet')
+        if (spot) await tapAt(page, spot)
+        return page.getByRole('heading', { name: 'bonnet' }).isVisible()
+      })
+      .toBe(true)
+    expect((await placeOf(page)).size).toBeCloseTo(1, 2)
   })
 
   test("offers Apple's viewer when the engine does not load", async ({ page, request }) => {
