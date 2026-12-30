@@ -1,12 +1,13 @@
 import type { Turn } from '../layout'
-import { CROSSROADS } from '../places'
-import type { Next, Way } from '../store'
-import { aheadOf, leftOf } from './approach'
+import type { Place } from '../places'
+import type { Exit, Next, Way } from '../store'
+import type { Approach } from './approach'
 import { newPilot, type Pilot, steerAlong } from './autopilot'
+import { roomAhead } from './circle'
 import { type Course, newCourse, watch } from './course'
 import { cancelAfterTurn, type Stalk } from './indicators'
 import { changeLights, type Lights, newLights, signalsOf } from './lights'
-import { BRAKING, type CarState, carAtStart, FRONT, type Input, STEP, step } from './physics'
+import { BRAKING, type CarState, carAtStart, type Input, STEP, step } from './physics'
 
 /** After a long pause the car goes on from where it was, instead of jumping ahead. */
 const LONGEST_FRAME = 0.1
@@ -37,6 +38,8 @@ export type Orders = {
   picked: Turn | null
   pickedNext: Next | null
   pickedLights: Way | null
+  pickedExit: Exit | null
+  pickedBay: Turn | null
 }
 
 const poseOf = ({ x, z, heading, lift, pitch, roll }: Pose): Pose => ({
@@ -71,10 +74,12 @@ export function straighten(car: CarState): number {
   return Math.abs(off) < NEARLY_STRAIGHT ? Math.max(-0.4, Math.min(0.4, -off * 2.5)) : 0
 }
 
-/** Gently, but before the end of the road the learner took from the crossroads. */
-function brakeToStop(car: CarState): number {
-  const out = Math.max(Math.abs(aheadOf(car.x)), Math.abs(leftOf(car.x, car.z)))
-  const room = Math.max(1, CROSSROADS.reach - FRONT - 1 - out)
+/** The roundabout that decides which places there are: see `placesFrom`. */
+export const roundOf = ({ course }: Trip): Place | null => course.circle.at?.place ?? null
+
+/** Gently, but before the end of the road the learner took from the roundabout. */
+function brakeToStop(car: CarState, at: Approach): number {
+  const room = Math.max(1, roomAhead(at, car) - 1)
   return Math.min(1, Math.max(0.35, car.speed ** 2 / (2 * BRAKING * room)))
 }
 
@@ -90,15 +95,17 @@ export function advance(trip: Trip, seconds: number, keys: Readonly<Input>, orde
       const back = car.speed < 0
       input.go = back ? 0.35 : 0
       input.steer = straighten(car)
-      input.brake = car.speed > 0 ? brakeToStop(car) : 0
+      // The car only still moves here after the roundabout.
+      input.brake = car.speed > 0 ? brakeToStop(car, course.circle.at as Approach) : 0
     } else if (orders.assisted) steerAlong(trip, orders)
     else {
       input.go = keys.go
       input.brake = keys.brake
-      input.steer = keys.steer || straighten(car)
+      // On the circle the road has no direction to go back to.
+      input.steer = keys.steer || (course.circle.circling ? 0 : straighten(car))
     }
-    step(car, input)
-    cancelAfterTurn(stalk, car)
+    step(car, input, roundOf(trip))
+    cancelAfterTurn(stalk, car, course.circle.circling)
     if (!orders.driving) continue
     changeLights(lights, car)
     watch(course, car, stalk.on, orders.assisted && !orders.pickedNext, signalsOf(lights).x)

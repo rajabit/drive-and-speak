@@ -7,6 +7,9 @@ from pathlib import Path
 
 import bpy
 import numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+from mathutils.geometry import barycentric_transform
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from streetlib import blend, core, props, stock  # noqa: E402
@@ -170,6 +173,62 @@ def largest_pieces(part, count):
     return faces[np.isin(piece, names[np.argsort(-sizes)[:count]])]
 
 
+def pieces(faces, uv):
+    """For each face, which connected piece of the picture it is on."""
+    _, corner = np.unique(np.round(uv[faces].reshape(-1, 2), 5), axis=0, return_inverse=True)
+    corner = corner.reshape(-1, 3)
+    group = np.arange(corner.max() + 1)
+    while True:
+        low = group[corner].min(1)
+        before = group.copy()
+        for k in range(3):
+            np.minimum.at(group, corner[:, k], low)
+        if (group == before).all():
+            return group[corner[:, 0]]
+
+
+def picture_again(part, uv, triangles):
+    """
+    Finds the picture for thinned triangles on the prop as it was. Thinning stretches some of them
+    from one piece of the picture to another, which showed as smears and as pale slivers over the wheels.
+    """
+    points, faces = [Vector(p) for p in part["points"].tolist()], part["faces"]
+    piece = pieces(faces, uv)
+    trees = {}
+    for k in np.unique(piece):
+        own = np.flatnonzero(piece == k)
+        trees[k] = own, BVHTree.FromPolygons(points, faces[own].tolist())
+    whole = BVHTree.FromPolygons(points, faces.tolist())
+    # Once for each corner of a piece: triangles side by side then share it, which keeps the file small
+    known = {}
+
+    def on_picture(k, corner):
+        if (k, corner) not in known:
+            own, tree = trees[k]
+            at, _, face, _ = tree.find_nearest(Vector(corner))
+            a, b, c = faces[own[face]]
+            known[k, corner] = barycentric_transform(at, points[a], points[b], points[c], *(Vector((*uv[j].tolist(), 0)) for j in (a, b, c)))[:2]
+        return known[k, corner]
+
+    found = []
+    for triangle in triangles:
+        k = piece[whole.find_nearest(Vector(triangle.mean(0).tolist()))[2]]
+        found.append([on_picture(k, tuple(corner)) for corner in triangle.tolist()])
+    return np.array(found, np.float32)
+
+
+"""Where the axles of the parked cars are along them."""
+WHEELS = {"parked-car": (1.22, -1.34), "parked-car-b": (1.38, -1.38)}
+
+
+def dark_box(low, high):
+    p = np.array([[(low, high)[i >> k & 1][k] for k in range(3)] for i in range(8)], np.float32)
+    f = np.array([(0, 4, 6, 2), (1, 3, 7, 5), (0, 1, 5, 4), (2, 6, 7, 3), (0, 2, 3, 1), (4, 5, 7, 6)])
+    corners = p[f[:, [0, 1, 2, 0, 2, 3]].reshape(-1, 3)]
+    n = np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0])
+    return corners, np.repeat((n / np.linalg.norm(n, axis=1, keepdims=True))[:, None], 3, 1)
+
+
 for name in names:
     model = props.read(name)
     versions = []
@@ -214,6 +273,8 @@ for name in names:
             m.uv_layers["uv"].data.foreach_get("uv", uvs)
             m.corner_normals.foreach_get("vector", normals)
             uvs = uvs.reshape(-1, 2)[loops]
+            if share < 1 and texture and group == "things":
+                uvs = picture_again(part, uv, points.reshape(-1, 3)[corner[loops]].reshape(-1, 3, 3)).reshape(-1, 2)
             # Sheets are kept bottom row first, glTF counts v from the top
             if group == "bark":
                 uvs = np.stack([uvs[:, 0], 1 - uvs[:, 1]], -1)
@@ -222,6 +283,10 @@ for name in names:
             add(groups, group, points.reshape(-1, 3)[corner[loops]].reshape(-1, 3, 3), normals.reshape(-1, 3)[loops].reshape(-1, 3, 3), uvs.reshape(-1, 3, 2),
                 (np.ones((n * 3, 3)) * colour).reshape(-1, 3, 3), shine, part["material"]["name"] == "paint")  # fmt: skip
             bpy.data.objects.remove(o)
+        if name in WHEELS and len(versions) < 2:
+            # Thinned cars leave out what is behind the wheels, and one would look right through under them
+            for z in WHEELS[name]:
+                add(groups, "things", *dark_box((-0.6, 0.25, z - 0.44), (0.6, 0.74, z + 0.44)), np.full((12, 3, 2), stock.PLAIN), 0.006, 0.0)
         versions.append({k: {a: np.concatenate(b) for a, b in g.items()} for k, g in groups.items()})
     ready[name] = versions
     print(name, [{k: len(g["p"]) for k, g in v.items()} for v in versions])

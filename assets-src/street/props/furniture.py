@@ -240,6 +240,32 @@ def sign_street_name(model):
         sign_post(model, x, top - 0.01, 0.028, 6)
 
 
+def sign_roundabout(model):
+    sign_materials(model)
+    low, top = 2.1, 2.1 + 0.6495
+    shape = outline([(-0.375, low), (0.375, low), (0, top)], 0.028)
+    plate(model, shape, -0.05, (-0.375, top, 340 / 0.75, 0, 460))
+    sign_post(model, 0, top + 0.02)
+    clamps(model, (2.2, 2.45))
+
+
+def sign_chevron(model):
+    """What stands on the island opposite each road: which way to turn, twice."""
+    sign_materials(model)
+    side, low = 0.55, 0.72
+    for i in range(3):
+        x = (i - 1.5) * side
+        shape = outline([(x, low), (x + side, low), (x + side, low + side), (x, low + side)], 0.004, 1)
+        plate(model, shape, -0.05, (x, low + side, 256 / side, 768, 508))
+    middle = 1.68
+    ring = np.arange(20) * math.tau / 20
+    plate(model, np.column_stack([0.3 * np.cos(ring), middle + 0.3 * np.sin(ring)]), -0.05, (-0.3, middle + 0.3, 256 / 0.6, 512, 508))
+    for x in (-0.55, 0.55):
+        sign_post(model, x, low + side + 0.02)
+    sign_post(model, 0, middle + 0.2)
+    clamps(model, (0.85, 1.14, 1.6))
+
+
 # ------------------------------------------------------------------ telegraph pole
 
 
@@ -559,7 +585,7 @@ def prism(outline, front, back, face=None, sides=BLACK):
     return out.smooth_normals(50)
 
 
-def outline(w, h, corner, per_corner, z):
+def board_outline(w, h, corner, per_corner, z):
     return C.rounded_rect(w, h, corner, per_corner) + (0, z)
 
 
@@ -616,8 +642,8 @@ def head():
     """One signal head facing -Y, as it hangs on a pole at the origin."""
     heights = [SIGNAL[k] for k in ('red', 'amber', 'green')]
     middle = SIGNAL['amber']
-    mesh = prism(outline(*BOARD_SIZE, BOARD_CORNER, 2, middle), -0.3, -0.293, face=BOARD)
-    mesh.add(prism(outline(0.3, 0.92, 0.06, 3, middle), -0.305, -0.09))
+    mesh = prism(board_outline(*BOARD_SIZE, BOARD_CORNER, 2, middle), -0.3, -0.293, face=BOARD)
+    mesh.add(prism(board_outline(0.3, 0.92, 0.06, 3, middle), -0.305, -0.09))
     for name, z in zip(('red', 'amber', 'green'), heights):
         mesh.add(lens(LENS[name], z)).add(hood(z))
     for z in (heights[2] - 0.05, heights[0] + 0.05):
@@ -648,7 +674,7 @@ def traffic_light(model):
     signal = front.moved(C.turn((0, 0, 1), 180)).add(front)
     # the button box, built facing -Y and then turned to face -X
     to_side = C.turn((0, 0, 1), -90)
-    box = prism(outline(0.125, 0.23, 0.022, 2, 1.05), -0.145, -0.048, face=BUTTON_FACE, sides=YELLOW)
+    box = prism(board_outline(0.125, 0.23, 0.022, 2, 1.05), -0.145, -0.048, face=BUTTON_FACE, sides=YELLOW)
     signal.add(box.moved(to_side))
     rear, front_ring = disc_ring(0.022, -0.145, 1.013, 10), disc_ring(0.019, -0.16, 1.013, 10)
     t = []
@@ -668,6 +694,8 @@ PROPS = {
     'sign-give-way': sign_give_way,
     'sign-20-zone': sign_20_zone,
     'sign-street-name': sign_street_name,
+    'sign-roundabout': sign_roundabout,
+    'sign-chevron': sign_chevron,
     'telegraph-pole': telegraph_pole,
     'gate': garden_gate,
     'post-box': post_box,

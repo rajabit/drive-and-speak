@@ -1,4 +1,4 @@
-import type { DriveResult, LightsResult, Stop, Way } from '../store'
+import type { DriveResult, LightsResult, ParkedResult, RoundaboutResult, Stop, Way } from '../store'
 
 export const LIMIT_MPH = 20
 
@@ -102,6 +102,92 @@ export function lightsNotes(result: LightsResult): Note[] {
           text: 'Drive on the left side of the road, before and after the traffic lights.',
         },
   ]
+}
+
+/** Going in, the indicator tells the others which exit: left, none, or right. */
+function entryNote({ took, indicated }: RoundaboutResult): Note {
+  const way = took === 1 ? 'left' : took === 2 ? 'off' : 'right'
+  const goal = ['for the first exit', 'for the second exit', 'for the third exit', 'to go back'][
+    took - 1
+  ]
+  if (indicated === way)
+    return {
+      good: true,
+      text:
+        way === 'off'
+          ? 'You did not indicate as you came in. That is correct for the second exit.'
+          : `You indicated ${way} as you came to the roundabout.`,
+    }
+  if (way === 'off')
+    return {
+      good: false,
+      text: `You indicated ${indicated}. For the second exit, do not indicate as you come in.`,
+    }
+  return {
+    good: false,
+    text: `Next time, ${goal}, indicate ${way} as you come to the roundabout. Press ${KEY[way]}.`,
+  }
+}
+
+function exitNotes({ took, indicated, signalledOff }: RoundaboutResult): Note[] {
+  if (signalledOff) return [{ good: true, text: 'You indicated left as you left the roundabout.' }]
+  // For the first exit there is no exit before: the left indicator is on all the way.
+  if (took === 1)
+    return indicated === 'left'
+      ? [{ good: false, text: 'Keep the left indicator on until you leave the roundabout.' }]
+      : []
+  return [
+    {
+      good: false,
+      text: `Before you leave, indicate left. Start just after the exit before yours. Press ${KEY.left}.`,
+    },
+  ]
+}
+
+export function roundaboutNotes(result: RoundaboutResult): Note[] {
+  return [
+    // First, because going the wrong way round is the dangerous mistake.
+    result.clockwise
+      ? { good: true, text: 'You went round the roundabout clockwise.' }
+      : {
+          good: false,
+          text: 'In Britain, go round a roundabout clockwise. Turn left as you enter it.',
+        },
+    result.gaveWay
+      ? { good: true, text: 'You were ready to give way to traffic from the right.' }
+      : {
+          good: false,
+          text: 'At the give way line, slow down. Give way to traffic from the right.',
+        },
+    entryNote(result),
+    ...exitNotes(result),
+    result.keptLeft
+      ? { good: true, text: 'You stayed on the left.' }
+      : {
+          good: false,
+          text: 'Drive on the left side of the road, before and after the roundabout.',
+        },
+  ]
+}
+
+export function parkingNotes({ forwards, inLines }: ParkedResult): Note[] {
+  return [
+    forwards
+      ? { good: true, text: 'You drove into the bay forwards.' }
+      : { good: false, text: 'You reversed into the bay. Next time, drive in forwards.' },
+    inLines
+      ? { good: true, text: 'Your car was between the lines.' }
+      : {
+          good: false,
+          text: 'Part of your car was outside the bay. Next time, drive in slowly and straight, and stop inside the lines.',
+        },
+  ]
+}
+
+/** Missed instructions first, then those with something to practise; the drive's order within each. */
+export function mostUsefulFirst<T extends { good: boolean; notes: Note[] }>(places: T[]): T[] {
+  const rank = ({ good, notes }: T) => (!good ? 0 : notes.some((note) => !note.good) ? 1 : 2)
+  return [...places].sort((a, b) => rank(a) - rank(b))
 }
 
 export function driveNotes({ topMph, bumps }: DriveResult): Note[] {

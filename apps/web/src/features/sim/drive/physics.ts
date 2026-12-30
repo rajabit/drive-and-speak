@@ -1,5 +1,5 @@
-import { LAYOUT, type Surface } from '../layout'
-import { surfaceAt } from '../places'
+import { LAYOUT, type Outline, type Surface } from '../layout'
+import { isCornerIn, type Place, surfaceAt } from '../places'
 
 /** Every step is the same length, so the car behaves alike on a slow and a fast computer. */
 export const STEP = 1 / 120
@@ -104,7 +104,10 @@ export function sharpest(speed: number): number {
   return Math.min(FULL_LOCK, Math.atan(WHEELBASE / Math.max(1.35 * v, (v * v) / 4, 0.1)))
 }
 
-/** The outline of the car, close enough together that no corner of a parked car fits between. */
+/** Used again for every step, so that driving leaves nothing to tidy up. */
+const BOX: Outline = { x: 0, z: 0, sin: 0, cos: 1, front: FRONT, rear: REAR, halfWidth: HALF_WIDTH }
+
+/** Points along the edge of the car. Sharp corners that fit between them: see `isCornerIn`. */
 const OUTLINE: readonly (readonly [beside: number, along: number])[] = (() => {
   const points: [number, number][] = []
   for (let i = 0; i <= 10; i++) {
@@ -122,16 +125,32 @@ const WHEELS = [
   [-HALF_TRACK, REAR_AXLE],
 ] as const
 
-const under = (x: number, z: number, sin: number, cos: number, beside: number, along: number) =>
-  surfaceAt(x + along * sin + beside * cos, z + along * cos - beside * sin)
+const under = (
+  x: number,
+  z: number,
+  sin: number,
+  cos: number,
+  beside: number,
+  along: number,
+  round: Place | null,
+) => surfaceAt(x + along * sin + beside * cos, z + along * cos - beside * sin, round)
 
-/** Whether the car would be inside a wall or a parked car there. */
-export function touches(x: number, z: number, heading: number): boolean {
+/** Whether the car would be inside a wall or a parked car there. `round`: see `placesFrom`. */
+export function touches(
+  x: number,
+  z: number,
+  heading: number,
+  round: Place | null = null,
+): boolean {
   const sin = Math.sin(heading)
   const cos = Math.cos(heading)
   for (const [beside, along] of OUTLINE)
-    if (under(x, z, sin, cos, beside, along) === 'blocked') return true
-  return false
+    if (under(x, z, sin, cos, beside, along, round) === 'blocked') return true
+  BOX.x = x
+  BOX.z = z
+  BOX.sin = sin
+  BOX.cos = cos
+  return isCornerIn(BOX, round)
 }
 
 function bump(car: CarState) {
@@ -139,16 +158,16 @@ function bump(car: CarState) {
   car.sinceBump = 0
 }
 
-/** Moves the car on by one `STEP`. */
-export function step(car: CarState, input: Input) {
+/** Moves the car on by one `STEP`. `round`: see `placesFrom`. */
+export function step(car: CarState, input: Input, round: Place | null = null) {
   car.sinceBump += STEP
   changeSpeed(car, input)
   const wanted = input.steer
   const easing = Math.abs(wanted) < Math.abs(car.steer) || wanted * car.steer < 0
   car.steer = towards(car.steer, wanted, (easing ? CENTRE_RATE : STEER_RATE) * STEP)
   car.wheels = car.steer * sharpest(car.speed)
-  if (car.speed !== 0) move(car)
-  sit(car)
+  if (car.speed !== 0) move(car, round)
+  sit(car, round)
 }
 
 function changeSpeed(car: CarState, input: Input) {
@@ -175,13 +194,13 @@ function changeSpeed(car: CarState, input: Input) {
   car.heldStill = car.accelerator = car.footbrake = 0
 }
 
-function move(car: CarState) {
+function move(car: CarState, round: Place | null) {
   const far = car.speed * STEP
   const turned = car.heading + (far * Math.tan(car.wheels)) / WHEELBASE
   // The back axle goes where the car points; the front swings round it.
   const x = car.x + (far + REAR_AXLE) * Math.sin(car.heading) - REAR_AXLE * Math.sin(turned)
   const z = car.z + (far + REAR_AXLE) * Math.cos(car.heading) - REAR_AXLE * Math.cos(turned)
-  if (!touches(x, z, turned)) {
+  if (!touches(x, z, turned, round)) {
     car.x = x
     car.z = z
     car.heading = turned
@@ -191,7 +210,7 @@ function move(car: CarState) {
   // A corner that would swing into something must not hold the car: it may still go straight.
   const straightX = car.x + far * Math.sin(car.heading)
   const straightZ = car.z + far * Math.cos(car.heading)
-  if (Math.abs(car.speed) < 1 && !touches(straightX, straightZ, car.heading)) {
+  if (Math.abs(car.speed) < 1 && !touches(straightX, straightZ, car.heading, round)) {
     car.x = straightX
     car.z = straightZ
     car.rolled += far
@@ -205,12 +224,12 @@ function move(car: CarState) {
 }
 
 /** The body follows the wheels on its springs, so a kerb is felt as one small jolt. */
-function sit(car: CarState) {
+function sit(car: CarState, round: Place | null) {
   const sin = Math.sin(car.heading)
   const cos = Math.cos(car.heading)
   for (let i = 0; i < 4; i++) {
     const [beside, along] = WHEELS[i as 0 | 1 | 2 | 3]
-    const surface: Surface = under(car.x, car.z, sin, cos, beside, along)
+    const surface: Surface = under(car.x, car.z, sin, cos, beside, along, round)
     const up = surface !== 'road'
     if (up && !car.onKerb[i]) {
       bump(car)

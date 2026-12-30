@@ -1,30 +1,30 @@
 #!/usr/bin/env bash
-# Builds the street and the crossroads from nothing. Needs Blender 5.3, `pnpm install`, the ambientCG
+# Builds the street, the crossroads, the roundabout and the test centre from nothing. Needs Blender 5.3, `pnpm install`, the ambientCG
 # pictures in assets-src/vendor and the finished props (props/build.sh).
 #
-#   build.sh                      every stage of both whose inputs changed since it last ran
-#   build.sh --quick              with a rough bake: 5 minutes instead of 30
-#   build.sh crossroads           only that section, and what both share
+#   build.sh                      every stage of all four whose inputs changed since it last ran
+#   build.sh --quick              with a rough bake: 8 minutes instead of 40
+#   build.sh crossroads           only that section, and what they share
 #   build.sh model paint finish   only these stages, changed or not
 #
-# Each section keeps its work in a folder of out/, so changing one does not bake the other again,
+# Each section keeps its work in a folder of out/, so changing one does not bake the others again,
 # unless the change is near the seam, where they cast shadows on each other.
 # Blender 5.3 wants NVIDIA driver 580 to bake on the graphics card, and uses the processor otherwise.
 set -euo pipefail
 shopt -s nullglob
 cd "$(dirname "$0")"
-mkdir -p out/tiles out/street out/crossroads
+mkdir -p out/{tiles,street,crossroads,roundabout,centre}
 quick=
 stages=()
 sections=()
 for word in "$@"; do
   case $word in
     --quick) quick=--quick ;;
-    street | crossroads) sections+=("$word") ;;
+    street | crossroads | roundabout | centre) sections+=("$word") ;;
     *) stages+=("$word") ;;
   esac
 done
-[ ${#sections[@]} -gt 0 ] || sections=(street crossroads)
+[ ${#sections[@]} -gt 0 ] || sections=(street crossroads roundabout centre)
 
 python() {
   blender -b --factory-startup --python-exit-code 1 -P "$1.py" -- $quick |
@@ -59,24 +59,27 @@ keys=out
 stage tiles decals.mjs streetlib/atlas.py streetlib/pictures.py $layout
 stage atlas streetlib/atlas.py streetlib/blend.py
 stage stock streetlib/stock.py streetlib/props.py out/props/*.glb
-# Both, because each bake looks across the seam
-for SECTION in street crossroads; do
+# What each section is made from besides the street's, which it takes after
+declare -A own=([street]= [crossroads]=streetlib/crossroads.py
+  [roundabout]="streetlib/crossroads.py streetlib/roundabout.py"
+  [centre]="streetlib/crossroads.py streetlib/roundabout.py streetlib/centre.py")
+declare -A beside=([street]=crossroads [crossroads]="street roundabout" [roundabout]=crossroads [centre]=roundabout)
+# All of them, because each bake looks across the seams
+for SECTION in street crossroads roundabout centre; do
   export SECTION
   keys=out/$SECTION
-  own=()
-  [ $SECTION = street ] || own=(streetlib/crossroads.py $app/src/features/sim/crossroads.json)
-  stage model streetlib/{core,atlas,ground,houses,plan}.py $layout "${own[@]}"
+  stage model streetlib/{core,atlas,ground,houses,plan}.py $layout $app/src/features/sim/{crossroads,roundabout,centre}.json ${own[$SECTION]}
 done
 for SECTION in "${sections[@]}"; do
   export SECTION
   keys=out/$SECTION
-  other=street
-  [ $SECTION = crossroads ] || other=crossroads
-  stage bake $keys/model.pickle out/$other/edge.pickle out/stock.pickle out/sky-light.exr
+  edges=()
+  for other in ${beside[$SECTION]}; do edges+=(out/$other/edge.pickle); done
+  stage bake $keys/model.pickle "${edges[@]}" out/stock.pickle out/sky-light.exr
   stage denoise $keys/light-ground.npy $keys/light-walls.npy
-  stage paint $keys/light-*.npy $keys/model.pickle out/stock.pickle $layout streetlib/{plan,crossroads}.py
+  stage paint $keys/light-*.npy $keys/model.pickle out/stock.pickle $layout streetlib/plan.py ${own[$SECTION]}
   pictures=()
-  [ $SECTION = crossroads ] || pictures=(out/tiles/*.png)
+  [ $SECTION != street ] || pictures=(out/tiles/*.png)
   stage finish $keys/mesh.json $keys/mesh.bin $keys/light-*.png "${pictures[@]}"
 done
 SECTION=street

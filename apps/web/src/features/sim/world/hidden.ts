@@ -1,5 +1,5 @@
 import { LAYOUT } from '../layout'
-import { CROSSROADS, PLACES, type Place } from '../places'
+import { CENTRE, CROSSROADS, type Edge, type Place, ROUNDABOUT } from '../places'
 
 /** A box on the ground, in metres of the section it belongs to. */
 export type Area = { x: readonly [number, number]; z: readonly [number, number] }
@@ -10,12 +10,13 @@ const ROUND_THE_CORNER = 32
 /** The other places are further along that road, so they are gone from view sooner. */
 const OTHER_PLACES = 20
 
-/** From here a whole crossroads is a few points in the haze between the last houses. */
+/** From here a whole place is a few points in the haze between the last houses. */
 const TOO_FAR = 340
 
-/** Every junction is on the one road that runs along X. */
+/** The road that runs along X, through the end of the street and both crossroads. */
 const JUNCTIONS_Z = LAYOUT.cross.centreZ
 const ANY = [-Infinity, Infinity] as const
+const EDGES: readonly Edge[] = ['west', 'east', 'north', 'south']
 
 /** For the first part of a chunk's name: the places it can be seen from. */
 type SeenFrom = Record<string, readonly Area[]>
@@ -87,22 +88,38 @@ const SEEN_FROM: Record<Place['section'], SeenFrom> = {
     ...NEAR_AND_FAR,
   },
   crossroads: CROSSROADS.seenFrom as unknown as SeenFrom,
+  roundabout: ROUNDABOUT.seenFrom as unknown as SeenFrom,
+  centre: CENTRE.seenFrom as unknown as SeenFrom,
 }
 
-/** The only place that can be seen from this point: houses hide the others. Null if they do not. */
-export function onlyPlaceSeen(x: number, z: number): Place | null {
-  if (Math.abs(z - JUNCTIONS_Z) <= OTHER_PLACES) return null
-  for (const place of PLACES) if (Math.abs(x - place.x) < BETWEEN_THE_HOUSES) return place
-  return null
+/** The street is on the other roads only with its junction. */
+const roadZ = ({ section, z }: Place) => (section === 'street' ? JUNCTIONS_Z : z)
+
+/** Whether a point is in a place. */
+export const isIn = ({ section, x, z }: Place, atX: number, atZ: number) =>
+  section === 'street'
+    ? Math.abs(atX) <= LAYOUT.cross.reachX
+    : Math.abs(atX - x) <= CROSSROADS.reach && Math.abs(atZ - z) <= CROSSROADS.reach
+
+/**
+ * Houses hide every place but the one we are in, `here`, and those along a road of it that we look
+ * down.
+ */
+export function isPlaceSeen(place: Place, here: Place, x: number, z: number): boolean {
+  if (place === here) return true
+  if (roadZ(place) === roadZ(here) && Math.abs(z - roadZ(here)) <= OTHER_PLACES)
+    return Math.abs(x - place.x) < TOO_FAR
+  if (place.x === here.x && Math.abs(x - here.x) <= OTHER_PLACES)
+    return Math.abs(z - place.z) < TOO_FAR
+  return false
 }
 
-/** `only` is the answer of `onlyPlaceSeen`, which is the same for all places. */
-export const isPlaceSeen = (place: Place, only: Place | null, x: number) =>
-  (only === null || only === place) && Math.abs(x - place.x) < TOO_FAR
-
-/** Whether a chunk is the houses across a road that goes on here. */
+/**
+ * Whether a chunk has no business here: the houses or the fence across an edge where the road goes
+ * on, or a road that would lead to an edge where it does not.
+ */
 export const isInTheWay = ({ open }: Place, chunk: string) =>
-  open.some((edge) => chunk.startsWith(`end-${edge}`))
+  EDGES.some((edge) => chunk.startsWith(open.includes(edge) ? `end-${edge}` : `arm-${edge}`))
 
 /** Where a chunk can be seen from; null is everywhere. */
 export function areasFor({ section }: Place, chunk: string): readonly Area[] | null {

@@ -1,14 +1,17 @@
 import { create } from 'zustand'
 import type { Turn } from './layout'
+import type { Place } from './places'
 
 export type Indicator = 'left' | 'right' | 'off'
 
 /** What the examiner asks for after the turn. */
 export type Next = 'pull-up' | 'continue'
 /** What the examiner has said last. */
-export type Stage = 'move-off' | 'turn' | 'next' | 'move-on' | 'lights'
+export type Stage = 'move-off' | 'turn' | 'next' | 'move-on' | 'lights' | 'roundabout' | 'centre'
 
 export type Way = Turn | 'ahead'
+/** Counted clockwise from the road one comes in on: left, straight on, right, and back again. */
+export type Exit = 1 | 2 | 3 | 4
 /** What a traffic light shows, in the British order: red, red and amber, green, amber. */
 export type Signal = 'red' | 'red-amber' | 'green' | 'amber'
 
@@ -25,6 +28,31 @@ export type LightsResult = {
   waited: 'at-line' | 'far-back' | null
   /** On the left-hand side both on the way to the lights and on the new road. */
   keptLeft: boolean
+}
+
+/** What happened at the roundabout. */
+export type RoundaboutResult = {
+  took: Exit
+  /** Which indicator was on as the car came to the line. */
+  indicated: Indicator
+  /** The left indicator was on as the car left, after the exit before its own. */
+  signalledOff: boolean
+  /** Came to the give-way line slowly enough to stop. */
+  gaveWay: boolean
+  /** Went round clockwise, with the island on the right. */
+  clockwise: boolean
+  /** On the left-hand side both on the way to the roundabout and on the new road. */
+  keptLeft: boolean
+}
+
+/** Where and how the learner parked at the test centre. */
+export type ParkedResult = {
+  /** The side of the lane they were driving along, as they saw it. */
+  side: Turn
+  /** Drove into the bay, instead of reversing. */
+  forwards: boolean
+  /** The whole car is between the lines, and not over the front or back of the bay. */
+  inLines: boolean
 }
 
 /** Where and how the learner pulled up. */
@@ -56,6 +84,9 @@ export type DriveResult = {
   /** Null when the learner drove on. */
   stop: Stop | null
   lights: LightsResult
+  roundabout: RoundaboutResult
+  /** Null for somebody who left the roundabout the way they came: the drive ends there. */
+  centre: ParkedResult | null
 }
 
 type SimState = {
@@ -66,14 +97,25 @@ type SimState = {
   next: Next
   /** The way the examiner asks for at the traffic lights. */
   askedLights: Way
+  /** The exit the examiner asks for at the roundabout. Never the way back. */
+  askedExit: Exit
+  /** The side the examiner asks for a parking bay on. */
+  askedBay: Turn
   /** The car steers and keeps its speed by itself; the learner only says which way. */
   assisted: boolean
   /** The way the learner picked for an assisted drive. */
   picked: Turn | null
   pickedNext: Next | null
   pickedLights: Way | null
+  pickedExit: Exit | null
+  pickedBay: Turn | null
   /** The lights for each of the two roads of the crossroads. The 3D side changes them. */
   signals: Record<'x' | 'z', Signal>
+  /**
+   * The roundabout the learner is going to or has passed: from there the world goes on. One of
+   * `PLACES`, set by the 3D side.
+   */
+  round: Place | null
   /** The street and the car are loaded and drawn. */
   ready: boolean
   /** Whole miles per hour, so it changes a few times a second at most. */
@@ -90,17 +132,24 @@ type SimState = {
 
 /**
  * Between the screen (`screen/`) and the 3D side (`drive/`). The screen sets `phase` to `driving`,
- * `asked`, `next`, `askedLights`, `assisted`, `picked`, `pickedNext`, `pickedLights` and `read`; the 3D side sets everything else, and `phase` to `done`.
+ * what the examiner asks for,
+ * `assisted`, what the learner picked, and `read`; the 3D side sets everything else, and `phase` to
+ * `done`.
  */
 export const useSim = create<SimState>(() => ({
   phase: 'start',
   asked: 'left',
   next: 'pull-up',
   askedLights: 'left',
+  askedExit: 2,
+  askedBay: 'left',
   assisted: false,
   picked: null,
   pickedNext: null,
   pickedLights: null,
+  pickedExit: null,
+  pickedBay: null,
+  round: null,
   signals: { x: 'red', z: 'green' },
   ready: false,
   mph: 0,
@@ -111,16 +160,20 @@ export const useSim = create<SimState>(() => ({
   drive: 0,
 }))
 
-export function startDrive(asked: Turn, next: Next, askedLights: Way, assisted: boolean) {
+/** What the examiner asks for on one drive. */
+export type Asked = { asked: Turn; next: Next; askedLights: Way; askedExit: Exit; askedBay: Turn }
+
+export function startDrive(asks: Asked, assisted: boolean) {
   useSim.setState(({ drive }) => ({
     phase: 'driving',
-    asked,
-    next,
-    askedLights,
+    ...asks,
     assisted,
     picked: null,
     pickedNext: null,
     pickedLights: null,
+    pickedExit: null,
+    pickedBay: null,
+    round: null,
     signals: { x: 'red', z: 'green' },
     mph: 0,
     indicator: 'off',

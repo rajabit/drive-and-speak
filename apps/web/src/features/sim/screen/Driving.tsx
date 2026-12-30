@@ -8,7 +8,7 @@ import { KeepFocus } from '../../../ui/KeepFocus'
 import { SignPlate } from '../../../ui/SignPlate'
 import type { Turn } from '../layout'
 import { type Indicator, type Next, type Signal, type Stage, useSim, type Way } from '../store'
-import { LIGHTS_LINES, MOVE_OFF, NEXT_LINES, TURN_LINES } from './lines'
+import { BAY_LINES, exitLine, LIGHTS_LINES, MOVE_OFF, NEXT_LINES, TURN_LINES } from './lines'
 import { LIMIT_MPH } from './notes'
 import { recordChoice } from './record'
 import { t } from './strings'
@@ -128,8 +128,21 @@ function useNews() {
   return [news, setNews] as const
 }
 
+/** The roundabout is asked for by number, but chosen by the way it goes. */
+const EXIT_WAYS = { left: 1, ahead: 2, right: 3 } as const
+
+type Choice = Way | Next | `park-${Turn}`
+
+const ARROWS: Partial<Record<Choice, Way>> = {
+  left: 'left',
+  ahead: 'ahead',
+  right: 'right',
+  'park-left': 'left',
+  'park-right': 'right',
+}
+
 /** For the learner who lets the car drive. */
-function Choices<T extends Way | Next>({
+function Choices<T extends Choice>({
   ways,
   picked,
   onPick,
@@ -140,6 +153,8 @@ function Choices<T extends Way | Next>({
 }) {
   // Three do not fit side by side on a phone unless each arrow sits above its words.
   const three = ways.length === 3
+  // Nor do two with long words.
+  const stacked = three || ways.some((way) => way.startsWith('park-'))
   return (
     <div className={`flex w-full max-w-md justify-between sm:mt-16 ${three ? 'gap-2' : 'gap-3'}`}>
       {picked ? (
@@ -147,18 +162,19 @@ function Choices<T extends Way | Next>({
           {t(`chosen${picked}`)}
         </p>
       ) : (
-        ways.map((way) => (
-          <Button
-            key={way}
-            className={`on-green pointer-events-auto flex-1 !font-bold ring-2 ring-paint ring-inset ${three ? 'basis-0 flex-col !gap-1 !px-2' : `!text-xl ${way === 'right' ? 'flex-row-reverse' : ''}`}`}
-            onClick={(event) => onPick(way, event.currentTarget)}
-          >
-            {(way === 'left' || way === 'ahead' || way === 'right') && (
-              <Arrow way={way} className="size-7" />
-            )}
-            {t(`go${way}`)}
-          </Button>
-        ))
+        ways.map((way) => {
+          const arrow = ARROWS[way]
+          return (
+            <Button
+              key={way}
+              className={`on-green pointer-events-auto flex-1 !font-bold ring-2 ring-paint ring-inset ${stacked ? 'basis-0 flex-col !gap-1 !px-2' : `!text-xl ${arrow === 'right' ? 'flex-row-reverse' : ''}`}`}
+              onClick={(event) => onPick(way, event.currentTarget)}
+            >
+              {arrow && <Arrow way={arrow} className="size-7 shrink-0" />}
+              {t(`go${way}`)}
+            </Button>
+          )
+        })
       )}
     </div>
   )
@@ -166,15 +182,32 @@ function Choices<T extends Way | Next>({
 
 export function Driving() {
   // Without the speed, which changes all the time and has its own small part of the screen.
-  const { asked, next, askedLights, assisted, picked, pickedNext, pickedLights, stage } = useSim(
+  const {
+    asked,
+    next,
+    askedLights,
+    askedExit,
+    askedBay,
+    assisted,
+    picked,
+    pickedNext,
+    pickedLights,
+    pickedExit,
+    pickedBay,
+    stage,
+  } = useSim(
     useShallow((state) => ({
       asked: state.asked,
       next: state.next,
       askedLights: state.askedLights,
+      askedExit: state.askedExit,
+      askedBay: state.askedBay,
       assisted: state.assisted,
       picked: state.picked,
       pickedNext: state.pickedNext,
       pickedLights: state.pickedLights,
+      pickedExit: state.pickedExit,
+      pickedBay: state.pickedBay,
       stage: state.stage,
     })),
   )
@@ -190,6 +223,8 @@ export function Driving() {
     next: NEXT_LINES[next],
     'move-on': MOVE_OFF,
     lights: LIGHTS_LINES[askedLights],
+    roundabout: exitLine(askedExit),
+    centre: BAY_LINES[askedBay],
   }[stage]
 
   useEffect(() => toRoad(top.current), [])
@@ -201,10 +236,15 @@ export function Driving() {
       if (!live) return
       setHeard(stage)
       const state = useSim.getState()
-      if (!state.assisted) return
+      if (!state.assisted) {
+        if (stage === 'centre') setNews(t('parkHelp'))
+        return
+      }
       if (stage === 'turn' && !state.picked) setNews(t('chooseNow'))
       if (stage === 'next' && !state.pickedNext) setNews(t('chooseNext'))
       if (stage === 'lights' && !state.pickedLights) setNews(t('chooseLights'))
+      if (stage === 'roundabout' && !state.pickedExit) setNews(t('chooseRoundabout'))
+      if (stage === 'centre' && !state.pickedBay) setNews(t('chooseBay'))
     })
     return () => {
       live = false
@@ -216,7 +256,7 @@ export function Driving() {
     if (shown) useSim.setState(({ read }) => ({ read: [...read, stage] }))
   }, [shown, stage])
 
-  function choose(way: Way | Next, correct: boolean, button: Element) {
+  function choose(way: Choice, correct: boolean, button: Element) {
     toRoad(button)
     recordChoice(lineId, correct, !useSim.getState().read.includes(stage))
     setNews(t(`chosen${way}`))
@@ -271,6 +311,36 @@ export function Driving() {
               choose(way, way === askedLights, button)
             }}
           />
+        )}
+        {assisted && stage === 'roundabout' && (
+          <Choices
+            ways={['left', 'ahead', 'right']}
+            picked={
+              (['left', 'ahead', 'right'] as const).find((way) => EXIT_WAYS[way] === pickedExit) ??
+              null
+            }
+            onPick={(way, button) => {
+              useSim.setState({ pickedExit: EXIT_WAYS[way] })
+              choose(way, EXIT_WAYS[way] === askedExit, button)
+            }}
+          />
+        )}
+        {assisted && stage === 'centre' && (
+          <Choices
+            ways={['park-left', 'park-right']}
+            picked={pickedBay && (`park-${pickedBay}` as const)}
+            onPick={(way, button) => {
+              const side = way === 'park-left' ? 'left' : 'right'
+              useSim.setState({ pickedBay: side })
+              choose(way, side === askedBay, button)
+            }}
+          />
+        )}
+        {/* Up here with the other signs, so that it never covers the bays. */}
+        {!assisted && stage === 'centre' && (
+          <p className="max-w-xs rounded-plate bg-paint px-4 py-2 text-center leading-snug font-semibold shadow-[0_2px_8px_rgb(36_40_45/0.4)] sm:mt-16">
+            {t('parkHelp')}
+          </p>
         )}
       </div>
 

@@ -38,8 +38,11 @@ function Keys() {
         <dt className="flex items-center gap-2">
           <Cluster top="↑" row={['←', '↓', '→']} />
           <span className="sr-only">{`${t('arrows')} ${t('or')} W A S D`}</span>
-          <span aria-hidden="true">{t('or')}</span>
-          <Cluster top="W" row={['A', 'S', 'D']} />
+          {/* Both sets of keys are wider than the smallest phones, which have no keyboard. */}
+          <span aria-hidden="true" className="hidden items-center gap-2 min-[360px]:flex">
+            {t('or')}
+            <Cluster top="W" row={['A', 'S', 'D']} />
+          </span>
         </dt>
         <dd className="font-semibold">{t('drive')}</dd>
         <dt className="flex gap-1">
@@ -88,7 +91,8 @@ export function Start() {
       <p className="leading-snug text-kerb">
         {t('needKeys')} {t('trial')}
       </p>
-      <div className="sticky bottom-0 -mx-1 mt-auto grid gap-2 bg-overcast px-1 py-1">
+      {/* Down over the panel's own padding, or the keys would show again below the buttons. */}
+      <div className="sticky -bottom-[max(1.25rem,env(safe-area-inset-bottom))] -mx-1 mt-auto -mb-[max(1.25rem,env(safe-area-inset-bottom))] grid shrink-0 gap-2 bg-overcast px-1 pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <p role="status" className="font-semibold">
           {t(ready ? 'ready' : 'loading')}
         </p>

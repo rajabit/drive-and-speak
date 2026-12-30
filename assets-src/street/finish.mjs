@@ -1,7 +1,7 @@
 /**
- * Stage 6: packs a section for the app, `street` or `crossroads`. Geometry, props and repeating
- * pictures go into models/street.glb; light maps and sky are loose files, because glTF has no place
- * for them. models/crossroads.glb has no pictures: the app uses the street's, by name of material.
+ * Stage 6: packs a section for the app. Geometry, props and repeating pictures go into
+ * models/street.glb; light maps and sky are loose files, because glTF has no place for them. The
+ * models of the other sections have no pictures: the app uses the street's, by name of material.
  */
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs'
 import { createRequire } from 'node:module'

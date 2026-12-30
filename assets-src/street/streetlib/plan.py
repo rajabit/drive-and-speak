@@ -7,7 +7,7 @@ import numpy as np
 
 from . import houses as h
 from .core import (
-    BACK, CROSS_HALF, CROSS_Z, GIVE_WAY_Z, HALF, KERB, LAYOUT, PAVEMENT, RADIUS, REACH_X, START_Z, UP, Frame, Street,
+    BACK, GIVE_WAY_Z, HALF, KERB, LAYOUT, PAVEMENT, RADIUS, REACH_X, START_Z, UP, Frame, Street,
     srgb, unit, vec,
 )  # fmt: skip
 from .ground import ARC_X, ARC_Z, FAR_KERB, Ground
@@ -44,9 +44,17 @@ SPLIT = ("street-0", "street-1", "street-2", "street-3", "cross-left", "cross-mi
 
 def chunk(x, z):
     """The stretch of road something belongs to, so that what is behind the learner is not drawn."""
-    if z < GIVE_WAY_Z - 9:
+    if z < GIVE_WAY_Z - 9 and (abs(x) < 30 or z < 90):
         return "street-0" if z < -12 else "street-1" if z < 34 else "street-2" if z < 90 else "street-3"
     return "cross-left" if x > 30 else "cross-right" if x < -30 else "cross-middle"
+
+
+"""Chunks whose large things are drawn with those of another, because they are always seen together."""
+JOINED = {"street-3": "cross-middle"}
+
+
+def near_chunk(where, x, z):
+    return f"near-{where}"
 
 
 class Plan:

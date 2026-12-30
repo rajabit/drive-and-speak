@@ -1,6 +1,7 @@
 """
 The crossroads with traffic lights, from crossroads.json, in metres from its own middle.
-It joins the street at its west edge in one place and at its east edge in the other.
+It joins the street at its west edge in one place and at its east edge in the other. Beyond the other
+three edges is a roundabout.
 """
 
 import math
@@ -9,8 +10,7 @@ import numpy as np
 
 from . import houses as h
 from . import plan
-from .atlas import OPENINGS
-from .core import APART, BACK, CROSS_Z, CROSSROADS, HALF, KERB, PAVEMENT, RADIUS, REACH_X, UP, Frame, srgb, unit, vec
+from .core import BACK, CROSS_Z, CROSSROADS, HALF, KERB, PAVEMENT, RADIUS, REACH_X, UP, Frame, srgb, unit, vec
 from .ground import ROAD_TILE, Ground
 from .plan import BROWN_TILE, BUFF, DEEP, PALE, PLUM, RED, RED_TILE, RUNS, SLATE_GREY
 
@@ -26,9 +26,16 @@ SIDES = [a + "-" + b for a, b in ("wn", "ws", "en", "es", "nw", "ne", "sw", "se"
 RUNS.update({run: (AWAY[run[2]] * BACK, AWAY[run[0]], -AWAY[run[2]], (run, 0)) for run in SIDES})
 SHOP_BLUE, PUB_GREEN = srgb("#22344f"), srgb("#1f3a2e")
 
+"""
+How the slabs of each corner are counted, from its end on the road along X: the first, and whether up
+or down. They go on from the street's, which are counted from its own seams.
+"""
+SLABS = {(-1, 1): (2 * REACH_X, 1), (1, 1): (0.0, -1), (-1, -1): (0.0, 1), (1, -1): (0.0, 1)}
+
 
 """Chunks that come with small things to be seen close by, and others with lighter props for further away."""
-SPLIT = ("main",)
+SPLIT = ("main", "north", "south")
+JOINED = {}
 
 
 def chunk(x, z):
@@ -36,6 +43,11 @@ def chunk(x, z):
     if abs(z) > 36 or (abs(z) > 21.5 and abs(x) < 20.5):
         return "north" if z > 0 else "south"
     return "main"
+
+
+def near_chunk(where, x, z):
+    """The heaviest one is in two halves, for whoever drives away from it."""
+    return f"near-{where}-{'east' if x > 0 else 'west'}" if where == "main" else f"near-{where}"
 
 
 class CrossGround(Ground):
@@ -54,10 +66,7 @@ class CrossGround(Ground):
     ]
 
     def road(self):
-        # The tar runs on from the street at both seams: a tile 1% wider makes it come out even
-        west, east = REACH_X / ROAD_TILE, -REACH_X / ROAD_TILE
-        turns = round((2 * REACH / ROAD_TILE) - (east - west)) + (east - west)
-        place = lambda x, z: (west + (x + REACH) / (2 * REACH) * turns, (z + CROSS_Z) / ROAD_TILE)  # noqa: E731
+        place = self.tar
 
         def patch(x0, x1, z0, z1):
             self.flat("road", [(x0, 0, z0), (x1, 0, z0), (x1, 0, z1), (x0, 0, z1)], [place(x0, z0), place(x1, z0), place(x1, z1), place(x0, z1)])
@@ -79,16 +88,22 @@ class CrossGround(Ground):
                 for a, b in zip(points, points[1:]):
                     self.flat("road", [hub, a, b, b], [place(q[0], q[2]) for q in (hub, a, b, b)])
 
-    def round_corner(self, sx, sz, t, back=0.0):
+    @staticmethod
+    def tar(x, z):
+        """Where a point is on the picture of tar, which runs on from the street at both seams: a tile 1% wider makes it come out even."""
+        west, east = REACH_X / ROAD_TILE, -REACH_X / ROAD_TILE
+        turns = round((2 * REACH / ROAD_TILE) - (east - west)) + (east - west)
+        return west + (x + REACH) / (2 * REACH) * turns, (z + CROSS_Z) / ROAD_TILE
+
+    @staticmethod
+    def round_corner(sx, sz, t, back=0.0):
         """A point `t` of the way round a corner (0 on the road along X, 1 on that along Z), and the way back from the road."""
         a, r = t * math.pi / 2, RADIUS - back
         away = vec(sx * math.sin(a), 0, sz * math.cos(a))
         return vec(sx * CORNER, 0, sz * CORNER) - away * r, away
 
     def pavements(self):
-        # Slabs are counted on from the street's, which are counted from its own seams
-        first = {(-1, 1): (2 * REACH_X, 1), (1, 1): (0.0, -1), (-1, -1): (0.0, 1), (1, -1): (0.0, 1)}
-        for (sx, sz), (start, flow) in first.items():
+        for (sx, sz), (start, flow) in SLABS.items():
             along_x = f"{'e' if sx > 0 else 'w'}-{'n' if sz > 0 else 's'}"
             along_z = along_x[::-1]
             far = [(vec(sx * x, 0, sz * HALF), vec(0, 0, sz)) for x in reversed(self.stops(along_x))]
@@ -123,6 +138,7 @@ class CrossGround(Ground):
                 mark(way, rng.uniform(-0.015, 0.015), start, 4)
             for start in np.arange(39, REACH - 2, 6):
                 mark(way, 0, start, 2)
+            # The next section paints the other half of the mark on the seam
             mark(way, 0, REACH - 1, 1)
             # The stop line, from the centre line to the kerb of the lane that comes in on the left
             middle, long = left * (HALF - 0.03) / 2, HALF - 0.09
@@ -190,15 +206,14 @@ class CrossPlan(plan.Plan):
         self.numbers = dict(zip(SIDES, (62, 71, 88, 95, 2, 1, 14, 9)))
 
     def near(self, run, at):
-        return run != "end" and at < (34 if run[0] in "we" else 26)
+        return at < (34 if run[0] in "we" else 26)
 
     def block(self, run, c, design, units, **how):
         end = super().block(run, c, design, units, **how)
-        if run != "end":
-            # Seen from the road round the corner
-            drive, deep = how.get("drive", 0), how.get("garden") or plan.DESIGNS[design][2]
-            f = self.frame(run, c + drive, -deep - 8.03)
-            self.s.panel("brick", f.at(0, 0, 0), f.a, UP, -f.n, end - c - 2 * drive, 5.2, how.get("brick", RED), scale=h.BRICK, density=3)
+        # Seen from the road round the corner
+        drive, deep = how.get("drive", 0), how.get("garden") or plan.DESIGNS[design][2]
+        f = self.frame(run, c + drive, -deep - 8.03)
+        self.s.panel("brick", f.at(0, 0, 0), f.a, UP, -f.n, end - c - 2 * drive, 5.2, how.get("brick", RED), scale=h.BRICK, density=3)
         return end
 
     def build(self):
@@ -207,14 +222,6 @@ class CrossPlan(plan.Plan):
         self.shop()
         self.rows()
         self.quiet_corners()
-        for edge, way in (("west", "w"), ("east", "e"), ("north", "n"), ("south", "s")):
-            s.part = f"end-{edge}"
-            out = -AWAY[way]
-            along = vec(0, 0, 1) if out[0] else vec(1, 0, 0)
-            self.close(AWAY[way] * REACH + UP * KERB, along, out)
-        s.part = None
-        self.lighten_ends()
-        s.drops[:] = [d for d in s.drops if d["run"] != "none"]
         self.field(-REACH, REACH, -REACH, REACH)
         self.behind()
         self.furniture()
@@ -227,16 +234,8 @@ class CrossPlan(plan.Plan):
             s.prop("parked-car", car["x"], 0.0, car["z"], car["heading"])
         for p in s.props:
             p["level"] = level(p)
+        s.props[:] = [p for p in s.props if not is_hidden(p)]
         return s
-
-    def lighten_ends(self):
-        """Ends are only seen over their hedge and from afar: fewer materials there, so fewer draw calls."""
-        s, same = self.s, {"oldbrick": "brick", "roof": "tiles"}
-        s.quads[:] = [q for q in s.quads if not q["part"] or q["material"] in ("brick", "oldbrick", "plain", "openings", "roof", "tiles")]
-        for q in s.quads:
-            if q["part"]:
-                q["material"] = same.get(q["material"], q["material"])
-        s.props[:] = [p for p in s.props if not p["part"] or p["prop"].startswith(("tree", "hedge", "bush", "ivy"))]
 
     # ------------------------------------------------------------------ houses
     def rows(self):
@@ -512,12 +511,20 @@ POSTS = [
 ]  # fmt: skip
 
 
+def is_hidden(p):
+    """Bushes under the windows of the houses further on, behind the garden walls, and ivy round the back."""
+    from_road = min(abs(p["x"]), abs(p["z"]))
+    return p["prop"] == "bush" and p["level"] == 2 and from_road > BACK + 2.4 or p["prop"] == "ivy" and from_road > 14
+
+
 def level(p):
-    """Which copy of a prop to use: the best by the lights, where the learner waits, the lightest at the ends."""
+    """Which copy of a prop to use: the best by the lights, where the learner waits."""
     x, z = abs(p["x"]), abs(p["z"])
     from_road, along = min((x, z), (z, x))
     if p["prop"] == "parked-car" and from_road < HALF:
         return 0
-    if p["part"] or from_road > 13 or along > (40 if p["prop"].startswith("tree") else 30):
+    if from_road > 20:
+        return 3
+    if from_road > 13 or along > 30:
         return 2
     return 0 if along < 20 and from_road < 7 and not p["prop"].startswith(("bush", "hedge")) else 1

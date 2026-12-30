@@ -19,6 +19,8 @@ OUT = HERE / "out"
 VENDOR = HERE.parent / "vendor/ambientcg"
 LAYOUT = json.loads((ROOT / "apps/web/src/features/sim/layout.json").read_text())
 CROSSROADS = json.loads((ROOT / "apps/web/src/features/sim/crossroads.json").read_text())
+ROUNDABOUT = json.loads((ROOT / "apps/web/src/features/sim/roundabout.json").read_text())
+CENTRE = json.loads((ROOT / "apps/web/src/features/sim/centre.json").read_text())
 
 """Which part of the world this run builds. Pictures and props are shared; the rest has a folder of its own."""
 SECTION = os.environ.get("SECTION", "street")
@@ -37,9 +39,27 @@ START_Z = LAYOUT["street"]["fromZ"] - 48
 """Here the crossroads takes over, on both sides, with its middle this far from the street's."""
 REACH_X = LAYOUT["cross"]["reachX"]
 APART = REACH_X + CROSSROADS["reach"]
+"""From the middle of a roundabout to that of a crossroads, or of a test centre."""
+NEXT = CROSSROADS["reach"] + ROUNDABOUT["reach"]
+
+"""
+What stands beside each section, and how far off along X and Z its middle is from ours. Where a copy
+has something else there, both throw the same shadows over the seam.
+"""
+BESIDE = {
+    "street": [("crossroads", APART, CROSS_Z), ("crossroads", -APART, CROSS_Z)],
+    "crossroads": [("street", APART, -CROSS_Z), ("street", -APART, -CROSS_Z), ("roundabout", 0, NEXT), ("roundabout", 0, -NEXT)],
+    "roundabout": [("crossroads", NEXT, 0), ("crossroads", -NEXT, 0), ("crossroads", 0, NEXT), ("crossroads", 0, -NEXT)],
+    "centre": [("roundabout", NEXT, 0), ("roundabout", -NEXT, 0), ("roundabout", 0, NEXT), ("roundabout", 0, -NEXT)],
+}[SECTION]
 
 """Width and height of each light map."""
-PAGES = {"street": {"ground": (2048, 2048), "walls": (2048, 2048)}, "crossroads": {"ground": (2048, 1024), "walls": (2048, 1024)}}[SECTION]
+PAGES = {
+    "street": {"ground": (2048, 2048), "walls": (2048, 2048)},
+    "crossroads": {"ground": (2048, 1024), "walls": (2048, 1024)},
+    "roundabout": {"ground": (1024, 1024), "walls": (1024, 1024)},
+    "centre": {"ground": (1024, 1024), "walls": (1024, 1024)},
+}[SECTION]
 """What the brightest texel of the light map stands for: light on a white surface, over pi."""
 LIGHT_MAX = 1.5
 

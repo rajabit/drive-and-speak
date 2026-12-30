@@ -77,6 +77,7 @@ const svg = (w, h, body) =>
 
 // ---------------------------------------------------------------- signs, 1024 x 1024
 // give way: 750 mm side, drawn 512 px wide. 20 zone: 600 x 750 mm. Street name: 900 x 225 mm.
+// Below them: roundabout ahead (750 mm side, 340 px), turn left (600 mm across), a 550 mm chevron.
 const triangle = (inset, colour) => {
   // corners of the inverted triangle, moved in along the bisectors
   const h = 443.4
@@ -86,6 +87,24 @@ const triangle = (inset, colour) => {
     [256, h - inset * 2],
   ]
   return `<path d="M${pts.join('L')}Z" fill="${colour}" stroke="${colour}" stroke-width="10" stroke-linejoin="round"/>`
+}
+/** One of three arrows that chase each other clockwise round (cx, cy). */
+const chasing = (cx, cy, r, from) => {
+  const at = (deg, out = r) => {
+    const a = (deg * Math.PI) / 180
+    return `${cx + out * Math.sin(a)} ${cy - out * Math.cos(a)}`
+  }
+  return `<path d="M${at(from)}A${r} ${r} 0 0 1 ${at(from + 68)}" fill="none" stroke="#0b0b0c" stroke-width="17"/>
+  <path d="M${at(from + 66, r - 23)}L${at(from + 104)}L${at(from + 66, r + 23)}Z" fill="#0b0b0c"/>`
+}
+const warning = (inset, colour) => {
+  const h = 294.4
+  const pts = [
+    [170, inset * 2],
+    [340 - inset * Math.sqrt(3), h - inset],
+    [inset * Math.sqrt(3), h - inset],
+  ]
+  return `<path d="M${pts.join('L')}Z" fill="${colour}" stroke="${colour}" stroke-width="8" stroke-linejoin="round"/>`
 }
 const signs =
   `<rect width="1024" height="1024" fill="#8d9296"/>` +
@@ -98,6 +117,13 @@ const signs =
   words('20', 200, 190, 138, { gap: 10 }) +
   words('ZONE', 200, 421, 84) +
   `</g>` +
+  `<g transform="translate(0 460)">${warning(4, '#e9e9e4')}${warning(8, '#c01122')}${warning(33, '#f2f2ee')}` +
+  [20, 140, 260].map((from) => chasing(170, 198, 46, from)).join('') +
+  `</g>` +
+  `<g transform="translate(512 508)"><circle cx="128" cy="128" r="126" fill="#f2f2ee"/><circle cx="128" cy="128" r="119" fill="#0b4c9c"/>` +
+  `<path d="M34 128L112 58V103H212V153H112V198Z" fill="#f4f4f0"/></g>` +
+  `<g transform="translate(768 508)"><rect width="256" height="256" fill="#141416"/>` +
+  `<path d="M150 16H236L124 128L236 240H150L38 128Z" fill="#f2f2ee"/></g>` +
   `<g transform="translate(0 768)"><rect width="1024" height="256" fill="#f1f1ec"/>` +
   `<rect x="14" y="14" width="996" height="228" rx="10" fill="none" stroke="#111214" stroke-width="10"/>` +
   words('MILL LANE', 512, 128, 118, { gap: 17, fit: 880 }) +

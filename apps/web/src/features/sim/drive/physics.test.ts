@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { surfaceAt } from '../places'
-import { type CarState, carAtStart, type Input, MPH, STEP, step, touches } from './physics'
+import { CENTRE, PLACES, type Place, placesFrom, surfaceAt } from '../places'
+import {
+  type CarState,
+  carAtStart,
+  FRONT,
+  HALF_WIDTH,
+  type Input,
+  MPH,
+  REAR,
+  STEP,
+  step,
+  touches,
+} from './physics'
 
 const NOTHING: Input = { go: 0, brake: 0, steer: 0 }
 const run = (car: CarState, seconds: number, input: Partial<Input>) => {
@@ -110,6 +121,42 @@ describe('kerbs, walls and parked cars', () => {
         }),
       )
       expect(free, `stuck at ${car.x}, ${car.z}, ${car.heading}`).toBe(true)
+    }
+  })
+})
+
+describe('the corner of a parked car or a post', () => {
+  const round = PLACES.find(({ section, x }) => section === 'roundabout' && x === 320) as Place
+
+  it('never holds the car: it can always go back the way it came', () => {
+    // Found by random driving: the corner stood between two of the points that are looked at.
+    const car = { ...carAtStart(), x: 480.7689, z: 162.955, heading: 0.97782 }
+    const centre = placesFrom(round).find(({ x, z }) => x === 460 && z === 160)
+    expect(centre?.section).toBe('centre')
+    expect(touches(car.x, car.z, car.heading, round)).toBe(true)
+  })
+
+  it.each([
+    ['a parked car', CENTRE.parkedCars],
+    ['a post', CENTRE.posts.map((post) => ({ ...post, heading: 0 }))],
+  ])('is felt all along the side of the car, for %s', (_, things) => {
+    const { x, z, heading } = things[0] as { x: number; z: number; heading: number }
+    const [long, wide] = things === CENTRE.parkedCars ? [2.05, 0.9] : [0.25, 0.25]
+    const turn = (heading * Math.PI) / 180
+    const cornerX = 460 + x + long * Math.sin(turn) + wide * Math.cos(turn)
+    const cornerZ = 160 + z + long * Math.cos(turn) - wide * Math.sin(turn)
+    // The learner's car stands askew beside it, and the corner is one centimetre into its side.
+    const askew = turn + (3 * Math.PI) / 4
+    for (let along = REAR + 0.02; along < FRONT; along += 0.03) {
+      const beside = [HALF_WIDTH - 0.01, 0.01 - HALF_WIDTH].map((side) =>
+        touches(
+          cornerX - along * Math.sin(askew) - side * Math.cos(askew),
+          cornerZ - along * Math.cos(askew) + side * Math.sin(askew),
+          askew,
+          round,
+        ),
+      )
+      expect(beside, `${along}`).toEqual([true, true])
     }
   })
 })

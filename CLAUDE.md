@@ -31,10 +31,12 @@ test in 360°. Speech is scored by AI. No accounts: progress stays on the device
   iPads, with Apple's viewer to fall back on. `tools/copy-vendor.mjs` copies the 8th Wall engine out
   of its package. Its licence: never change its files, keep the credit on screen, no paid product built on it.
 - `apps/web/src/features/sim` – the drivable road at `/road`, a trial. The world is made of sections, each
-  with its own model: `layout.json` is the street, `crossroads.json` the crossroads, and `places.ts` says
-  where they stand. Sections are moved, never turned, or their baked sun would be wrong. These files are the
-  one place for roads, kerbs and parked cars: the physics and the Blender scripts both read them. `posts` only
-  stop the car; move a pole in `streetlib/plan.py` or `streetlib/crossroads.py` in `assets-src/street` as well.
+  with its own model: `layout.json` is the street, then `crossroads.json`, `roundabout.json` and
+  `centre.json` (the test centre), and `places.ts` says where they stand. The world grows on the way:
+  `round` in the store is the roundabout the learner is going to, and test centres stand beyond it, also
+  where the street was. Sections are moved, never turned, or their baked sun would be wrong. These files
+  are the one place for roads, kerbs and parked cars: the physics and the Blender scripts both read them.
+  `posts` only stop the car; move a pole in its section's script in `assets-src/street/streetlib` as well.
   Models hold small things twice, `near-*` and `far-*`; `world/hidden.ts` decides which one shows.
   `assets-src/street/build.sh` rebuilds the models and their baked light; the scanned textures in
   `assets-src/vendor` are not in git.

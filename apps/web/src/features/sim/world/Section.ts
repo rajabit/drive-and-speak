@@ -9,7 +9,7 @@ import {
   type Object3D,
 } from 'three'
 import type { Place } from '../places'
-import { type Area, areasFor, isInside, isInTheWay, isPlaceSeen, onlyPlaceSeen } from './hidden'
+import { type Area, areasFor, isIn, isInside, isInTheWay, isPlaceSeen } from './hidden'
 
 type Part = { mesh: Mesh; box: Box3; areas: readonly Area[] | null }
 
@@ -49,13 +49,8 @@ export class Section {
     this.parts.push({ mesh, box: new Box3().setFromObject(mesh), areas })
   }
 
-  /** Frees its buffers. The materials belong to whoever made them. */
-  dispose() {
-    for (const { mesh } of this.parts) mesh.geometry.dispose()
-  }
-
-  show(only: Place | null, x: number, z: number) {
-    this.group.visible = isPlaceSeen(this.place, only, x)
+  show(here: Place | null, x: number, z: number) {
+    this.group.visible = here !== null && isPlaceSeen(this.place, here, x, z)
     if (!this.group.visible) return
     for (const { mesh, box, areas } of this.parts)
       mesh.visible =
@@ -72,6 +67,7 @@ export function showOnlySeen(sections: readonly Section[], camera: Camera) {
   seen.setFromProjectionMatrix(view)
   const x = camera.matrixWorld.elements[12]
   const z = camera.matrixWorld.elements[14]
-  const only = onlyPlaceSeen(x, z)
-  for (const section of sections) section.show(only, x, z)
+  let here: Place | null = null
+  for (const { place } of sections) if (isIn(place, x, z)) here = place
+  for (const section of sections) section.show(here, x, z)
 }

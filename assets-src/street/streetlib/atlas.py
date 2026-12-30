@@ -37,6 +37,10 @@ DECALS = {
     "fascia-shop": (1.9, 0.32),
     "fascia-pub": (1.9, 0.32),
     "pubsign": (0.7, 0.95),
+    "hall-name": (1.86, 0.2),
+    "centre-name": (1.9, 0.32),
+    "centre-way": (1.0, 0.3),
+    "centre-bays": (0.6, 0.42),
     "meter": (0.42, 0.56),
     "alarm": (0.26, 0.3),
     "vent": (0.24, 0.16),
@@ -48,17 +52,18 @@ DECALS = {
 def _place(items, sheet):
     width, height, density = SHEETS[sheet]
     gap = 4 / density
-    x = y = gap
-    row = 0
+    # Free boxes: y, x, width, height
+    free = [(gap, gap, width / density - gap, height / density - gap)]
     placed = {}
     for name, (w, h) in sorted(items.items(), key=lambda i: (-i[1][1], -i[1][0], i[0])):
-        if x + w + gap > width / density:
-            x, y, row = gap, y + row + gap, 0
+        box = min((b for b in free if w + gap <= b[2] and h + gap <= b[3]), default=None)
+        if not box:
+            raise SystemExit(f"sheet '{sheet}' is too full for {name}")
+        y, x, wide, high = box
+        free.remove(box)
+        # The rest of its row, and all that is above
+        free += [(y, x + w + gap, wide - w - gap, h + gap), (y + h + gap, x, wide, high - h - gap)]
         placed[name] = (x, y, w, h)
-        x += w + gap
-        row = max(row, h)
-    if y + row > height / density:
-        raise SystemExit(f"sheet '{sheet}' is too full: {y + row:.2f} of {height / density:.2f} m")
     return placed
 
 

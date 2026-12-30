@@ -1,20 +1,40 @@
 import { blocksDriveway, GIVE_WAY_Z, LAYOUT, type Turn } from '../layout'
-import type { DriveResult, Indicator, Signal, Stage, Stop } from '../store'
-import { type Crossing, newCrossing, watchCrossing } from './crossing'
+import type {
+  DriveResult,
+  Indicator,
+  LightsResult,
+  RoundaboutResult,
+  Signal,
+  Stage,
+  Stop,
+} from '../store'
+import {
+  APART,
+  type Approach,
+  aheadOf,
+  type Circus,
+  endAt,
+  leftOf,
+  TO_CENTRE,
+  wayOut,
+} from './approach'
+import { type Circle, LEFT_BEHIND, newCircle, roundaboutBehind, watchCircle } from './circle'
+import { type Crossing, DONE, newCrossing, watchCrossing } from './crossing'
+import { type AtLine, gaveWay, NEW_ARRIVAL, notAtLine, noticeLine } from './giveWay'
+import { isInLines, newParking, type Parking, parkedAs, watchParking } from './parking'
 import { type CarState, FRONT, HALF_WIDTH, MPH, REAR, STEP } from './physics'
 import { noticeTurn, TURNING, type Turned, WRONG_SIDE } from './turned'
 
 /** The examiner speaks here: time enough to listen, indicate and slow down. */
 const INSTRUCTION_Z = 45
-/** Slow enough to stop if somebody comes. */
-const GIVE_WAY_SPEED = 5.5 * MPH
 const BEFORE_LINE = 5
-const AFTER_LINE = 1
-const JUNCTION_Z = GIVE_WAY_Z - 20
+const JUNCTION_Z = GIVE_WAY_Z - NEW_ARRIVAL
 /** By here the turn is over, and the car is on the side of the road the learner chose. */
 const SETTLED_X = 25
 /** Standing still this long is pulling up, not a moment to think. */
 const PULLED_UP = 2.5
+/** Whoever stands crooked in a bay has this long to look at the lines, and then to try again. */
+const CROOKED = 7
 /** Metres from the kerb. An examiner wants less, but arrow keys are not a steering wheel. */
 const CLOSE = 1
 /**
@@ -22,36 +42,45 @@ const CLOSE = 1
  * the learner can pull up.
  */
 const LIGHTS_X = 95
+/** The examiner speaks of the roundabout this far past the middle of the crossroads. */
+const ROUNDABOUT_FROM = 45
+/** And of the test centre this far past the middle of the roundabout. */
+const CENTRE_FROM = 45
 
 /** What has been noticed on this drive so far. */
-export type Course = Turned & {
-  stage: Stage
-  slowestAtLine: number
-  /** Past the line: slowing down or reversing back over it now is not giving way. */
-  crossed: boolean
-  topSpeed: number
-  /** Arrived at the junction on the wrong side of the road. */
-  arrivedOnRight: boolean
-  /** Metres driven forwards on the wrong side, up to the traffic lights. */
-  onRight: number
-  lastZ: number
-  /** On the left-hand side of the new road. */
-  leftAfterTurn: boolean | null
-  still: number
-  signalled: boolean
-  /** The first junction and the stop, once the car has pulled up on the new road or driven on. */
-  soFar: Omit<DriveResult, 'topMph' | 'bumps' | 'lights'> | null
-  crossing: Crossing
-  /** Filled in once the car has left the traffic lights behind. */
-  result: DriveResult | null
-}
+export type Course = Turned &
+  AtLine & {
+    stage: Stage
+    topSpeed: number
+    /** Arrived at the junction on the wrong side of the road. */
+    arrivedOnRight: boolean
+    /** Metres driven forwards on the wrong side, up to the traffic lights. */
+    onRight: number
+    lastZ: number
+    /** On the left-hand side of the new road. */
+    leftAfterTurn: boolean | null
+    still: number
+    signalled: boolean
+    /** The first junction and the stop, once the car has pulled up on the new road or driven on. */
+    soFar: Omit<DriveResult, 'topMph' | 'bumps' | 'lights' | 'roundabout' | 'centre'> | null
+    crossing: Crossing
+    /** The traffic lights, once the car has left them behind. */
+    lights: LightsResult | null
+    circle: Circle
+    /** The first roundabout the car has left behind. */
+    roundabout: RoundaboutResult | null
+    /** The test centre on the road the car is on, once it is well past a roundabout. */
+    centre: Approach | null
+    parking: Parking
+    /** Filled in once the car is parked, or has left the roundabout the way it came. */
+    result: DriveResult | null
+  }
 
 export const newCourse = (): Course => ({
   stage: 'move-off',
   indicated: 'off',
   turning: false,
-  slowestAtLine: Number.POSITIVE_INFINITY,
-  crossed: false,
+  ...notAtLine(),
   topSpeed: 0,
   arrivedOnRight: false,
   onRight: 0,
@@ -61,6 +90,11 @@ export const newCourse = (): Course => ({
   signalled: false,
   soFar: null,
   crossing: newCrossing(),
+  lights: null,
+  circle: newCircle(),
+  roundabout: null,
+  centre: null,
+  parking: newParking(),
   result: null,
 })
 
@@ -94,14 +128,7 @@ function watchFirstTurn(course: Course, car: CarState, indicator: Indicator) {
   }
   course.lastZ = car.z
 
-  const nose = car.z + FRONT * Math.cos(car.heading)
-  if (nose < JUNCTION_Z) {
-    // Went back up the street, so this will be a new arrival.
-    course.crossed = false
-    course.slowestAtLine = Number.POSITIVE_INFINITY
-  } else if (nose >= GIVE_WAY_Z + AFTER_LINE) course.crossed = true
-  else if (nose > GIVE_WAY_Z - BEFORE_LINE && !course.crossed)
-    course.slowestAtLine = Math.min(course.slowestAtLine, speed)
+  noticeLine(course, GIVE_WAY_Z - car.z - FRONT * Math.cos(car.heading), speed)
 
   const turning = car.z > JUNCTION_Z && Math.abs(Math.sin(car.heading)) > TURNING
   noticeTurn(course, turning, car.z < GIVE_WAY_Z, indicator)
@@ -122,13 +149,34 @@ function watchFirstTurn(course: Course, car: CarState, indicator: Indicator) {
   course.soFar = {
     took: tookBy(car),
     indicated: course.indicated,
-    gaveWay: course.slowestAtLine <= GIVE_WAY_SPEED,
+    gaveWay: gaveWay(course),
     keptLeft:
       !course.arrivedOnRight &&
       course.onRight < WRONG_SIDE &&
       (course.leftAfterTurn ?? onLeft(car)),
     stop: stopped ? stopOf(car, course.signalled) : null,
   }
+}
+
+/**
+ * The roundabout the car is on its way to or has passed, or null for somebody who went back. `from`:
+ * the one so far. It stays until the car is at the crossroads again: which places there are depends
+ * on it, and a test centre stands where, without it, there is the street or another roundabout.
+ */
+function roundaboutFor({ x, z }: CarState, from: Circus | null): Circus | null {
+  const { lights, roundabouts } = endAt(x)
+  const ahead = aheadOf(lights, x, z)
+  const left = leftOf(lights, x, z)
+  if (from && Math.max(Math.abs(ahead), Math.abs(left)) >= DONE) return from
+  // Down the first street a car is far to the side of the crossroads too.
+  if (Math.abs(x) < LAYOUT.cross.reachX) return null
+  const way = wayOut(ahead, left, DONE)
+  return way && roundabouts[way]
+}
+
+function centreFor(at: Circus | null, { x, z }: CarState): Approach | null {
+  const way = at && wayOut(aheadOf(at, x, z), leftOf(at, x, z), LEFT_BEHIND)
+  return way && at.centres[way]
 }
 
 /**
@@ -151,15 +199,40 @@ export function watch(
   if (!course.soFar) watchFirstTurn(course, car, indicator)
   if (!course.soFar) return
 
-  const out = Math.abs(car.x)
-  if (out >= LIGHTS_X) course.stage = 'lights'
-  if (out < LAYOUT.cross.reachX) return
-  const lights = watchCrossing(course.crossing, car, indicator, signal)
-  if (!lights) return
+  if (!course.lights) {
+    const out = Math.abs(car.x)
+    if (out >= LIGHTS_X) course.stage = 'lights'
+    if (out >= LAYOUT.cross.reachX)
+      course.lights = watchCrossing(course.crossing, car, indicator, signal)
+  }
+  if (!course.lights) return
+
+  const { circle, parking } = course
+  const at = roundaboutFor(car, circle.at)
+  watchCircle(circle, at, car, indicator)
+  course.roundabout ??= roundaboutBehind(circle, car)
+  const { roundabout } = course
+  if (!roundabout) {
+    if (at && aheadOf(at, car.x, car.z) >= ROUNDABOUT_FROM - APART) course.stage = 'roundabout'
+    return
+  }
+
+  const centre = centreFor(at, car)
+  course.centre = centre
+  if (centre && aheadOf(centre, car.x, car.z) >= CENTRE_FROM - TO_CENTRE) course.stage = 'centre'
+  watchParking(parking, centre, car)
+  const parked =
+    centre &&
+    parking.inBay &&
+    course.still >= PULLED_UP &&
+    (course.still >= CROOKED || isInLines(centre, car))
+  if (!parked && roundabout.took !== 4) return
   course.result = {
     ...course.soFar,
     topMph: Math.round(course.topSpeed / MPH),
     bumps: car.bumps,
-    lights,
+    lights: course.lights,
+    roundabout,
+    centre: parked ? parkedAs(parking, centre, car) : null,
   }
 }

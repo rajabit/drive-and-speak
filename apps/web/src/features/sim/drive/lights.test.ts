@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Signal } from '../store'
-import { MIDDLE_X } from './approach'
 import { changeLights, type Lights, newLights, signalsOf } from './lights'
 import { type CarState, carAtStart, FRONT, STEP } from './physics'
+import { MIDDLE_X } from './testDriver'
 
 /** On the road from the west, the front of the car so many metres before the stop line. */
 const before = (metres: number, speed = 0): CarState => ({

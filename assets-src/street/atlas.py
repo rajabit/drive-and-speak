@@ -10,7 +10,6 @@ import sys
 from pathlib import Path
 
 import bpy
-import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from streetlib import atlas, blend, core  # noqa: E402
@@ -31,7 +30,7 @@ COLOURS = {
     "sage": (srgb("#8a9a84"), 0), "blue": (srgb("#4b7193"), 0), "grey": (srgb("#50565c"), 0), "white": (srgb("#e8e8e4"), 0),
     "room": (srgb("#6b6358"), 1), "floor": (srgb("#4a3a2c"), 1), "sill": (srgb("#d9d6cc"), 1),
     "linen": (srgb("#d8d0bd"), 1), "slate-cloth": (srgb("#6d7680"), 1), "rust-cloth": (srgb("#9a5a3f"), 1),
-    "sage-cloth": (srgb("#8c9a83"), 1), "net": (srgb("#eeeeea"), 1), "blind": (srgb("#e6e2d6"), 1),
+    "sage-cloth": (srgb("#8c9a83"), 1), "net": (srgb("#a9aba6"), 1), "blind": (srgb("#c4c0b4"), 1),
     "shade": (srgb("#e3cfa4"), 1), "pot": (srgb("#a9552f"), 1), "leaf": (srgb("#3f6a30"), 1), "vase": (srgb("#5d7fa0"), 1),
     "frost": (srgb("#8d999b"), 1), "hall": (srgb("#4d4a45"), 1), "amber": (srgb("#a8702c"), 1), "ruby": (srgb("#7a2a2a"), 1),
 }  # fmt: skip
@@ -122,7 +121,8 @@ class Item:
             self.cloth(x0, x0 + part, y0, y1, z, key, 4, 0.03, 0.12)
             self.cloth(x1 - part, x1, y0, y1, z, key, 4, 0.03, -0.12)
         elif style == "nets":
-            self.cloth(x0, x1, y0, y1, z, "net", int(w * 13) + 2, 0.013)
+            # Not up to the top, or in the sun the whole window looks like a white board
+            self.cloth(x0, x1, y0, y1 - (y1 - y0) * rng.uniform(0.08, 0.3), z, "net", int(w * 13) + 2, 0.013)
             self.cloth(x0, x0 + w * 0.12, y0, y1, z + 0.045, "linen", 3, 0.02)
             self.cloth(x1 - w * 0.12, x1, y0, y1, z + 0.045, "linen", 3, 0.02)
         elif style == "half":

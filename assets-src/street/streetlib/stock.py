@@ -16,13 +16,15 @@ PLAIN = (8 / 1024, 8 / 1280)
 """Side of each picture on the sheet. Everything not named gets 128."""
 ROOM = {"car-colour": 512, "van-colour": 512, "signs": 512, "wheel-colour": 256, "signal": 256}
 """
-How much is kept of each prop close by, a little further away, and far off. The traffic light is
-left out: the app draws the lit lenses where the dark ones are, and thinning would move them.
+How much is kept of each prop close by, a little further away, and far off. The last, sometimes a
+fourth, is for the light copies of a whole place seen from the next one. The traffic light is whole
+until then: the app draws the lit lenses where the dark ones are, and thinning would move them.
 """
-SHARES = {"parked-car": (0.4, 0.15, 0.07), "parked-car-b": (0.4, 0.15, 0.07), "tree-a": (0.55, 0.24, 0.065), "tree-b": (0.55, 0.24, 0.065),
-          "bush": (0.25, 0.04, 0.025), "hedge": (0.25, 0.045, 0.02),
+SHARES = {"parked-car": (0.4, 0.15, 0.07), "parked-car-b": (0.4, 0.15, 0.07), "tree-a": (0.55, 0.24, 0.065, 0.04), "tree-b": (0.55, 0.24, 0.065, 0.04),
+          "bush": (0.25, 0.04, 0.025), "hedge": (0.25, 0.045, 0.02, 0.003),
           "lamp-post": (0.55, 0.25, 0.1), "telegraph-pole": (0.6, 0.25, 0.1), "wheelie-bin": (0.35, 0.13, 0.07), "gate": (0.2, 0.13, 0.08),
-          "post-box": (0.35, 0.2, 0.1)}  # fmt: skip
+          "post-box": (0.35, 0.2, 0.1),
+          "traffic-light": (1, 1, 1, 0.25), "sign-give-way": (1, 1, 1, 0.3), "sign-roundabout": (1, 1, 1, 0.3), "sign-20-zone": (1, 1, 1, 0.3)}  # fmt: skip
 
 
 def load():
@@ -54,14 +56,13 @@ PAINTS = [srgb(c) for c in ("#8d9196", "#1d1f22", "#e6e7e6", "#5b6168", "#1f3a63
 GATES = [srgb(c) for c in ("#1f2321", "#e4e2da", "#22352b", "#6b5138", "#2b3440")]
 
 
-def level(p, versions):
+def level(p):
     """Which copy to use: the best where the learner drives past closely, the lightest far off."""
     x, z = abs(p["x"]), p["z"]
     near_road = min(x if z < CROSS_Z else 999, abs(z - CROSS_Z) if x < 60 else 999)
     past = -12 < z < CROSS_Z + 20 and x < (60 if p["prop"].startswith("parked") else 46)
     close = 7 if p["prop"].startswith("tree") else 6
-    choice = 0 if past and near_road < close else 1 if past and near_road < 16 else 2
-    return min(choice, versions - 1)
+    return 0 if past and near_road < close else 1 if past and near_road < 16 else 2
 
 
 def hedge_pieces(p):
@@ -87,14 +88,14 @@ def place(data, far=False):
         if p["prop"] not in ready:
             continue
         versions = ready[p["prop"]]
-        choice = len(versions) - 1 if far else p.get("level", level(p, len(versions)))
+        choice = len(versions) - 1 if far else min(len(versions) - 1, p.get("level", level(p)))
         m = props.matrix(p)
         turn = np.linalg.inv(m[:3, :3]).T
         colour = PAINTS[(paint * 7 + 3) % len(PAINTS)]
         paint += p["prop"].startswith("parked")
         if p["prop"] == "gate":
             colour = GATES[len(batches) % len(GATES)]
-        for group, g in versions[min(choice, len(versions) - 1)].items():
+        for group, g in versions[choice].items():
             n = g["n"] @ turn.T
             tint = g["tint"].copy()
             tint[g["paint"]] = colour

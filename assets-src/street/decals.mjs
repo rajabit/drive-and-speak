@@ -17,6 +17,8 @@ const iron = '#4a4642'
 /** Lettering for the painted board over a shop. */
 const board = (w, h, letters, size, words) =>
   `<text x="${w / 2}" y="${h * (0.5 + size * 0.33)}" font-family="Liberation Serif" font-weight="bold" font-size="${h * size}" text-anchor="middle" fill="${letters}">${words}</text>`
+const plain = (x, y, size, colour, words) =>
+  `<text x="${x}" y="${y}" font-family="Liberation Sans" font-weight="bold" font-size="${size}" text-anchor="middle" fill="${colour}">${words}</text>`
 /** Drawn in pixels of the item's own box, top left at 0, 0. */
 const draw = {
   white: (w, h) => `<rect width="${w}" height="${h}" fill="#e6e5df"/>`,
@@ -46,6 +48,13 @@ const draw = {
     <text x="${w / 2}" y="${h * 0.68}" font-family="Liberation Sans" font-weight="bold" font-size="${h * 0.5}" text-anchor="middle" textLength="${w * 0.88}" fill="#17181a">LARKSPUR ROAD</text>`,
   'fascia-shop': (w, h) => board(w, h, '#ece4cf', 0.62, 'GENERAL STORE'),
   'fascia-pub': (w, h) => board(w, h, '#d2ad5e', 0.78, 'FREE HOUSE'),
+  'hall-name': (w, h) => board(w, h, '#e9e4d2', 0.86, 'CHURCH HALL'),
+  'centre-name': (w, h) =>
+    `<rect width="${w}" height="${h}" fill="#e9e8e2"/><rect x="5" y="5" width="${w - 10}" height="${h - 10}" fill="none" stroke="#1d3c5e" stroke-width="3"/>${plain(w / 2, h * 0.67, h * 0.5, '#1d3c5e', 'Driving Test Centre')}`,
+  'centre-way': (w, h) =>
+    `<rect width="${w}" height="${h}" fill="#f1f1ec"/><rect x="5" y="5" width="${w - 10}" height="${h - 10}" rx="5" fill="none" stroke="#17181a" stroke-width="4"/>${plain(w / 2, h * 0.65, h * 0.42, '#17181a', 'Test centre')}`,
+  'centre-bays': (w, h) =>
+    `<rect width="${w}" height="${h}" fill="#f1f1ec"/><rect x="5" y="5" width="${w - 10}" height="${h - 10}" rx="5" fill="none" stroke="#17181a" stroke-width="3"/>${['Test vehicles', 'only'].map((line, i) => plain(w / 2, h * (0.45 + i * 0.29), h * 0.2, '#17181a', line)).join('')}`,
   pubsign: (w, h) => `<rect width="${w}" height="${h}" fill="#1f3a2e"/>
     <rect x="7" y="7" width="${w - 14}" height="${h - 14}" fill="#c69c4c"/>
     <rect x="11" y="11" width="${w - 22}" height="${h - 22}" fill="#9cb7c0"/>

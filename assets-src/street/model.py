@@ -7,10 +7,10 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from streetlib import core, crossroads, plan  # noqa: E402
+from streetlib import centre, core, crossroads, plan, roundabout  # noqa: E402
 
-CROSSROADS = core.SECTION == "crossroads"
-whole = (crossroads.CrossPlan if CROSSROADS else plan.Plan)().build()
+STREET, CROSSROADS = core.SECTION == "street", core.SECTION == "crossroads"
+whole = {"street": plan.Plan, "crossroads": crossroads.CrossPlan, "roundabout": roundabout.RoundPlan, "centre": centre.CentrePlan}[core.SECTION]().build()
 
 
 def driveways(run, side):
@@ -21,15 +21,21 @@ def driveways(run, side):
     return sorted([round(float(a), 2), round(float(b), 2)] for a, b in ends)
 
 
+if not STREET:
+    here, own = {
+        "crossroads": (crossroads, core.CROSSROADS),
+        "roundabout": (roundabout, core.ROUNDABOUT),
+        "centre": (centre, core.CENTRE),
+    }[core.SECTION]
+    posts = [{"x": round(float(x), 2), "z": round(float(z), 2)} for *_, x, z, _ in here.POSTS]
+    if posts != own["posts"]:
+        sys.exit(f"The posts have moved. Put these in {core.SECTION}.json: {posts}".replace("'", '"'))
 if CROSSROADS:
-    posts = [{"x": round(float(x), 2), "z": round(float(z), 2)} for _, x, z, _ in crossroads.POSTS]
-    if posts != core.CROSSROADS["posts"]:
-        sys.exit(f"The posts have moved. Put these in crossroads.json: {posts}".replace("'", '"'))
     # Two drives of the street's list are beyond its end. They have to be here
     across = [[a, b] for a, b in core.LAYOUT["driveways"]["right"] if b > core.REACH_X]
     if across != sorted([round(core.APART - b, 2), round(core.APART - a, 2)] for a, b in driveways("e-n", 0) if a > core.CROSSROADS["reach"] - 8):
         sys.exit("The drives on the seam do not agree with layout.json")
-else:
+if STREET:
     # The app tells a learner who blocks a drive, so it has to know where the drives ended up
     found = {"left": driveways("near", 1), "right": driveways("far", 0)}
     if found != core.LAYOUT["driveways"]:
@@ -44,17 +50,21 @@ core.WORK.mkdir(parents=True, exist_ok=True)
 data = dict(quads=whole.quads, charts=whole.charts, props=whole.props)
 (core.WORK / "model.pickle").write_bytes(pickle.dumps(data))
 
-# What the next section must see while its own light is baked, so that both agree along the seam
-SEAM, NEAR = core.CROSSROADS["reach"] if CROSSROADS else core.REACH_X, 32
-middle = 0 if CROSSROADS else core.CROSS_Z
+# What the sections beside it must see while their own light is baked, so that both agree along the seam
+SEAM, NEAR = core.REACH_X if STREET else core.CROSSROADS["reach"], 32
 
+
+def reach(p):
+    """How far points are out towards a seam. The street has none along Z."""
+    return np.abs(p[..., 0]) if STREET else np.abs(p[..., [0, 2]]).max(-1)
 
 
 def trimmed(q):
     """Ends a little before the seam: two roads on top of each other would bake as a black line."""
     p = q["p"].copy()
     if q["material"] in ("road", "paving", "grass"):
-        p[:, 0] = p[:, 0].clip(0.04 - SEAM, SEAM - 0.04)
+        for axis in (0,) if STREET else (0, 2):
+            p[:, axis] = p[:, axis].clip(0.04 - SEAM, SEAM - 0.04)
     return dict(material=q["material"], p=p, c=q["c"])
 
 
@@ -62,9 +72,13 @@ edge = dict(
     quads=[
         trimmed(q)
         for q in whole.quads
-        if not q["part"] and q["material"] != "decals" and np.abs(q["p"][:, 0]).max() > SEAM - NEAR and np.abs(q["p"][:, 2] - middle).min() < 60
+        if not q["part"] and q["material"] != "decals" and reach(q["p"]).max() > SEAM - NEAR and not (STREET and np.abs(q["p"][:, 2] - core.CROSS_Z).min() > 60)
     ],
-    props=[p for p in whole.props if not p["part"] and abs(p["x"]) > SEAM - NEAR and abs(p["z"] - middle) < 40],
+    props=[
+        p
+        for p in whole.props
+        if not p["part"] and reach(np.array([p["x"], 0, p["z"]])) > SEAM - NEAR and not (STREET and abs(p["z"] - core.CROSS_Z) > 40)
+    ],
 )
 (core.WORK / "edge.pickle").write_bytes(pickle.dumps(edge))
 count = {}

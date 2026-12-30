@@ -1070,6 +1070,26 @@
     "text": "At the traffic lights, go straight ahead."
   },
   {
+    "id": "roundabout-first-exit",
+    "speaker": "examiner",
+    "text": "At the roundabout, take the first exit."
+  },
+  {
+    "id": "roundabout-third-exit",
+    "speaker": "examiner",
+    "text": "At the roundabout, take the third exit."
+  },
+  {
+    "id": "centre-bay-left",
+    "speaker": "examiner",
+    "text": "At the test centre, drive forwards into a parking bay on the left."
+  },
+  {
+    "id": "centre-bay-right",
+    "speaker": "examiner",
+    "text": "At the test centre, drive forwards into a parking bay on the right."
+  },
+  {
     "id": "s06-junction-right",
     "speaker": "examiner",
     "text": "At the junction, turn right."

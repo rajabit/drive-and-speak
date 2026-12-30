@@ -1,6 +1,6 @@
 import { CROSSROADS } from '../places'
 import type { Signal } from '../store'
-import { aheadOf, toStopLine } from './approach'
+import { aheadOf, endAt, leftOf, toStopLine } from './approach'
 import { type CarState, STEP } from './physics'
 
 type Signals = Record<'x' | 'z', Signal>
@@ -46,7 +46,11 @@ export const staysGreen = (lights: Lights, seconds: number) =>
 /** Call after every step of the car. */
 export function changeLights(lights: Lights, car: CarState) {
   const speed = Math.abs(car.speed)
-  const coming = aheadOf(car.x) > -CROSSROADS.reach
+  const at = endAt(car.x).lights
+  // On any of its roads: somebody who comes back must not wait for ever either.
+  const coming =
+    Math.abs(aheadOf(at, car.x, car.z)) < CROSSROADS.reach &&
+    Math.abs(leftOf(at, car.x, car.z)) < CROSSROADS.reach
   if (coming && speed < CREEPING) lights.slow += STEP
   lights.still = coming && speed === 0 && toStopLine(car) < AT_LINE ? lights.still + STEP : 0
 

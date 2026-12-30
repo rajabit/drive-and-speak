@@ -3,8 +3,10 @@ Stage 4: sun, sky and the light that walls and ground throw on each other, from 
 Writes the light alone, without any colour of the surface: light-<page>.npy for the light maps
 and light-corners.npy for the small parts. `-- --quick` for a rough look.
 
-It bakes twice. First the section with what stands across the seams in the sections beside it, and
+It bakes in passes. First the section with what stands across the seams in the sections beside it, and
 without the houses that close its edges. Then those houses, the only things that know of themselves.
+In the test centre the roads outside its gates have a pass of their own: each is there only where the
+houses are not, and the car park has to look right with both.
 """
 
 import pickle
@@ -24,8 +26,18 @@ QUICK = "--quick" in sys.argv
 SAMPLES = 48 if QUICK else 384
 data = pickle.loads((core.WORK / "model.pickle").read_bytes())
 quads, charts = data["quads"], data["charts"]
-beside = pickle.loads((core.OUT / ("street" if core.SECTION == "crossroads" else "crossroads") / "edge.pickle").read_bytes())
-at_end = [bool(q["part"]) for q in quads]
+beside = {name: pickle.loads((core.OUT / name / "edge.pickle").read_bytes()) for name in {name for name, _, _ in core.BESIDE}}
+
+
+def pass_of(part):
+    """0 for what is always there, 1 for what closes an edge, 2 for a road that leads to one."""
+    return 0 if not part else 1 if part.startswith("end") else 2
+
+
+of_quad = [pass_of(q["part"]) for q in quads]
+"""The passes there are, and in which of them the sections beside this one are to be seen."""
+PASSES = sorted(set(of_quad))
+WITH_NEIGHBOURS = 2 if 2 in PASSES else 0
 """Average colour of each repeating surface, for the light it throws back."""
 MEAN = dict(road=(0.12, 0.118, 0.114), paving=(0.24, 0.235, 0.215), brick=(0.25, 0.115, 0.075), oldbrick=(0.2, 0.1, 0.07),
             roof=(0.05, 0.054, 0.054), tiles=(0.053, 0.053, 0.053), plain=(0.88, 0.88, 0.88), grass=(0.075, 0.1, 0.035), openings=(0.3, 0.3, 0.3),
@@ -90,26 +102,27 @@ images = {}
 for page, size in core.PAGES.items():
     images[page] = bpy.data.images.new(page, *size, float_buffer=True, alpha=True)
     images[page].colorspace_settings.name = "Non-Color"
-"""Everything of the section, and of the houses that close its edges, by which of the two it is."""
-pages, shown = {}, {False: [], True: []}
-for end in shown:
-    mine = [q for q, e in zip(quads, at_end) if e == end]
+"""Everything of the section, by its pass."""
+pages, shown = {}, {turn: [] for turn in PASSES}
+for turn in PASSES:
+    mine = [q for q, t in zip(quads, of_quad) if t == turn]
     for page, image in images.items():
-        pages[end, page] = solid(page, [q for q in mine if q["chart"] >= 0 and q.get("bake", True) and charts[q["chart"]]["page"] == page], image, core.PAGES[page])
-        shown[end].append(pages[end, page])
-    shown[end].append(solid("small", [q for q in mine if q["chart"] < 0 and q["material"] != "decals"]))
-    shown[end].append(solid("kerb", [q for q in mine if q["chart"] >= 0 and not q.get("bake", True) and q["material"] != "decals"]))
+        pages[turn, page] = solid(page, [q for q in mine if q["chart"] >= 0 and q.get("bake", True) and charts[q["chart"]]["page"] == page], image, core.PAGES[page])
+        shown[turn].append(pages[turn, page])
+    shown[turn].append(solid("small", [q for q in mine if q["chart"] < 0 and q["material"] != "decals"]))
+    shown[turn].append(solid("kerb", [q for q in mine if q["chart"] >= 0 and not q.get("bake", True) and q["material"] != "decals"]))
 neighbours = []
 
 
-def across(p, way):
-    """From the space of the section beside this one, which lies towards `way` along X, to ours."""
-    return p + np.array([way * core.APART, 0, core.CROSS_Z if core.SECTION == "street" else -core.CROSS_Z])
+def across(p, _, x, z):
+    """From the space of a section beside this one to ours, or None for what is not at the seam."""
+    p = p + np.array([x, 0, z])
+    axis, seam = (0, core.REACH_X if core.SECTION == "street" else core.CROSSROADS["reach"]) if x else (2, core.CROSSROADS["reach"])
+    return p if (p[..., axis] * np.sign(x or z)).min() < seam + 32 else None
 
 
-for way in (1, -1):
-    # Of the next section only the side that touches ours
-    there = [dict(q, p=across(q["p"], way)) for q in beside["quads"] if q["p"][:, 0].mean() * way < 0]
+for place in core.BESIDE:
+    there = [dict(q, p=p) for q in beside[place[0]]["quads"] if (p := across(q["p"], *place)) is not None]
     neighbours.append(solid("neighbour", there))
 
 # ---------------------------------------------------------------- props
@@ -144,14 +157,15 @@ def leaf(name):
 placed = stock.place(data)
 """Props across the seams: they only cast shadows."""
 passing = []
-for way in (1, -1):
-    mine = [p for p in beside["props"] if p["x"] * way < 0]
-    for p in stock.place(dict(props=mine)):
+for place in core.BESIDE:
+    for p in stock.place(dict(props=beside[place[0]]["props"])):
         m = p["matrix"].copy()
-        m[:3, 3] = across(m[:3, 3], way)
-        passing.append(dict(p, matrix=m))
+        at = across(m[:3, 3], *place)
+        if at is not None:
+            m[:3, 3] = at
+            passing.append(dict(p, matrix=m))
 ready = stock.load()
-turn = np.array([[1, 0, 0, 0], [0, 0, -1, 0], [0, 1, 0, 0], [0, 0, 0, 1.0]])
+swap = np.array([[1, 0, 0, 0], [0, 0, -1, 0], [0, 1, 0, 0], [0, 0, 0, 1.0]])
 sources = {}
 for i, b in enumerate(placed + passing):
     key = (b["prop"], b["level"], b["group"])
@@ -163,9 +177,9 @@ for i, b in enumerate(placed + passing):
         o.data.materials.append(leaf(o.name) if b["group"] == "leaves" else tinted(o.name))
         sources[key] = o
     copy = bpy.data.objects.new(sources[key].name, sources[key].data)
-    copy.matrix_world = Matrix((turn @ b["matrix"] @ turn.T).tolist())
+    copy.matrix_world = Matrix((swap @ b["matrix"] @ swap.T).tolist())
     scene.collection.objects.link(copy)
-    (neighbours if i >= len(placed) else shown[bool(b["part"])]).append(copy)
+    (neighbours if i >= len(placed) else shown[pass_of(b["part"])]).append(copy)
 
 # ---------------------------------------------------------------- bake
 def bake(o, **how):
@@ -177,22 +191,19 @@ def bake(o, **how):
     print(f"baked {o.name} in {time.time() - start:.0f} s", flush=True)
 
 
-ends_too = any(shown[True])
-
-
 def passes():
-    """First without the houses at the edges, for everything else; then for those houses, without the neighbours."""
-    for end in (False, True) if ends_too else (False,):
-        for o, hidden in ((neighbours, end), (shown[True], not end)):
+    """What is always there stays; of the rest, only what the pass is for."""
+    for turn in PASSES:
+        for o, hidden in ((neighbours, turn != WITH_NEIGHBOURS), *((shown[t], t != turn) for t in PASSES if t)):
             for each in filter(None, o):
                 each.hide_render = hidden
-        yield end
+        yield turn
 
 
-for end in passes():
+for turn in passes():
     for page in images:
-        if pages[end, page]:
-            bake(pages[end, page], target="IMAGE_TEXTURES", margin=3, margin_type="EXTEND", use_clear=not end)
+        if pages[turn, page]:
+            bake(pages[turn, page], target="IMAGE_TEXTURES", margin=3, margin_type="EXTEND", use_clear=not turn)
 for page, (width, height) in core.PAGES.items():
     a = np.empty(width * height * 4, np.float32)
     images[page].pixels.foreach_get(a)
@@ -218,17 +229,17 @@ def probe(name, corners, off):
     return a.reshape(-1, 3, 4)[..., :3]
 
 
-def by_pass(name, corners, off, ends):
-    """`probe` for things of which some, by `ends`, belong to the houses at the edges."""
-    light, ends = np.zeros((len(corners), 3, 3), np.float32), np.asarray(ends)
-    for end in passes():
-        if (ends == end).any():
-            light[ends == end] = probe(name, corners[ends == end], off)
+def by_pass(name, corners, off, turns):
+    """`probe` for things that each belong to the pass that `turns` says."""
+    light, turns = np.zeros((len(corners), 3, 3), np.float32), np.asarray(turns)
+    for turn in passes():
+        if (turns == turn).any():
+            light[turns == turn] = probe(name, corners[turns == turn], off)
     return light
 
 
 p = np.stack([q["p"] for q in quads if q["chart"] < 0])
-of_small = np.repeat([e for q, e in zip(quads, at_end) if q["chart"] < 0], 2)
+of_small = np.repeat([t for q, t in zip(quads, of_quad) if q["chart"] < 0], 2)
 light = by_pass("small", p[:, [0, 1, 2, 0, 2, 3]].reshape(-1, 3, 3), 0.004, of_small).reshape(-1, 6, 3)
 # Of a quad whose last corners meet, the second triangle is empty and saw nothing
 empty = np.linalg.norm(p[:, 3] - p[:, 2], axis=1) < 1e-6
@@ -248,11 +259,11 @@ def rounded(p, n, light):
 for group in ("things", "bark"):
     mine = [b for b in placed if b["group"] == group]
     p, n = (np.concatenate([b[k] for b in mine]) for k in ("p", "n"))
-    ends = np.concatenate([np.full(len(b["p"]), bool(b["part"])) for b in mine])
-    np.save(core.WORK / f"light-{group}.npy", rounded(p, n, by_pass(group, p, 0.012, ends)))
+    turns = np.concatenate([np.full(len(b["p"]), pass_of(b["part"])) for b in mine])
+    np.save(core.WORK / f"light-{group}.npy", rounded(p, n, by_pass(group, p, 0.012, turns)))
 leafy = [b for b in placed if b["group"] == "leaves"]
 p = np.concatenate([b["p"] for b in leafy])
-ends = np.concatenate([np.full(len(b["p"]), bool(b["part"])) for b in leafy])
+turns = np.concatenate([np.full(len(b["p"]), pass_of(b["part"])) for b in leafy])
 # What falls on a leaf, and what shines through it from behind
-np.save(core.WORK / "light-leaves.npy", 0.62 * by_pass("leaves", p, 0.01, ends) + 0.38 * by_pass("leaves behind", p[:, ::-1], 0.01, ends)[:, ::-1])
+np.save(core.WORK / "light-leaves.npy", 0.62 * by_pass("leaves", p, 0.01, turns) + 0.38 * by_pass("leaves behind", p[:, ::-1], 0.01, turns)[:, ::-1])
 print("range", {k: np.percentile(np.load(core.WORK / f"light-{k}.npy"), (5, 50, 99.9)).round(3).tolist() for k in (*core.PAGES, "corners")})

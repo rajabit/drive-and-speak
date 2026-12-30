@@ -1,28 +1,62 @@
 import { describe, expect, it } from 'vitest'
-import { PLACES, type Place } from '../places'
-import { type Area, areasFor, isInside, isInTheWay, isPlaceSeen, onlyPlaceSeen } from './hidden'
+import { crossroadsOn, PLACES, type Place, placesFrom } from '../places'
+import { type Area, areasFor, isIn, isInside, isInTheWay, isPlaceSeen } from './hidden'
 
-const [street, east, west] = PLACES as [Place, Place, Place]
+const [street] = PLACES as [Place]
+const [east, west] = [crossroadsOn('east'), crossroadsOn('west')]
 
 describe('the other places', () => {
-  it('are hidden from a road along Z, away from its junction', () => {
-    expect(onlyPlaceSeen(2.5, 0)).toBe(street)
-    expect(onlyPlaceSeen(2.5, 139)).toBe(street)
-    expect(onlyPlaceSeen(east.x - 2.5, 100)).toBe(east)
-    expect(onlyPlaceSeen(west.x, 215)).toBe(west)
+  const at = (x: number, z: number) => PLACES.find((place) => place.x === x && place.z === z)
+  const seenFrom = (x: number, z: number, places = PLACES) => {
+    const here = places.find((place) => isIn(place, x, z)) as Place
+    return places.filter((place) => isPlaceSeen(place, here, x, z))
+  }
+
+  it('are hidden from the street, away from its junction', () => {
+    expect(seenFrom(2.5, 0)).toEqual([street])
+    expect(seenFrom(2.5, 139)).toEqual([street])
+    // Level with a roundabout, but with rows of houses between them
+    expect(seenFrom(2.5, 20)).toEqual([street])
   })
 
-  it('are in view from a junction and from the road between them', () => {
-    expect(onlyPlaceSeen(2.5, 141)).toBeNull()
-    expect(onlyPlaceSeen(90, 158)).toBeNull()
-    expect(onlyPlaceSeen(east.x, 160)).toBeNull()
+  it('are in view along the road from the junction, until the haze takes them', () => {
+    expect(seenFrom(2.5, 141)).toEqual([street, east, at(320, 160), west, at(-320, 160)])
+    expect(seenFrom(east.x + 30, 158)).toEqual([street, east, at(320, 160)])
   })
 
-  it('are lost in the haze at the far end of the road', () => {
-    expect(isPlaceSeen(west, null, 90)).toBe(true)
-    expect(isPlaceSeen(west, null, east.x)).toBe(false)
-    expect(isPlaceSeen(street, null, east.x + 60)).toBe(true)
-    expect(isPlaceSeen(street, east, east.x)).toBe(false)
+  it('are in view down every road from the middle of a crossroads', () => {
+    const all = [street, east, at(320, 160), at(180, 300), at(180, 20)]
+    expect(seenFrom(east.x, 160)).toEqual(all)
+    expect(seenFrom(east.x - 14, 158)).toEqual(all)
+  })
+
+  it('are hidden round the corner of a crossroads', () => {
+    expect(seenFrom(east.x - 2, 100)).toEqual([east, at(180, 300), at(180, 20)])
+  })
+
+  it('go on beyond a roundabout: a test centre down each of its other roads', () => {
+    const round = at(180, 20) as Place
+    const world = placesFrom(round)
+    const ends = (places: Place[]) => places.map(({ section, x, z }) => `${section} ${x} ${z}`)
+    expect(ends(seenFrom(180, 20, world))).toEqual([
+      'crossroads 180 160',
+      'roundabout 180 300',
+      'roundabout 180 20',
+      'centre 320 20',
+      'centre 40 20',
+      'centre 180 -120',
+    ])
+    expect(ends(seenFrom(40, 20, world))).toEqual([
+      'roundabout 180 20',
+      'centre 320 20',
+      'centre 40 20',
+    ])
+    const outer = placesFrom(at(320, 160) as Place)
+    expect(ends(seenFrom(320, 20, outer))).toEqual([
+      'roundabout 320 160',
+      'centre 320 300',
+      'centre 320 20',
+    ])
   })
 })
 
@@ -74,11 +108,14 @@ describe('the parts of the street', () => {
 
 describe('the houses that close an edge', () => {
   it('are in the way where the road goes on', () => {
-    expect(isInTheWay(east, 'end-west__brick')).toBe(true)
-    expect(isInTheWay(west, 'end-west__brick')).toBe(false)
-    expect(isInTheWay(west, 'end-east-2__roof')).toBe(true)
-    expect(isInTheWay(east, 'end-north__roof')).toBe(false)
-    expect(isInTheWay(east, 'west__brick')).toBe(false)
+    const outer = PLACES.find(({ x }) => x === 320) as Place
+    expect(isInTheWay(outer, 'end-west__brick')).toBe(true)
+    expect(isInTheWay(outer, 'end-west-2__roof')).toBe(true)
+    expect(isInTheWay(outer, 'end-east__brick')).toBe(false)
+    expect(isInTheWay(outer, 'west__brick')).toBe(false)
+    // A road to an edge that is closed
+    expect(isInTheWay(outer, 'arm-east__road')).toBe(true)
+    expect(isInTheWay(outer, 'arm-west__road')).toBe(false)
   })
 })
 

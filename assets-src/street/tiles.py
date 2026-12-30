@@ -15,7 +15,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from streetlib import atlas, core  # noqa: E402
-from streetlib.pictures import fractal, load, noise, resize, save, smooth, source, to_linear, to_srgb  # noqa: E402
+from streetlib.pictures import fractal, load, resize, save, smooth, source, to_linear, to_srgb  # noqa: E402
 
 TILES = core.OUT / "tiles"
 TILES.mkdir(parents=True, exist_ok=True)

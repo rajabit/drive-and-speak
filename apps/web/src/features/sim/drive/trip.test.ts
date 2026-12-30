@@ -2,21 +2,24 @@ import { describe, expect, it } from 'vitest'
 import { GIVE_WAY_Z, LAYOUT, type Turn } from '../layout'
 import { CROSSROADS } from '../places'
 import type { Next, Stage, Way } from '../store'
-import { aheadOf, leftOf, MIDDLE_X, toStopLine } from './approach'
+import { leftOf, toStopLine } from './approach'
 import { flick } from './indicators'
-import { signalsOf } from './lights'
-import { FRONT, type Input, MPH } from './physics'
-import { advance, newTrip, type Orders, type Trip } from './trip'
-
-const FRAME = 1 / 60
-const KEYS: Orders = {
-  driving: true,
-  assisted: false,
-  picked: null,
-  pickedNext: null,
-  pickedLights: null,
-}
-const none = (): Input => ({ go: 0, brake: 0, steer: 0 })
+import { FRONT, MPH } from './physics'
+import {
+  crossOver,
+  FRAME,
+  KEYS,
+  keepTo,
+  LANE,
+  none,
+  onTheWay,
+  pastLights,
+  SIDES,
+  signal,
+  WAYS,
+  waitForGreen,
+} from './testDriver'
+import { advance, newTrip, type Trip } from './trip'
 
 /** Past the junction, before anything parked on the new road: this driver never steers back. */
 const TURNED_X = 45
@@ -117,86 +120,28 @@ describe('driving with arrow keys', () => {
   })
 })
 
-const SIDES = [
-  ['east', 1],
-  ['west', -1],
-] as const
-const WAYS = ['left', 'right', 'ahead'] as const
-const LANE = CROSSROADS.halfWidth / 2
-
-/** In the left lane on the first road, metres from the middle of the crossroads. */
-function onTheWay(side: 1 | -1, ahead = -95, mph = 16): Trip {
-  const trip = newTrip()
-  Object.assign(trip.car, {
-    x: side * (MIDDLE_X + ahead),
-    z: LAYOUT.cross.centreZ - side * LANE,
-    heading: (side * Math.PI) / 2,
-    speed: mph * MPH,
-  })
-  return trip
-}
-
-const signal = (trip: Trip) => signalsOf(trip.lights).x
-/** Pedals for a speed, as somebody on arrow keys would press them. */
-const keepTo = ({ car }: Trip, mph: number): Input => ({
-  go: car.speed < mph * MPH ? 1 : 0,
-  brake: car.speed > (mph + 1.5) * MPH ? 1 : 0,
-  steer: 0,
-})
-
-/** Drives up to the light and waits there until it is green. */
-function waitForGreen(trip: Trip, way: Way, metres = 1.5) {
-  const { car } = trip
-  for (let t = 0; t < 60 && signal(trip) !== 'green'; t += FRAME) {
-    const toLine = toStopLine(car)
-    const keys = keepTo(trip, 16)
-    if (car.speed ** 2 / 9 > toLine - metres) keys.go = 0
-    if (car.speed ** 2 / 9 > toLine - metres && car.speed > 0) keys.brake = 1
-    if (way !== 'ahead' && toLine < 35 && trip.stalk.on === 'off')
-      flick(trip.stalk, way, car.heading)
-    advance(trip, FRAME, keys, KEYS)
-  }
-}
-
-/** Holds one key from one point on, until the car points down the new road. */
-function crossOver(trip: Trip, way: Way, mph: number) {
-  const { car } = trip
-  const from = car.heading
-  const side = way === 'left' ? 1 : -1
-  const start = way === 'left' ? -8 : -5.5
-  for (let t = 0; t < 40 && !trip.course.result; t += FRAME) {
-    const keys = keepTo(trip, mph)
-    if (way !== 'ahead' && aheadOf(car.x) > start && (car.heading - from) * side < 1.4)
-      keys.steer = side
-    advance(trip, FRAME, keys, KEYS)
-  }
-}
-
 describe.each(SIDES)('the traffic lights in the %s, with arrow keys', (_, side) => {
   it.each(WAYS)('lets a learner wait for green and go %s', (way) => {
     const trip = onTheWay(side)
     waitForGreen(trip, way)
     expect(trip.car.speed).toBe(0)
     crossOver(trip, way, 9)
-    expect(trip.course.result).toMatchObject({
-      bumps: 0,
-      took: side === 1 ? 'left' : 'right',
-      stop: null,
-      lights: {
-        took: way,
-        indicated: way === 'ahead' ? 'off' : way,
-        ranRed: false,
-        ranAmber: false,
-        waited: 'at-line',
-        keptLeft: true,
-      },
+    expect(trip.car.bumps).toBe(0)
+    expect(trip.course.soFar).toMatchObject({ took: side === 1 ? 'left' : 'right', stop: null })
+    expect(trip.course.lights).toEqual({
+      took: way,
+      indicated: way === 'ahead' ? 'off' : way,
+      ranRed: false,
+      ranAmber: false,
+      waited: 'at-line',
+      keptLeft: true,
     })
   })
 
   it('notices a learner who does not stop', () => {
     const trip = onTheWay(side)
     crossOver(trip, 'ahead', 16)
-    expect(trip.course.result?.lights).toMatchObject({ ranRed: true, waited: null })
+    expect(trip.course.lights).toMatchObject({ ranRed: true, waited: null })
   })
 
   it('turns green for a learner who stops too far back', () => {
@@ -204,7 +149,7 @@ describe.each(SIDES)('the traffic lights in the %s, with arrow keys', (_, side) 
     waitForGreen(trip, 'ahead', 25)
     expect(toStopLine(trip.car)).toBeGreaterThan(20)
     crossOver(trip, 'ahead', 16)
-    expect(trip.course.result?.lights).toMatchObject({ ranRed: false, waited: null })
+    expect(trip.course.lights).toMatchObject({ ranRed: false, waited: null })
   })
 
   it('does not praise a learner who sleeps and sets off on amber', () => {
@@ -212,7 +157,7 @@ describe.each(SIDES)('the traffic lights in the %s, with arrow keys', (_, side) 
     waitForGreen(trip, 'ahead')
     while (signal(trip) !== 'amber') advance(trip, FRAME, none(), KEYS)
     crossOver(trip, 'ahead', 12)
-    expect(trip.course.result?.lights).toMatchObject({ ranRed: false, ranAmber: true })
+    expect(trip.course.lights).toMatchObject({ ranRed: false, ranAmber: true })
   })
 
   it('goes red again for a learner who sleeps, and then green', () => {
@@ -220,10 +165,10 @@ describe.each(SIDES)('the traffic lights in the %s, with arrow keys', (_, side) 
     waitForGreen(trip, 'left')
     for (let t = 0; t < 20; t += FRAME) advance(trip, FRAME, none(), KEYS)
     expect(signal(trip)).toBe('red')
-    expect(trip.course.result).toBeNull()
+    expect(trip.course.lights).toBeNull()
     waitForGreen(trip, 'left')
     crossOver(trip, 'left', 9)
-    expect(trip.course.result?.lights).toMatchObject({ took: 'left', ranRed: false })
+    expect(trip.course.lights).toMatchObject({ took: 'left', ranRed: false })
   })
 
   it('does not forgive a red light when the car goes back over the line', () => {
@@ -237,41 +182,7 @@ describe.each(SIDES)('the traffic lights in the %s, with arrow keys', (_, side) 
     while (trip.car.speed < 0) advance(trip, FRAME, { ...none(), go: 1 }, KEYS)
     waitForGreen(trip, 'ahead', 0.2)
     crossOver(trip, 'ahead', 12)
-    expect(trip.course.result?.lights.ranRed).toBe(true)
-  })
-
-  it.each(WAYS)('stops by itself before the end of the road %s, even from 30 mph', (way) => {
-    const trip = onTheWay(side)
-    // The first junction is behind the car, and so is the stop line.
-    advance(trip, FRAME, none(), KEYS)
-    const { car } = trip
-    car.x = side * (MIDDLE_X - 9)
-    advance(trip, FRAME, none(), KEYS)
-    if (way === 'ahead') car.x = side * (MIDDLE_X + 34)
-    else {
-      const turned = way === 'left' ? 1 : -1
-      car.x = side * (MIDDLE_X - turned * LANE)
-      car.z = LAYOUT.cross.centreZ - side * turned * 34
-      car.heading += (turned * Math.PI) / 2
-    }
-    car.speed = 30 * MPH
-    for (let t = 0; t < 10; t += FRAME) advance(trip, FRAME, { ...none(), go: 1 }, KEYS)
-    expect(trip.course.result?.lights).toMatchObject({ took: way, keptLeft: true })
-    expect(car.speed).toBe(0)
-    expect(car.bumps).toBe(0)
-    const out = Math.max(Math.abs(aheadOf(car.x)), Math.abs(leftOf(car.x, car.z)))
-    expect(out + FRONT).toBeLessThan(CROSSROADS.reach)
-  })
-
-  it('stops by itself after reversing over the finish', () => {
-    const trip = onTheWay(side)
-    advance(trip, FRAME, none(), KEYS)
-    Object.assign(trip.car, { x: side * (MIDDLE_X + 34), speed: 0 })
-    trip.car.heading += Math.PI
-    for (let t = 0; t < 12; t += FRAME) advance(trip, FRAME, { ...none(), brake: 1 }, KEYS)
-    expect(trip.course.result?.lights.took).toBe('ahead')
-    expect(trip.car.speed).toBe(0)
-    expect(aheadOf(trip.car.x)).toBeLessThan(41)
+    expect(trip.course.lights?.ranRed).toBe(true)
   })
 })
 
@@ -283,7 +194,7 @@ describe('assisted driving', () => {
     pickedNext: Next | null = null,
     pickedLights: Way | null = null,
   ) => {
-    const orders = { driving: true, assisted: true, picked, pickedNext, pickedLights }
+    const orders = { ...KEYS, assisted: true, picked, pickedNext, pickedLights }
     for (let t = 0; t < seconds; t += FRAME) advance(trip, FRAME, none(), orders)
   }
 
@@ -301,36 +212,38 @@ describe('assisted driving', () => {
     expect(nose).toBeGreaterThan(GIVE_WAY_Z - 1.5)
   })
 
-  it.each(['left', 'right'] as const)('then indicates, turns %s and finishes', (turn) => {
-    const trip = newTrip()
-    ride(trip, 45, null)
-    ride(trip, 0.5, turn)
-    expect(trip.stalk.on).toBe(turn)
-    expect(trip.car.speed).toBe(0)
-    ride(trip, 70, turn, 'continue', 'ahead')
-    expect(trip.course.result).toEqual({
-      took: turn,
-      indicated: turn,
-      topMph: expect.any(Number),
-      bumps: 0,
-      gaveWay: true,
-      keptLeft: true,
-      stop: null,
-      lights: {
+  it.each(['left', 'right'] as const)(
+    'then indicates, turns %s and goes on to the roundabout',
+    (turn) => {
+      const trip = newTrip()
+      ride(trip, 45, null)
+      ride(trip, 0.5, turn)
+      expect(trip.stalk.on).toBe(turn)
+      expect(trip.car.speed).toBe(0)
+      ride(trip, 70, turn, 'continue', 'ahead')
+      expect(trip.course.soFar).toEqual({
+        took: turn,
+        indicated: turn,
+        gaveWay: true,
+        keptLeft: true,
+        stop: null,
+      })
+      expect(trip.course.lights).toEqual({
         took: 'ahead',
         indicated: 'off',
         ranRed: false,
         ranAmber: false,
         waited: 'at-line',
         keptLeft: true,
-      },
-    })
-    expect(trip.course.result?.topMph).toBeLessThanOrEqual(LAYOUT.limitMph)
-    expect(trip.stalk.on).toBe('off')
-    expect(trip.car.speed).toBe(0)
-    const lane = LAYOUT.cross.centreZ + (turn === 'left' ? -1.8 : 1.8)
-    expect(Math.abs(trip.car.z - lane)).toBeLessThan(0.5)
-  })
+      })
+      expect(trip.car.bumps).toBe(0)
+      expect(trip.course.topSpeed / MPH).toBeLessThan(LAYOUT.limitMph)
+      expect(trip.stalk.on).toBe('off')
+      // It waits there for the learner.
+      expect(trip.car.speed).toBe(0)
+      expect(trip.course.stage).toBe('roundabout')
+    },
+  )
 
   it.each(['left', 'right'] as const)(
     'gives way without waiting when %s is chosen early',
@@ -413,12 +326,12 @@ describe('assisted driving', () => {
       rideTo('lights', trip, turn, 'pull-up')
       let before = 'off'
       let sharpestTurn = 0
-      for (let t = 0; t < 60; t += FRAME) {
+      for (let t = 0; t < 60 && course.stage === 'lights'; t += FRAME) {
         const { heading } = car
         ride(trip, FRAME, turn, 'pull-up', way)
-        if (signal(trip) !== 'green' && signal(trip) !== 'amber' && aheadOf(car.x) < -10)
+        if (signal(trip) !== 'green' && signal(trip) !== 'amber' && pastLights(trip) < -10)
           expect(toStopLine(car)).toBeGreaterThan(0)
-        if (car.speed === 0 && !course.result) before = stalk.on
+        if (car.speed === 0) before = stalk.on
         sharpestTurn = Math.max(sharpestTurn, (Math.abs(car.heading - heading) / FRAME) * car.speed)
         expect(car.onKerb).not.toContain(true)
       }
@@ -426,24 +339,21 @@ describe('assisted driving', () => {
       expect(before).toBe(indicated)
       // No more than a car full of people would like.
       expect(sharpestTurn).toBeLessThan(2)
-      expect(course.result).toMatchObject({
-        took: turn,
-        bumps: 0,
-        stop: { side: 'left', close: true },
-        lights: {
-          took: way,
-          indicated,
-          ranRed: false,
-          ranAmber: false,
-          waited: 'at-line',
-          keptLeft: true,
-        },
+      expect(car.bumps).toBe(0)
+      expect(course.soFar).toMatchObject({ took: turn, stop: { side: 'left', close: true } })
+      expect(course.lights).toEqual({
+        took: way,
+        indicated,
+        ranRed: false,
+        ranAmber: false,
+        waited: 'at-line',
+        keptLeft: true,
       })
-      expect(course.result?.topMph).toBeLessThanOrEqual(CROSSROADS.limitMph)
+      expect(course.topSpeed / MPH).toBeLessThan(CROSSROADS.limitMph)
       expect(stalk.on).toBe('off')
-      expect(car.speed).toBe(0)
-      const beside = way === 'ahead' ? leftOf(car.x, car.z) : Math.abs(aheadOf(car.x))
-      expect(Math.abs(beside - LANE)).toBeLessThan(0.3)
+      const { at } = course.circle
+      if (!at) throw new Error('not on the way to a roundabout')
+      expect(Math.abs(leftOf(at, car.x, car.z) - LANE)).toBeLessThan(0.3)
     })
   })
 
@@ -454,7 +364,7 @@ describe('assisted driving', () => {
       while (signal(trip) !== 'green') ride(trip, FRAME, 'left', 'continue')
       ride(trip, late, 'left', 'continue')
       ride(trip, 60, 'left', 'continue', 'right')
-      expect(trip.course.result?.lights).toMatchObject({
+      expect(trip.course.lights).toMatchObject({
         took: 'right',
         ranRed: false,
         ranAmber: false,

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { GIVE_WAY_Z, LAYOUT, type Turn } from '../layout'
 import type { Signal } from '../store'
-import { MIDDLE_X } from './approach'
 import { type Course, newCourse, watch } from './course'
 import { cancelAfterTurn, flick, type Stalk } from './indicators'
 import { type CarState, carAtStart, FRONT, MPH, STEP } from './physics'
+import { MIDDLE_X } from './testDriver'
 
 /** Where the examiner speaks of the lights, and pulling up no longer counts. */
 const END = 95
@@ -27,10 +27,10 @@ const near = (
     ...more,
   })
 
-/** Straight on over the crossroads, to the end of the drive. */
-function driveOn(course: Course, side: Side, more: Partial<CarState> = {}) {
-  watch(course, near(side, 0, 1.8, 0, more), 'off', false, 'green')
-  watch(course, near(side, 36, 1.8, 0, more), 'off', false, 'green')
+/** Straight on over the crossroads. */
+function driveOn(course: Course, side: Side) {
+  watch(course, near(side, 0, 1.8), 'off', false, 'green')
+  watch(course, near(side, 36, 1.8), 'off', false, 'green')
 }
 
 it('has the examiner speak well before the junction', () => {
@@ -44,28 +44,25 @@ it('has the examiner speak well before the junction', () => {
 it('keeps the indicator from the start of the turn, not from a wobble or from later', () => {
   const course = newCourse()
   watch(course, at({ z: 142, heading: 0.4 }), 'off')
-  watch(course, at({ z: 146, heading: 0 }), 'left')
+  watch(course, at({ z: 146, heading: 0, speed: 9 * MPH }), 'left')
   watch(course, at({ z: 153, heading: -0.4, speed: 9 * MPH }), 'right')
   watch(course, at({ z: 161, x: -9, heading: -1.6 }), 'off')
   watch(course, at({ z: 161, x: -END, heading: -1.6, bumps: 2, speed: 21.4 * MPH }), 'left')
-  expect(course.result).toBeNull()
-  driveOn(course, -1, { bumps: 3 })
-  expect(course.result).toEqual({
+  driveOn(course, -1)
+  expect(course.soFar).toEqual({
     took: 'right',
     indicated: 'right',
-    topMph: 21,
-    bumps: 3,
     gaveWay: false,
     keptLeft: true,
     stop: null,
-    lights: {
-      took: 'ahead',
-      indicated: 'off',
-      ranRed: false,
-      ranAmber: false,
-      waited: null,
-      keptLeft: true,
-    },
+  })
+  expect(course.lights).toEqual({
+    took: 'ahead',
+    indicated: 'off',
+    ranRed: false,
+    ranAmber: false,
+    waited: null,
+    keptLeft: true,
   })
 })
 
@@ -74,7 +71,7 @@ it('knows who came slowly to the line', () => {
   watch(course, at({ z: GIVE_WAY_Z - 3, speed: 4.8 * MPH }), 'left')
   watch(course, at({ x: END, z: 158, heading: 1.57 }), 'off')
   driveOn(course, 1)
-  expect(course.result).toMatchObject({ took: 'left', gaveWay: true })
+  expect(course.soFar).toMatchObject({ took: 'left', gaveWay: true })
 })
 
 it.each([
@@ -90,7 +87,7 @@ it.each([
   watch(course, at({ x: -1, z: 157 }), 'off')
   watch(course, at({ x, z }), 'off')
   driveOn(course, x > 0 ? 1 : -1)
-  expect(course.result?.keptLeft).toBe(keptLeft)
+  expect(course.soFar?.keptLeft).toBe(keptLeft)
 })
 
 it('switches the indicator off after the turn, not while the wheel is still turned', () => {
@@ -106,6 +103,24 @@ it('switches the indicator off after the turn, not while the wheel is still turn
   expect(stalk.on).toBe('off')
 })
 
+it.each([
+  [8, 0, true],
+  [9.5, 5, true],
+  [8, 7, false],
+  [12, 0, false],
+])('looks at the lowest speed from 10 m before the line: %f m, %d mph', (metres, mph, gaveWay) => {
+  const course = newCourse()
+  const front = (toLine: number, speed: number) =>
+    watch(course, at({ z: GIVE_WAY_Z - FRONT - toLine, speed: speed * MPH }), 'off')
+  front(15, 18)
+  front(metres, mph)
+  // On again: what it did a moment ago still counts.
+  front(4, 12)
+  front(-2, 12)
+  watch(course, at({ x: END, z: 158 }), 'off')
+  expect(course.soFar?.gaveWay).toBe(gaveWay)
+})
+
 it('does not take reversing back over the line for giving way', () => {
   const course = newCourse()
   watch(course, at({ z: GIVE_WAY_Z - 4, speed: 30 * MPH }), 'off')
@@ -113,7 +128,7 @@ it('does not take reversing back over the line for giving way', () => {
   watch(course, at({ z: GIVE_WAY_Z - 3, speed: -2 * MPH }), 'off')
   watch(course, at({ x: END, z: 158 }), 'off')
   driveOn(course, 1)
-  expect(course.result?.gaveWay).toBe(false)
+  expect(course.soFar?.gaveWay).toBe(false)
 })
 
 it('notices a long drive on the wrong side, but forgives a short one', () => {
@@ -122,7 +137,7 @@ it('notices a long drive on the wrong side, but forgives a short one', () => {
     for (let z = 0; z < 148; z++) watch(course, at({ x: z < until ? -0.5 : 1.8, z }), 'off')
     watch(course, at({ x: END, z: 158 }), 'off')
     driveOn(course, 1)
-    return course.result?.keptLeft
+    return course.soFar?.keptLeft
   }
   expect(drive(80)).toBe(false)
   expect(drive(6)).toBe(true)
@@ -196,10 +211,8 @@ describe('pulling up', () => {
     watch(course, at({ x: 95, z: 158 }), 'off')
     expect(course.stage).toBe('lights')
     driveOn(course, 1)
-    expect(course.result).toMatchObject({
-      stop: { side: 'left', signalled: true },
-      lights: { took: 'ahead' },
-    })
+    expect(course.soFar?.stop).toMatchObject({ side: 'left', signalled: true })
+    expect(course.lights).toMatchObject({ took: 'ahead' })
   })
 
   it('counts until the examiner speaks of the lights', () => {
@@ -225,7 +238,7 @@ describe.each([
   }
   const lightsOf = (course: Course) => {
     driveOn(course, side)
-    return course.result?.lights
+    return course.lights
   }
 
   it.each([
@@ -243,12 +256,16 @@ describe.each([
       watch(course, near(side, -6, 1.8, way * 0.4), took, false, 'green')
       watch(course, near(side, ahead, way * 9, (way * Math.PI) / 2), 'off', false, 'green')
       watch(course, near(side, ahead, way * 34, (way * Math.PI) / 2), 'off', false, 'green')
-      expect(course.result).toBeNull()
+      expect(course.lights).toBeNull()
       watch(course, near(side, ahead, left, (way * Math.PI) / 2), 'off', false, 'green')
-      expect(course.result).toMatchObject({
-        took: side === 1 ? 'left' : 'right',
-        keptLeft: true,
-        lights: { took, indicated: took, ranRed: false, ranAmber: false, waited: null, keptLeft },
+      expect(course.soFar).toMatchObject({ took: side === 1 ? 'left' : 'right', keptLeft: true })
+      expect(course.lights).toEqual({
+        took,
+        indicated: took,
+        ranRed: false,
+        ranAmber: false,
+        waited: null,
+        keptLeft,
       })
     },
   )
@@ -257,7 +274,7 @@ describe.each([
     const course = arrive()
     watch(course, near(side, -1, 1.8), 'left', false, 'green')
     watch(course, near(side, 36, -1.8), 'off', false, 'green')
-    expect(course.result?.lights).toMatchObject({
+    expect(course.lights).toMatchObject({
       took: 'ahead',
       indicated: 'left',
       keptLeft: false,
@@ -332,7 +349,7 @@ describe.each([
       for (let ahead = 19; ahead < 19 + metres; ahead += 5 * STEP)
         watch(course, near(side, ahead, -1, 0, { speed: 5 }), 'off', false, 'green')
       watch(course, near(side, 36, 1.8), 'off', false, 'green')
-      return course.result?.lights.keptLeft
+      return course.lights?.keptLeft
     }
     expect(wrongFor(4)).toBe(true)
     expect(wrongFor(12)).toBe(false)

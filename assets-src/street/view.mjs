@@ -1,9 +1,10 @@
 /**
- * Opens the street and the crossroads in Chromium, through the app's own code, without the learner's
+ * Opens the street and all beyond it in Chromium, through the app's own code, without the learner's
  * car, and photographs them.
  *
  *   node view.mjs around          stage 7: what the glass and the learner's car reflect
- *   node view.mjs <folder> [names]   pictures from the learner's eye, with draw calls and triangles
+ *   node view.mjs <folder> [names]   pictures from the learner's eye, with draw calls and triangles;
+ *                                 `cw-*` stands for all names that start so
  */
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
@@ -27,12 +28,13 @@ import { Canvas, useThree } from '@react-three/fiber'
 import { createElement as h, Suspense, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import * as THREE from 'three'
+import { placesFrom } from '/src/features/sim/places.ts'
 import { useSim } from '/src/features/sim/store.ts'
 import { World } from '/src/features/sim/world/World.tsx'
 const q = new URLSearchParams(location.search)
 function Ready() {
   const state = useThree()
-  useEffect(() => { Object.assign(window, { state, THREE, useSim }) })
+  useEffect(() => { Object.assign(window, { state, THREE, useSim, placesFrom }) })
   return null
 }
 // As in SimCanvas.tsx
@@ -147,19 +149,88 @@ async function around(page) {
   writeFileSync(file, Buffer.from(url.split(',')[1], 'base64'))
 }
 
-async function pictures(page) {
-  mkdirSync(mode, { recursive: true })
-  // The crossroads follows once the learner could drive
-  await page.evaluate(() => window.useSim.setState({ ready: true }))
+/** Pictures of the roundabout at (x, z), for a driver who arrives heading `turn` degrees from +Z towards +X. */
+function round(name, x, z, turn) {
+  const a = (turn * Math.PI) / 180
+  /** So many metres before the middle, on the left of the road. */
+  const at = (back, left, look, up = 0) => [
+    x - Math.sin(a) * back + Math.cos(a) * left,
+    z - Math.cos(a) * back - Math.sin(a) * left,
+    turn + look,
+    up,
+    60,
+  ]
+  const views = {
+    55: at(55, 1.8, 0),
+    30: at(30, 1.8, 0),
+    line: at(18.5, 2, 0),
+    'line-right': at(18.5, 2, -55),
+    'on-left': at(8.8, 8.8, 45),
+    'on-ahead': at(-8.8, 8.8, -45),
+    'on-right': at(-8.8, -8.8, -135),
+    out: at(20, -1.8, 180),
+    'out-ahead': at(-22, 1.8, 0),
+    'back-in': at(-50, -1.8, 180),
+  }
+  return Object.fromEntries(Object.entries(views).map(([k, v]) => [`${name}-${k}`, v]))
+}
+
+/** Pictures of the test centre at (x, z), from its road, its gate, its lanes and its bays. */
+function centre(name, x, z, turn, round) {
+  const a = (turn * Math.PI) / 180
+  /** So many metres before the middle, on the left of the lane. */
+  const at = (back, left, look, up = 0) => [
+    x - Math.sin(a) * back + Math.cos(a) * left,
+    z - Math.cos(a) * back - Math.sin(a) * left,
+    turn + look,
+    up,
+    60,
+    round,
+  ]
+  const views = {
+    seam: at(84, 1.8, 0),
+    road: at(60, 1.8, 0),
+    45: at(45, 1.8, 0),
+    gate: at(27, 1.8, 0),
+    lane: at(15, 1.8, 0),
+    'lane-left': at(15, 1.8, 60),
+    'lane-right': at(15, 1.8, -60),
+    middle: at(2, 1.8, 0),
+    'bay-left': at(14.5, 6, 90),
+    'bay-right': at(14.5, -6, -90),
+    'bay-left-out': at(14.5, 6, -90),
+    far: at(-14, 1.8, 0),
+    out: at(-8, -1.8, 180),
+    'out-gate': at(22, -1.8, 180),
+    'out-road': at(48, -1.8, 180),
+  }
+  return Object.fromEntries(Object.entries(views).map(([k, v]) => [`${name}-${k}`, v]))
+}
+
+/** The world as it is on the way to this roundabout, once all of it stands. */
+async function growTo(page, round) {
+  await page.evaluate((at) => {
+    const round = at && window.placesFrom(null).find(({ x, z }) => x === at[0] && z === at[1])
+    window.useSim.setState({ ready: true, round: round ?? null })
+  }, round)
   await page.waitForFunction(
     () => {
       const found = []
-      window.state.scene.traverse((o) => o.name.startsWith('main__') && found.push(o))
-      return found.length > 0
+      window.state.scene.traverse((o) => o.name === 'main__road' && found.push(o))
+      // The street has other names for its road
+      const others = window
+        .placesFrom(window.useSim.getState().round)
+        .filter((p) => p.section !== 'street')
+      return found.length === others.length
     },
     null,
-    { timeout: 60_000, polling: 200 },
+    { timeout: 90_000, polling: 200 },
   )
+}
+
+async function pictures(page) {
+  mkdirSync(mode, { recursive: true })
+  await growTo(page, null)
   /** x, z, turned to the left by, looking up by, field of view */
   const eyes = {
     z0: [2.2, 0, 0, 0, 60],
@@ -204,9 +275,38 @@ async function pictures(page) {
     pub: [184, 158.2, -52, 6, 60],
     shop: [174, 158.2, 48, 5, 60],
     corner: [-166, 161.8, -72, 3, 60],
+    // From the crossroads down each road to its roundabout, and over the seams
+    'to-round-north': [178.2, 172, 0, 0, 60],
+    'to-round-south': [181.8, 148, 180, 0, 60],
+    'seam-north': [178.2, 222, 0, 0, 60],
+    'seam-south': [181.8, 98, 180, 0, 60],
+    'seam-out': [242, 158.2, 90, 0, 60],
+    'seam-out-west': [-242, 161.8, -90, 0, 60],
+    'seam-north-down': [178.2, 226, 0, -14, 60],
+    'seam-south-down': [181.8, 94, 180, -14, 60],
+    'seam-out-down': [246, 158.2, 90, -14, 60],
+    'seam-out-west-down': [-246, 161.8, -90, -14, 60],
+    ...round('e', 320, 160, 90),
+    ...round('n', 180, 300, 0),
+    ...round('s', 180, 20, 180),
+    ...round('w', -320, 160, -90),
+    // One test centre for each side to come in on
+    ...centre('cw', 460, 160, 90, [320, 160]),
+    ...centre('cs', 320, 300, 0, [320, 160]),
+    ...centre('cn', 320, 20, 180, [320, 160]),
+    ...centre('ce', -460, 160, -90, [-320, 160]),
   }
+  let grown = null
   for (const [name, eye] of Object.entries(eyes)) {
-    if (only && !only.split(',').includes(name)) continue
+    if (
+      only &&
+      !only.split(',').some((n) => (n.endsWith('*') ? name.startsWith(n.slice(0, -1)) : n === name))
+    )
+      continue
+    if ((eye[5] ?? null) !== grown) {
+      grown = eye[5] ?? null
+      await growTo(page, grown)
+    }
     const count = await page.evaluate(async ([x, z, turn, up, fov]) => {
       const { gl, scene, camera } = window.state
       const a = (turn * Math.PI) / 180

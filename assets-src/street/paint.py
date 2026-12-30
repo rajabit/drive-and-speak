@@ -5,18 +5,18 @@ pictures are never the same twice. Then writes the meshes for finish.mjs: mesh.j
 
 import json
 import pickle
-import random
 import sys
 from pathlib import Path
 
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from streetlib import core, crossroads, plan, stock  # noqa: E402
+from streetlib import centre, core, crossroads, plan, roundabout, stock  # noqa: E402
 from streetlib.core import CROSS_HALF, CROSS_Z, GIVE_WAY_Z, HALF, LAYOUT, LIGHT_MAX, PAVEMENT, RADIUS, vec  # noqa: E402
 from streetlib.pictures import fractal, load, save, smooth, to_linear, to_srgb  # noqa: E402
 
-CROSSROADS = core.SECTION == "crossroads"
+STREET, CROSSROADS, ROUNDABOUT, CENTRE = (core.SECTION == name for name in ("street", "crossroads", "roundabout", "centre"))
+here = {"street": plan, "crossroads": crossroads, "roundabout": roundabout, "centre": centre}[core.SECTION]
 data = pickle.loads((core.WORK / "model.pickle").read_bytes())
 quads, charts = data["quads"], data["charts"]
 
@@ -31,6 +31,16 @@ def kerb_distance(x, z):
         dx, dz = HALF + RADIUS - a, HALF + RADIUS - b
         corner = (dx > 0) & (dz > 0) & (a > HALF - 1) & (b > HALF - 1)
         return np.where(corner, np.maximum(d, np.hypot(np.maximum(dx, 0), np.maximum(dz, 0)) - RADIUS), d)
+    if ROUNDABOUT:
+        across, along, out = np.minimum(a, np.abs(z)), np.maximum(a, np.abs(z)), np.hypot(x, z)
+        curve = (along < roundabout.ALONG) & (across * roundabout.ALONG < along * roundabout.BESIDE)
+        bend = np.hypot(roundabout.BESIDE - across, roundabout.ALONG - along) - roundabout.BEND
+        d = np.where(curve, bend, np.maximum(HALF - across, roundabout.OUTER - out))
+        return np.minimum(d, out - roundabout.ISLAND)
+    if CENTRE:
+        across, along = np.minimum(a, np.abs(z)), np.maximum(a, np.abs(z))
+        bays = np.minimum(centre.BEHIND - across, centre.TO - along)
+        return np.maximum(np.maximum(HALF - across, centre.SQUARE - along), bays)
     street = np.where(z < CROSS_Z, HALF - a, -99)
     cross = CROSS_HALF - np.abs(z - CROSS_Z)
     d = np.maximum(street, cross)
@@ -53,11 +63,34 @@ if CROSSROADS:
         (12.4, 14.4, -3.7, 3.7, 0.8), (-1.6, 1.9, 5.2, 8.4, 0.77), (-7.5, -4.4, -2.4, -0.6, 0.75), (0.7, 1.7, 22, 39, 0.8),
         (-3.7, 0.2, 47, 48.1, 0.74), (-2.4, -1.3, -41, -26, 0.8), (-0.3, 3.7, -53.2, -52.1, 0.76),
     ]  # fmt: skip
+if ROUNDABOUT:
+    PATCHES = [
+        (-58, -47, 1.0, 2.1, 0.79), (-36.5, -33.8, -2.9, -0.8, 0.75), (28, 29.1, -3.7, 3.7, 0.77), (50, 61, -2.8, -1.7, 0.82),
+        (9.6, 12.9, 7.2, 9.4, 0.76), (-12.2, -10.1, 3.4, 8.8, 0.8), (-6.2, -1.6, -15.2, -12.6, 0.77), (0.8, 2.0, 38, 57, 0.8),
+        (-3.7, -0.1, 30.2, 31.3, 0.75), (-1.9, -0.6, -49, -35, 1.13), (0.4, 3.7, -60.8, -59.6, 0.76),
+    ]  # fmt: skip
+if CENTRE:
+    PATCHES = [
+        (-6.4, -5.3, -10, 4.2, 0.8), (1.2, 4.6, -3.1, -0.4, 0.75), (13.4, 16.2, -7.4, -2.6, 0.78), (-3.1, -1.2, 14, 21, 0.77),
+        (-19.2, -13.6, 1.1, 2.3, 0.82), (5.0, 8.85, 16.4, 18.1, 1.14), (0.6, 1.7, -46, -29, 0.8), (31, 44, -2.4, -1.3, 0.8),
+        (-52, -50.9, -3.7, 3.7, 0.76), (-0.4, 3.7, 48.2, 49.3, 0.75), (-2.9, -1.0, 57, 60.2, 1.13),
+    ]  # fmt: skip
 
 
-def cloudy(x, z, wide, deep, octaves, seed):
-    """Uneven tone that has no seams: at each of its ends the crossroads goes on with that of the street."""
-    if not CROSSROADS:
+def cloudy(x, z, wide, deep, octaves, seed, crossroads=CROSSROADS or CENTRE):
+    """
+    Uneven tone that has no seams: at each of its ends the crossroads goes on with that of the street,
+    and the roundabout with that of the crossroads. The test centre stands where a crossroads would.
+    """
+    if ROUNDABOUT and not crossroads:
+        total, weights = 0, 0
+        for _, dx, dz in core.BESIDE:
+            towards, aside = (x * np.sign(dx), z) if dx else (z * np.sign(dz), x)
+            weight = smooth(-4, 20, towards - np.abs(aside))
+            total += weight * (cloudy(x - dx, z - dz, wide, deep, octaves, seed, True) - 0.5)
+            weights += weight**2
+        return 0.5 + total / np.sqrt(weights)
+    if not crossroads:
         return fractal(x / wide, z / deep, octaves=octaves, seed=seed)
     west, east = (fractal((x + way * core.APART) / wide, (z + CROSS_Z) / deep, octaves=octaves, seed=seed) for way in (1, -1))
     t = smooth(-9, 9, x)
@@ -77,6 +110,11 @@ def street_wear(p):
         # The middle was laid again when the lights came
         newer = smooth(0.0, 0.04, 15.2 - np.maximum(np.abs(x), np.abs(z)) + 0.02 * mid)
         along = np.where(on_street, x, z)
+    elif ROUNDABOUT or CENTRE:
+        on_street = np.abs(z) > np.abs(x)
+        # The circle and the car park have tar of their own
+        newer = smooth(0.0, 0.04, (roundabout.JOINT if ROUNDABOUT else centre.GATE) - np.maximum(np.abs(x), np.abs(z)))
+        along = np.where(on_street, x, z)
     else:
         on_street = z < GIVE_WAY_Z
         newer = smooth(57.98, 58.02, z + 0.02 * mid) * smooth(90.02, 89.98, z) * on_street
@@ -84,7 +122,12 @@ def street_wear(p):
         along = np.where(on_street, x, z - CROSS_Z)
     colour *= (1 - 0.13 * newer)[..., None]
     # Everyone turns another way in the middle, so there the paths fade
-    steady = smooth(4, 11, np.maximum(np.abs(x), np.abs(z))) if CROSSROADS else 1.0
+    steady = 1.0 if STREET else smooth(*((17, 26) if ROUNDABOUT else (4, 11)), np.maximum(np.abs(x), np.abs(z)))
+    if ROUNDABOUT:
+        out = np.hypot(x, z)
+        for wheel in (-0.8, 0.8):
+            colour *= (1 + 0.1 * np.exp(-(((out - 12.4 - wheel) / 0.4) ** 2)))[..., None]
+        colour *= (1 - 0.12 * np.exp(-(((out - 12.4) / 0.3) ** 2)) * (0.4 + mid))[..., None]
     # Wheels keep two paths clean and pale; oil drips between them
     for lane in (1.75, -1.55):
         for wheel in (-0.74, 0.74):
@@ -99,12 +142,19 @@ def street_wear(p):
     # Dirt, silt and leaf mould gather against the kerb
     silt = np.exp(-np.clip(k, 0, 9) / 0.16) * smooth(0.25, 0.75, mid * 0.7 + big * 0.5) + 0.35 * np.exp(-np.clip(k, 0, 9) / 0.45)
     road = (1 - 0.55 * silt)[..., None] * (1 + silt[..., None] * vec(0.05, 0.0, -0.16))
-    if CROSSROADS:
-        # Those who wait at the lights drip most
+    if CENTRE:
+        # Engines drip where cars stand, at the deep end of the bays
+        across, along = np.minimum(np.abs(x), np.abs(z)), np.maximum(np.abs(x), np.abs(z))
+        beside = (along - centre.FROM) % centre.WIDE - centre.WIDE / 2
+        drip = np.exp(-((beside / 0.4) ** 2) - ((across - 7.4) / 0.8) ** 2) + 0.5 * np.exp(-((beside / 0.5) ** 2) - ((across - 5) / 0.9) ** 2)
+        road *= (1 - 0.5 * drip * (along > centre.FROM) * (along < centre.TO) * smooth(0.3, 0.75, mid))[..., None]
+    elif not STREET:
+        # Those who wait at the line drip most
+        line = 11.8 if CROSSROADS else 17.4
         for sx, sz in ((-1, -1), (1, 1), (-1, 1), (1, -1)):
             u, v = (x * sx, z * sz) if sx == sz else (z * sz, x * sx)
-            road *= (1 - 0.3 * np.exp(-(((v - 1.7) / 0.5) ** 2)) * smooth(11.8, 13, u) * smooth(24, 15, u) * smooth(0.3, 0.75, mid))[..., None]
-    for car in (core.CROSSROADS if CROSSROADS else LAYOUT)["parkedCars"]:
+            road *= (1 - 0.3 * np.exp(-(((v - 1.7) / 0.5) ** 2)) * smooth(line, line + 1.2, u) * smooth(line + 12, line + 3, u) * smooth(0.3, 0.75, mid))[..., None]
+    for car in {"street": LAYOUT, "crossroads": core.CROSSROADS, "roundabout": core.ROUNDABOUT, "centre": core.CENTRE}[core.SECTION]["parkedCars"]:
         d = np.hypot((x - car["x"]) / 0.45, (z - car["z"] - 0.9) / 0.7)
         road *= (1 - 0.42 * np.exp(-(d**2)) * smooth(0.3, 0.7, mid))[..., None]
     # Pavement: damp and moss along the back, grime along the kerb, drips under the trees
@@ -221,13 +271,12 @@ for page, (width, height) in core.PAGES.items():
 
 
 # ---------------------------------------------------------------- meshes
-here = crossroads if CROSSROADS else plan
-
-
 def is_small(q):
-    """Too thin to be seen from 60 m: gutters, pipes, sills and chimney pots."""
-    if q["chart"] >= 0 or q.get("reveal") or q["material"] != "plain":
+    """Too thin to be seen from 60 m: gutters, pipes, sills, chimney pots and the edges of holes for windows."""
+    if q["chart"] >= 0 or q["material"] != "plain":
         return False
+    if q.get("reveal"):
+        return True
     p = q["p"]
     face = np.cross(p[1] - p[0], p[2] - p[0]) + np.cross(p[2] - p[0], p[3] - p[0])
     longest = max(np.linalg.norm(p[i] - p[i - 1]) for i in range(4))
@@ -238,8 +287,9 @@ def chunk(q):
     """The stretch of road a face belongs to, so that what is behind the learner is not drawn."""
     if q.get("shown") is False:
         return None
-    where = q["part"] or here.chunk(q["p"][:, 0].mean(), q["p"][:, 2].mean())
-    return f"near-{where}" if where in here.SPLIT and is_small(q) else where
+    at = q["p"][:, 0].mean(), q["p"][:, 2].mean()
+    where = q["part"] or here.chunk(*at)
+    return here.near_chunk(where, *at) if where in here.SPLIT and is_small(q) else here.JOINED.get(where, where)
 
 
 PAGE = dict(road="ground", paving="ground", grass="ground", decals="ground")
@@ -331,7 +381,7 @@ LENS = 3
 """Average colour of the picture of bark."""
 BARK = to_linear(load(core.OUT / "tiles/bark.png")).mean((0, 1))[:3]
 """Not worth a triangle from afar."""
-ONLY_NEAR = ("bush", "wheelie-bin", "gate", "ivy", "post-box")
+ONLY_NEAR = ("bush", "wheelie-bin", "gate", "ivy", "post-box", "sign-chevron", "sign-give-way", "sign-street-name")
 
 # Props: every corner carries its own light, and how much it mirrors in the alpha of its colour
 batches, lighter = stock.place(data), stock.place(data, far=True)
@@ -351,19 +401,17 @@ for group in ("bark", "things", "leaves"):
         start += len(b["p"])
         if b["prop"] == "traffic-light":
             show_lenses(b)
-        chunks.setdefault(b["part"] or here.chunk(*b["at"]), []).append(b)
+        where = b["part"] or here.chunk(*b["at"])
+        chunks.setdefault(here.near_chunk(where, *b["at"]) if where in here.SPLIT else where, []).append(b)
     for near, far in zip(mine, (b for b in lighter if b["group"] == group)):
         where = near["part"] or here.chunk(*near["at"])
         if where in here.SPLIT and near["prop"] not in ONLY_NEAR:
-            far["light"] = carried_over(near, far)
+            far["light"], there = carried_over(near, far), here.near_chunk(where, *near["at"]).replace("near", "far")
             if group == "bark":
                 # Six triangles in plain brown among the other things, to save drawing them on their own
-                moved.append((f"far-{where}", dict(far, uv=np.full_like(far["uv"], stock.PLAIN), tint=far["tint"] * BARK)))
+                moved.append((there, dict(far, uv=np.full_like(far["uv"], stock.PLAIN), tint=far["tint"] * BARK)))
             else:
-                chunks.setdefault(f"far-{where}", []).append(far)
-    for where in here.SPLIT:
-        if where in chunks:
-            chunks[f"near-{where}"] = chunks.pop(where)
+                chunks.setdefault(there, []).append(far)
     if group == "things":
         for where, b in moved:
             chunks.setdefault(where, []).append(b)

@@ -87,6 +87,14 @@
     "from": "03ba3363e5277aba792cff16be3cac641bb99cf254a781a81a67b13c0ca70128",
     "file": "cef65db9eb11a6f29d4b0723ed208d8953ad11e22d0f1324c648bc98b067a151"
   },
+  "centre-bay-left": {
+    "from": "4c8a7ec8a031f80cffb15be27825c22fd29a6040b48a07ea97b3e8866fe68289",
+    "file": "9876ed4166a24676e494d6d7744b1574f010ba317a72d8541cd65ec9ddc12666"
+  },
+  "centre-bay-right": {
+    "from": "f40cd5deb72cfe612966eac6f968dd699caaba811be0340653ea51d326255d5b",
+    "file": "26ce9d99e9d8b564ae51f974f2f3e724cad21db61202110597fe891bc77979b6"
+  },
   "clutch-1": {
     "from": "a61dd51f44259c89450a19ab697cb7b9fef4a84ace8147bf6a31e707f1ace6fd",
     "file": "2b8faaf0fbcc55a2f2faa349793677be2a76040e63b12af22054a82a9554198c"
@@ -514,6 +522,14 @@
   "roof-2": {
     "from": "3172145cfac6959300679d616af0ada7e1b96d9f93e486d4454d40c8a58a0b62",
     "file": "2b97119032f250fad9b49d0518e105d1566bfed5ec966f73b53d0a513bbb7468"
+  },
+  "roundabout-first-exit": {
+    "from": "9c74cf9690fa1542e3155541b3e2faca26517f2df8e4626779c5e02a6eba1282",
+    "file": "e7c6e872e1d723ec226e01fc82b89471d7cb3566da567acaf1bba6859592eb4f"
+  },
+  "roundabout-third-exit": {
+    "from": "a5367457985e1a3b1a3ac747a8bfa2dad99deddcf0ecbefa2ccb428dac8cfcec",
+    "file": "452a58e09ad091ca9b956da67a3b4ddc4696bb7a04ad24c5d2d5336f7dd0a023"
   },
   "s01-are-you-here": {
     "from": "da4b4d1454535001dfb332e18edf0a6bf9dcf3a239733e1b0c578b837ffb38cf",

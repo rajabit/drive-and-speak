@@ -9,7 +9,7 @@ import { signalsOf } from './lights'
 import { RoadBehind } from './mirror'
 import { type Input, MPH } from './physics'
 import { DrivingSound, revsAt } from './sound'
-import { advance, newTrip, type Orders, type Trip } from './trip'
+import { advance, newTrip, type Orders, roundOf, type Trip } from './trip'
 
 /** Where the needles are at the end of the car's own animations. */
 const SPEEDOMETER_MPH = 30
@@ -37,6 +37,8 @@ export class Driver {
     picked: null,
     pickedNext: null,
     pickedLights: null,
+    pickedExit: null,
+    pickedBay: null,
   }
   private drive = useSim.getState().drive
   private controls: Controls | null = null
@@ -81,6 +83,8 @@ export class Driver {
     orders.picked = state.picked
     orders.pickedNext = state.pickedNext
     orders.pickedLights = state.pickedLights
+    orders.pickedExit = state.pickedExit
+    orders.pickedBay = state.pickedBay
     advance(trip, seconds, this.controls?.input ?? NOTHING, orders)
     if (!driving) trip.stalk.on = 'off'
 
@@ -167,6 +171,8 @@ export class Driver {
     if (phase !== 'driving') return
     const { x, z } = signalsOf(lights)
     if (x !== signals.x || z !== signals.z) useSim.setState({ signals: { x, z } })
+    const round = roundOf(this.trip)
+    if (round !== state.round) useSim.setState({ round })
     if (course.stage !== stage) useSim.setState({ stage: course.stage })
     if (course.result) useSim.setState({ result: course.result, phase: 'done' })
   }

@@ -1,9 +1,10 @@
 import { BoxGeometry, Group, Mesh, MeshBasicMaterial, PerspectiveCamera } from 'three'
 import { describe, expect, it } from 'vitest'
-import { PLACES, type Place } from '../places'
+import { crossroadsOn, PLACES, type Place } from '../places'
 import { Section, showOnlySeen } from './Section'
 
-const [, east, west] = PLACES as [Place, Place, Place]
+const [east, west] = [crossroadsOn('east'), crossroadsOn('west')]
+const outer = PLACES.find(({ x }) => x === 320) as Place
 
 /** Three blocks: in the middle, at the east end and at the west end. */
 function model() {
@@ -45,20 +46,22 @@ describe('a section that stands at two places', () => {
   })
 
   it('has no houses across the road that goes on', () => {
-    const names = (section: Section) => section.group.children.map(({ name }) => name)
-    expect(names(atEast)).toEqual(['middle__brick', 'end-east__brick'])
-    expect(names(atWest)).toEqual(['middle__brick', 'end-west__brick'])
+    const closed = new Section(outer, stock, () => material)
+    expect(closed.group.children.map(({ name }) => name)).toEqual([
+      'middle__brick',
+      'end-east__brick',
+    ])
   })
 
   it('draws only what each camera has in view', () => {
     const ahead = lookFrom(east.x - 40, east.z, east.x)
     const behind = lookFrom(east.x - 40, east.z, east.x - 80)
     showOnlySeen(sections, ahead)
-    expect(shown(atEast)).toEqual(['middle__brick', 'end-east__brick'])
+    expect(shown(atEast)).toEqual(['middle__brick'])
     expect(shown(atWest)).toEqual([])
     showOnlySeen(sections, behind)
     expect(shown(atEast)).toEqual([])
-    expect(shown(atWest)).toEqual(['middle__brick', 'end-west__brick'])
+    expect(shown(atWest)).toEqual(['middle__brick'])
   })
 
   it('is hidden by the houses along the first road', () => {

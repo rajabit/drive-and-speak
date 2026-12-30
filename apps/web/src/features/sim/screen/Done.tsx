@@ -5,8 +5,17 @@ import { Button, buttonClass } from '../../../ui/Button'
 import { SignPlate } from '../../../ui/SignPlate'
 import { type DriveResult, useSim } from '../store'
 import { followed } from './followed'
-import { LIGHTS_LINES, NEXT_LINES, TURN_LINES } from './lines'
-import { driveNotes, junctionNotes, lightsNotes, type Note, stopNotes } from './notes'
+import { BAY_LINES, exitLine, LIGHTS_LINES, NEXT_LINES, TURN_LINES } from './lines'
+import {
+  driveNotes,
+  junctionNotes,
+  lightsNotes,
+  mostUsefulFirst,
+  type Note,
+  parkingNotes,
+  roundaboutNotes,
+  stopNotes,
+} from './notes'
 import { Panel } from './Panel'
 import { startNew } from './startNew'
 import { t } from './strings'
@@ -28,23 +37,32 @@ function NoteList({ notes }: { notes: Note[] }) {
   ))
 }
 
-type PlaceProps = { name: string; lineId: string; good: boolean; did: string; notes: Note[] }
+type PlaceProps = {
+  name: string
+  /** Missing where the drive never got, so the examiner never said it. */
+  lineId?: string
+  good: boolean
+  did: string
+  notes: Note[]
+}
 
 /** One instruction: what the examiner said there, what the learner did, and how. */
 function Place({ name, lineId, good, did, notes }: PlaceProps) {
   return (
     <li className="grid gap-2">
       <h2 className="text-xl font-bold">{name}</h2>
-      <SignPlate kind="route" className="!py-3">
-        <p className="text-xl leading-snug font-bold">
-          <span className="sr-only">{t('examinerSaid')} </span>“{line(lineId).text}”
-        </p>
-      </SignPlate>
+      {lineId && (
+        <SignPlate kind="route" className="!py-3">
+          <p className="text-xl leading-snug font-bold">
+            <span className="sr-only">{t('examinerSaid')} </span>“{line(lineId).text}”
+          </p>
+        </SignPlate>
+      )}
       <ul className="grid gap-1.5">
         <li className="grid grid-cols-[1.25rem_1fr] text-lg leading-snug font-semibold">
           <Mark good={good} />
           <span>
-            <span className="sr-only">{t(good ? 'asAsked' : 'notAsked')} </span>
+            {lineId && <span className="sr-only">{t(good ? 'asAsked' : 'notAsked')} </span>}
             {did}
           </span>
         </li>
@@ -55,13 +73,51 @@ function Place({ name, lineId, good, did, notes }: PlaceProps) {
 }
 
 export function Done({ result }: { result: DriveResult }) {
-  const { asked, next, askedLights, assisted } = useSim()
+  const { asked, next, askedLights, askedExit, askedBay, assisted } = useSim()
   const heading = useRef<HTMLHeadingElement>(null)
-  const did = followed(result, asked, next, askedLights)
-  const count = Object.values(did).filter(Boolean).length as 0 | 1 | 2 | 3
-  const { stop, lights } = result
+  const did = followed(result, asked, next, askedLights, askedExit, askedBay)
+  const count = Object.values(did).filter(Boolean).length as 0 | 1 | 2 | 3 | 4 | 5
+  const { stop, lights, roundabout, centre } = result
   // Where the car drove itself, there is no driving to judge.
   const steered = (notes: Note[]) => (assisted ? [] : notes)
+
+  const places: PlaceProps[] = [
+    {
+      name: t('atJunction'),
+      lineId: TURN_LINES[asked],
+      good: did.turn,
+      did: t(`youWent${result.took}`),
+      notes: steered(junctionNotes(result)),
+    },
+    {
+      name: t(next === 'pull-up' ? 'atPullUp' : 'atRoad'),
+      lineId: NEXT_LINES[next],
+      good: did.next,
+      did: t(!stop ? 'droveOn' : next === 'continue' ? 'stoppedAnyway' : `pulledUp${stop.side}`),
+      notes: steered(stop && next === 'pull-up' ? stopNotes(stop) : []),
+    },
+    {
+      name: t('atLights'),
+      lineId: LIGHTS_LINES[askedLights],
+      good: did.lights,
+      did: t(lights.took === 'ahead' ? 'wentahead' : `youWent${lights.took}`),
+      notes: steered(lightsNotes(lights)),
+    },
+    {
+      name: t('atRoundabout'),
+      lineId: exitLine(askedExit),
+      good: did.roundabout,
+      did: t(`youTook${roundabout.took}`),
+      notes: steered(roundaboutNotes(roundabout)),
+    },
+    {
+      name: t('atCentre'),
+      lineId: centre ? BAY_LINES[askedBay] : undefined,
+      good: did.centre,
+      did: t(centre ? `parked${centre.side}` : 'noCentre'),
+      notes: steered(centre ? parkingNotes(centre) : []),
+    },
+  ]
 
   useEffect(() => heading.current?.focus({ preventScroll: true }), [])
 
@@ -70,37 +126,17 @@ export function Done({ result }: { result: DriveResult }) {
       <h1
         ref={heading}
         tabIndex={-1}
-        className={`text-3xl leading-tight font-extrabold outline-none ${count === 3 ? 'text-route' : 'text-stop'}`}
+        className={`text-3xl leading-tight font-extrabold outline-none ${count === 5 ? 'text-route' : 'text-stop'}`}
       >
-        {count === 3 && <span aria-hidden="true">✓ </span>}
+        {count === 5 && <span aria-hidden="true">✓ </span>}
         {t(`followed${count}`)}
       </h1>
       {assisted && <p className="leading-snug">{t('carDrove')}</p>}
-      <ol className="grid gap-6">
-        <Place
-          name={t('atJunction')}
-          lineId={TURN_LINES[asked]}
-          good={did.turn}
-          did={t(`youWent${result.took}`)}
-          notes={steered(junctionNotes(result))}
-        />
-        <Place
-          name={t(next === 'pull-up' ? 'atPullUp' : 'atRoad')}
-          lineId={NEXT_LINES[next]}
-          good={did.next}
-          did={t(
-            !stop ? 'droveOn' : next === 'continue' ? 'stoppedAnyway' : `pulledUp${stop.side}`,
-          )}
-          notes={steered(stop && next === 'pull-up' ? stopNotes(stop) : [])}
-        />
-        <Place
-          name={t('atLights')}
-          lineId={LIGHTS_LINES[askedLights]}
-          good={did.lights}
-          did={t(lights.took === 'ahead' ? 'wentahead' : `youWent${lights.took}`)}
-          notes={steered(lightsNotes(lights))}
-        />
-      </ol>
+      <ul className="grid gap-6">
+        {mostUsefulFirst(places).map((place) => (
+          <Place key={place.name} {...place} />
+        ))}
+      </ul>
       {!assisted && (
         <section aria-labelledby="drive-notes" className="grid gap-2">
           <h2 id="drive-notes" className="text-xl font-bold">

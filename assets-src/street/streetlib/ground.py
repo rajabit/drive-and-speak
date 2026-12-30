@@ -127,7 +127,7 @@ class Ground:
                     return 0.025 + (KERB - 0.025) * outside / 0.9
         return KERB
 
-    def strip(self, stations, start=0.0, flow=1):
+    def strip(self, stations, start=0.0, flow=1, wide=PAVEMENT):
         """Kerb and slabs along `stations`: points on the kerb with the way back from the road. `flow` -1 counts slabs down."""
         s = start
         at = lambda q, back, d, y: q + back * d + UP * y  # noqa: E731
@@ -144,7 +144,7 @@ class Ground:
             tint = np.array([[shade * 0.6] * 3] * 2 + [[shade] * 3] * 2)
             self.s.quad("paving", face, [(u0, v(0)), (u1, v(0)), (u1, v(0.1)), (u0, v(0.1))], tint, out, chart, st, bake=False)
             level = lambda d, h: h if d <= KERB_WIDTH else h + (KERB - h) * min(1, (d - KERB_WIDTH) / 0.9)  # noqa: E731
-            edges = [0.012, KERB_WIDTH, KERB_WIDTH + 0.9, PAVEMENT] if min(h0, h1) < KERB else [0.012, KERB_WIDTH, PAVEMENT]
+            edges = [0.012, KERB_WIDTH, KERB_WIDTH + 0.9, wide] if min(h0, h1) < KERB else [0.012, KERB_WIDTH, wide]
             for a, b in zip(edges, edges[1:]):
                 p = [at(p0, b0, a, level(a, h0)), at(p1, b1, a, level(a, h1)), at(p1, b1, b, level(b, h1)), at(p0, b0, b, level(b, h0))]
                 self.flat("paving", p, [(u0, v(0.1 + a)), (u1, v(0.1 + a)), (u1, v(0.1 + b)), (u0, v(0.1 + b))])
