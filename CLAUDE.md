@@ -2,7 +2,8 @@
 
 Web app that teaches British English to learners at A2–B2. Everything on screen is English. Learners explore a
 right-hand-drive car (AR on Android phones, iPhones and iPads, 3D viewer elsewhere), then take a simulated UK driving
-test in 360°. Speech is scored by AI. No accounts: progress stays on the device.
+test in 360°. Speech is scored by AI. Progress stays on the device. Driving, exploring and the quiz need no account; with real
+scores, speaking needs a LinguaCulture sign-in and counts against the learner's AI allowance.
 
 ## Commands
 
@@ -43,6 +44,7 @@ test in 360°. Speech is scored by AI. No accounts: progress stays on the device
 - `apps/web/src/features/*` – one folder per area; features do not import each other.
 - `apps/api` – holds the keys. Gemini checks speech, with SpeechSuper for pronunciation when it has
   keys; `SPEECH_CONFIG_FILE` can point at the LinguaCulture `.env` so keys are not copied. The browser sends ids, never reference text or grading rules.
+  `src/accounts` signs learners in through the LinguaCulture website and charges each recording there; made-up scores are free and need no account.
 
 ## Rules
 
