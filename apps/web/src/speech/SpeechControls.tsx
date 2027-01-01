@@ -23,15 +23,14 @@ const problems = defineStrings<Problem>({
     'No microphone is available. Close any other app that is using it, or plug one in, then try again.',
   'nothing-heard': "We didn't hear anything. Move closer to the microphone and try again.",
   offline: "We couldn't reach the server. Check your internet connection and try again.",
-  'visitor-limit':
-    "You have used all of today's recordings. You can record again tomorrow. Until then, listen and repeat aloud.",
-  'address-limit':
-    'People on your internet connection have used all of its recordings for today. Try again tomorrow, or use another connection.',
+  'sign-in-required':
+    'Sign in with your LinguaCulture account to have your speaking scored. You can do everything else without an account.',
+  'usage-limit':
+    'You have used all of your AI allowance for now. Until it starts again, listen and repeat aloud. The other exercises still work.',
   'daily-budget':
     'Scoring is full for everyone today. Try again tomorrow. The other exercises still work.',
   busy: 'Many people are recording right now. Wait a moment, then try again.',
   'provider-failed': "The scoring service didn't answer. Wait a moment, then try again.",
-  'no-session': 'Your visit has timed out. Reload the page to carry on.',
   'bad-request': "We couldn't read that recording. Please record it again.",
   'unknown-id': "This exercise can't be scored right now. Go on to the next one.",
 })

@@ -1,17 +1,25 @@
-import type { AnswerResult, ApiError, PronunciationResult, SessionResponse } from '@ds/contracts'
+import type { AnswerResult, ApiError, PronunciationResult } from '@ds/contracts'
 
 /** Longer than the API ever takes, so only a dead connection reaches it. */
 const TIMEOUT_MS = 110_000
 /** Pauses between tries while every place at the scoring service is taken, as in a full classroom. */
 const BUSY_PAUSES_MS = [1000, 2000, 3000, 4000, 5000]
 
+type Refusal = ApiError['error']
+type UsageLimit = Extract<Refusal, { code: 'usage-limit' }>
+
 export class SpeechError extends Error {
-  constructor(readonly code: ApiError['error']['code'] | 'offline' | 'nothing-heard') {
+  /** For `usage-limit`: which allowance is used up, and when it starts again. */
+  readonly limit: Pick<UsageLimit, 'period' | 'resetsAt'> | null
+
+  constructor(
+    readonly code: Refusal['code'] | 'offline' | 'nothing-heard',
+    refusal?: Refusal,
+  ) {
     super(code)
+    this.limit = refusal?.code === 'usage-limit' ? refusal : null
   }
 }
-
-let session: Promise<string> | null = null
 
 async function post<T>(path: string, init: RequestInit): Promise<T> {
   const signal = AbortSignal.timeout(TIMEOUT_MS)
@@ -20,44 +28,26 @@ async function post<T>(path: string, init: RequestInit): Promise<T> {
   })
   const body = await response.json().catch(() => null)
   if (response.ok && body) return body
-  throw new SpeechError((body as ApiError | null)?.error?.code ?? 'provider-failed')
-}
-
-function token(): Promise<string> {
-  session ??= post<SessionResponse>('/api/session', {})
-    .then((body) => body.token)
-    .catch((error) => {
-      session = null
-      throw error
-    })
-  return session
+  const refusal = (body as ApiError | null)?.error
+  throw new SpeechError(refusal?.code ?? 'provider-failed', refusal)
 }
 
 async function send<T>(path: string, audio: Blob, fields: Record<string, string>): Promise<T> {
   const body = new FormData()
   body.set('audio', audio)
   for (const [name, value] of Object.entries(fields)) body.set(name, value)
-  const attempt = async () =>
-    post<T>(path, { body, headers: { Authorization: `Bearer ${await token()}` } })
-  const withSession = () =>
-    attempt().catch((error) => {
-      if (!failedWith(error, 'no-session')) throw error
-      // The session ran out while the page was open; a new one is all it takes.
-      session = null
-      return attempt()
-    })
+  // The browser adds the cookie that says who is signed in.
+  const attempt = () => post<T>(path, { body })
   for (const pause of BUSY_PAUSES_MS)
     try {
-      return await withSession()
+      return await attempt()
     } catch (error) {
-      if (!failedWith(error, 'busy')) throw error
+      if (!(error instanceof SpeechError) || error.code !== 'busy') throw error
       // Not all at the same moment again
       await new Promise((resolve) => setTimeout(resolve, pause * (0.5 + Math.random())))
     }
-  return withSession()
+  return attempt()
 }
-const failedWith = (error: unknown, code: SpeechError['code']) =>
-  error instanceof SpeechError && error.code === code
 
 export async function scorePronunciation(lineId: string, audio: Blob) {
   const result = await send<PronunciationResult>('/api/speech/pronunciation', audio, { lineId })

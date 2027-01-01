@@ -3,17 +3,13 @@ import { scorePronunciation } from './api'
 
 const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status })
 const busy = () => reply(503, { error: { code: 'busy', message: '' } })
-const scored = { overall: 80, words: [{ text: 'Horn', score: 80, phonemes: [] }], remaining: 5 }
+const scored = { overall: 80, words: [{ text: 'Horn', score: 80, phonemes: [] }] }
 
-/** Answers recordings in turn, and hands out a session whenever one is asked for. */
+/** Answers recordings in turn. */
 function api(...replies: (() => Response)[]) {
-  const send = vi.fn(async (path: string) =>
-    path === '/api/session'
-      ? reply(200, { token: 't', remaining: 5 })
-      : (replies.shift() ?? replies.at(-1) ?? busy)(),
-  )
+  const send = vi.fn(async () => (replies.shift() ?? busy)())
   vi.stubGlobal('fetch', send)
-  return () => send.mock.calls.filter(([path]) => path !== '/api/session').length
+  return () => send.mock.calls.length
 }
 
 beforeEach(() => {
@@ -46,4 +42,22 @@ it('gives up in the end, and does not repeat other faults', async () => {
     code: 'provider-failed',
   })
   expect(failed()).toBe(1)
+})
+
+it('says which allowance is used up and when it starts again', async () => {
+  const limit = { period: 'weekly', resetsAt: '2027-01-08T10:00:00Z' }
+  const tries = api(() => reply(429, { error: { code: 'usage-limit', message: '', ...limit } }))
+  await expect(scorePronunciation('horn', new Blob(['x']))).rejects.toMatchObject({
+    code: 'usage-limit',
+    limit,
+  })
+  expect(tries()).toBe(1)
+})
+
+it('asks to sign in', async () => {
+  api(() => reply(401, { error: { code: 'sign-in-required', message: '' } }))
+  await expect(scorePronunciation('horn', new Blob(['x']))).rejects.toMatchObject({
+    code: 'sign-in-required',
+    limit: null,
+  })
 })

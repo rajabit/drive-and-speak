@@ -8,7 +8,6 @@ const NO_KEYS = {
   SPEECHSUPER_APP: '',
   SPEECHSUPER_SECRET: '',
 }
-const PLENTY = '100000'
 
 export default defineConfig({
   testDir: '.',
@@ -51,9 +50,7 @@ export default defineConfig({
       env: {
         ...NO_KEYS,
         API_PORT: String(API_PORT),
-        VISITOR_DAILY_LIMIT: PLENTY,
-        TOTAL_DAILY_LIMIT: PLENTY,
-        ADDRESS_DAILY_LIMIT: PLENTY,
+        TOTAL_DAILY_LIMIT: '100000',
         LIMITS_FILE: '.cache/e2e-limits.json',
       },
     },

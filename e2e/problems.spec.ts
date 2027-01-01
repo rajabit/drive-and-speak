@@ -51,8 +51,8 @@ test.describe('after consent', () => {
 
   // The API's limits have their own tests; here only what the learner is told.
   for (const [code, status, message] of [
-    ['visitor-limit', 429, "You have used all of today's recordings."],
-    ['address-limit', 429, 'People on your internet connection have used all of its recordings'],
+    ['sign-in-required', 401, 'Sign in with your LinguaCulture account'],
+    ['usage-limit', 429, 'You have used all of your AI allowance for now.'],
     ['daily-budget', 503, 'Scoring is full for everyone today.'],
   ] as const) {
     test(`reaching the limit (${code}) is explained`, async ({ page }) => {
@@ -81,17 +81,17 @@ test.describe('after consent', () => {
     expect(refused).toBe(2)
   })
 
-  test('the driving test can go on when nothing can be scored', async ({ page }) => {
+  test('the driving test can go on without an account', async ({ page }) => {
     await page.route('**/api/speech/**', (route) =>
-      route.fulfill({ status: 429, json: { error: { code: 'visitor-limit', message: '' } } }),
+      route.fulfill({ status: 401, json: { error: { code: 'sign-in-required', message: '' } } }),
     )
     await page.goto('/drive?mode=test')
     await button(page, 'Take the test').click()
     await button(page, 'Answer').click({ timeout: 30_000 })
     await finishRecording(page)
-    await expect(page.getByText("You have used all of today's recordings.")).toBeVisible()
+    await expect(page.getByText('Sign in with your LinguaCulture account')).toBeVisible()
     await button(page, 'Continue without speaking').click()
-    await expect(page.getByText("You have used all of today's recordings.")).toBeHidden()
+    await expect(page.getByText('Sign in with your LinguaCulture account')).toBeHidden()
   })
 
   test('the practice round can go on without a microphone', async ({ page }) => {

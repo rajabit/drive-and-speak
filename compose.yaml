@@ -9,9 +9,6 @@ services:
     env_file:
       - path: .env
         required: false
-    environment:
-      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET in .env (openssl rand -hex 32)}
-      TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:?set TRUSTED_PROXY_HOPS in .env (see .env.example)}
     read_only: true
     tmpfs:
       - /tmp

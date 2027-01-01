@@ -13,6 +13,7 @@ const HARD_SOUNDS: [RegExp, string][] = [
 export const fakeSpeech: SpeechProvider = {
   kind: 'fake',
   by: 'made up',
+  drivers: { lines: 'fake', answers: 'fake' },
   async scorePronunciation(_audio, line) {
     const words = line.text.replace(/[^\w' -]/g, '').split(/\s+/)
     const scored = words.map((text, i) => {

@@ -37,12 +37,15 @@ export type SpeechSuperKeys = { appKey: string; secretKey: string }
 
 /** Scores a recording of a known line against British pronunciation, down to single sounds. */
 export function speechSuper(keys: SpeechSuperKeys, http: HttpOptions = {}): PronunciationScorer {
-  return async (recording, line) => {
+  return async (recording, line, onFree) => {
     const words = wordsOf(line)
     const text = words.join(' ')
     const single = words.length === 1
     const pcm = await decode(recording, single ? MAX_WORD_SECONDS : undefined)
-    if (isSilent(pcm)) return nothingSaid(words)
+    if (isSilent(pcm)) {
+      onFree?.()
+      return nothingSaid(words)
+    }
 
     const coreType = single ? 'word.eval' : 'sent.eval'
     const form = new FormData()

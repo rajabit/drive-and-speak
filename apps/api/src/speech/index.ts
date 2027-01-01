@@ -11,11 +11,17 @@ import { speechSuper } from './speechsuper'
 import { geminiTranscriber } from './transcribe'
 
 type Env = Record<string, string | undefined>
-type Setting = 'GEMINI_API_KEY' | 'GEMINI_CHAT_MODEL' | 'SPEECHSUPER_APP' | 'SPEECHSUPER_SECRET'
+type Setting =
+  | 'GEMINI_API_KEY'
+  | 'GEMINI_CHAT_MODEL'
+  | 'SPEECHSUPER_APP'
+  | 'SPEECHSUPER_SECRET'
+  | 'INTERNAL_SERVICE_KEY'
 
 /**
- * Reads the speech settings, by the names the LinguaCulture app uses. SPEECH_CONFIG_FILE can point
- * at that app's own .env, so each key stays in one place; nothing else in that file is used.
+ * Reads the speech settings and the service key, by the names the LinguaCulture app uses.
+ * SPEECH_CONFIG_FILE can point at that app's own .env, so each key stays in one place; nothing else
+ * in that file is used.
  */
 export function speechSettings(env: Env): (name: Setting) => string {
   const file = env.SPEECH_CONFIG_FILE?.trim()
@@ -55,6 +61,7 @@ export function speechFromEnv(env: Env, model?: string): SpeechProvider {
   const ask = gemini({ apiKey, model: model || setting('GEMINI_CHAT_MODEL') || DEFAULT_MODEL })
   return liveSpeech({
     by: hasSuper ? 'SpeechSuper and Gemini' : 'Gemini',
+    drivers: { lines: hasSuper ? 'speechsuper' : 'gemini', answers: 'gemini' },
     pronunciation: hasSuper ? speechSuper(superKeys) : geminiPronunciation(ask),
     transcribe: geminiTranscriber(ask),
     grade: geminiGrader(ask),

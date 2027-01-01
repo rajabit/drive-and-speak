@@ -6,52 +6,44 @@ import {
   PronunciationFieldsSchema,
   type SessionResponse,
 } from '@ds/contracts'
-import { getConnInfo } from '@hono/node-server/conninfo'
 import { type Context, Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
-import { getCookie, setCookie } from 'hono/cookie'
 import { secureHeaders } from 'hono/secure-headers'
 import {
-  type Caller,
-  clientAddress,
-  configFromEnv,
-  createLimits,
-  type Limits,
-  TOKEN_LIFETIME_MS,
-} from './limits'
-import { SpeechFailure, type SpeechProvider } from './speech/provider'
+  type Account,
+  AccountsFault,
+  type Lingua,
+  type Units,
+  UsageLimitReached,
+} from './accounts/lingua'
+import { isFromThisSite } from './accounts/origin'
+import { forgetToken, signInRoutes, tokenOf } from './accounts/routes'
+import type { Limits } from './limits'
+import { type Driver, type OnFree, SpeechFailure, type SpeechProvider } from './speech/provider'
 
 type Code = ApiError['error']['code']
 const STATUS = {
   'bad-request': 400,
-  'no-session': 401,
+  'sign-in-required': 401,
   'unknown-id': 404,
-  'visitor-limit': 429,
-  'address-limit': 429,
+  'usage-limit': 429,
   'daily-budget': 503,
   busy: 503,
   'provider-failed': 502,
 } as const satisfies Record<Code, number>
 
-const REFUSAL = {
-  'visitor-limit': 'You have used all of today’s recordings. Try again tomorrow.',
-  'address-limit': 'This network has used all of today’s recordings. Try again tomorrow.',
-  'daily-budget': 'Speech scoring is full for today. Try again tomorrow.',
-} as const
+/** Null while nobody needs to sign in. */
+type Env = { Variables: { account: Account | null } }
 
-const COOKIE = 'ds_session'
-
-type Env = { Variables: { caller: Caller } }
-
-const fail = (c: Context, code: Code, message: string) =>
+const fail = (c: Context, code: Exclude<Code, 'usage-limit'>, message: string) =>
   c.json({ error: { code, message } } satisfies ApiError, STATUS[code])
 
-function socketAddress(c: Context) {
-  // Absent when the app is called directly, as tests do.
-  return c.env?.incoming ? (getConnInfo(c).remote.address ?? 'unknown') : 'unknown'
-}
+const full = (c: Context) =>
+  fail(c, 'daily-budget', 'Speech scoring is full for today. Try again tomorrow.')
 
-export function createApp(speech: SpeechProvider, limits: Limits = createLimits(configFromEnv())) {
+/** `lingua` is where scored speech is charged; null only when the scores are made up. */
+export function createApp(speech: SpeechProvider, limits: Limits, lingua: Lingua | null) {
+  if (speech.kind === 'live' && !lingua) throw new Error('Live speech must be charged to accounts')
   const app = new Hono<Env>().basePath('/api')
 
   app.use(
@@ -66,21 +58,26 @@ export function createApp(speech: SpeechProvider, limits: Limits = createLimits(
     await next()
     c.header('Cache-Control', 'no-store')
   })
-
-  const bearer = (c: Context) => c.req.header('Authorization')?.match(/^Bearer (.+)$/)?.[1] ?? ''
-  const addressOf = (c: Context) =>
-    clientAddress(socketAddress(c), c.req.header('X-Forwarded-For'), limits.config.trustedProxyHops)
+  app.use(async (c, next) => {
+    // The learner's cookie comes along by itself, so check who is asking.
+    if (c.req.method === 'POST' && !isFromThisSite(c.req.raw.headers))
+      return c.json(
+        {
+          error: { code: 'bad-request', message: 'Send this from the app itself' },
+        } satisfies ApiError,
+        403,
+      )
+    await next()
+  })
 
   // Everything that can be refused is refused before the recording is read.
   app.use('/speech/*', async (c, next) => {
-    const visitor = limits.visitorOf(bearer(c))
-    if (!visitor) return fail(c, 'no-session', 'Ask for a new session')
-    const caller = { visitor, address: addressOf(c) }
-    const refusal = limits.refusal(caller)
-    if (refusal) return fail(c, refusal, REFUSAL[refusal])
-    const leave = limits.enter(caller)
+    if (limits.isFull()) return full(c)
+    const account = lingua ? await accountFor(c, lingua) : null
+    if (lingua && !account) return fail(c, 'sign-in-required', 'Sign in to have your speech scored')
+    const leave = limits.enter(account?.id ?? null)
     if (!leave) return fail(c, 'busy', 'Busy. Please try again.')
-    c.set('caller', caller)
+    c.set('account', account)
     try {
       await next()
     } finally {
@@ -95,10 +92,16 @@ export function createApp(speech: SpeechProvider, limits: Limits = createLimits(
     }),
   )
   app.onError((error, c) => {
+    if (error instanceof UsageLimitReached)
+      return c.json({ error: error.limit } satisfies ApiError, STATUS['usage-limit'])
     if (error instanceof SpeechFailure) {
       // Only the message: it is written to hold nothing the learner said.
       console.error(error.message)
       return fail(c, error.code, error.message)
+    }
+    if (error instanceof AccountsFault) {
+      console.error(error.message)
+      return fail(c, 'provider-failed', 'We could not check your account. Try again in a moment.')
     }
     console.error(error)
     return fail(c, 'provider-failed', 'Could not score this recording')
@@ -106,29 +109,43 @@ export function createApp(speech: SpeechProvider, limits: Limits = createLimits(
 
   app.get('/health', (c) => c.json({ ok: true, speech: speech.kind }))
 
-  app.post('/session', (c) => {
-    // The cookie brings a returning visitor back after a reload without a new token.
-    const held = limits.visitorOf(bearer(c)) ?? limits.visitorOf(getCookie(c, COOKIE) ?? '')
-    const session: SessionResponse = limits.open(addressOf(c), held)
-    setCookie(c, COOKIE, session.token, {
-      path: '/api/session',
-      httpOnly: true,
-      sameSite: 'Strict',
-      secure: limits.config.secureCookie,
-      maxAge: TOKEN_LIFETIME_MS / 1000,
-    })
-    return c.json(session)
+  app.get('/session', async (c) => {
+    const account = lingua && (await accountFor(c, lingua, { fresh: true }))
+    return c.json({
+      needsSignIn: lingua !== null && !account,
+      account: account && { name: account.name },
+      usage: account?.usage ?? null,
+    } satisfies SessionResponse)
   })
 
-  /** Counts the recording and runs the provider: the only way to reach it. */
-  async function score<T extends object>(c: Context<Env>, run: () => Promise<T>) {
-    const caller = c.get('caller')
+  if (lingua) app.route('/auth', signInRoutes(lingua))
+
+  /** Counts and charges the recording and runs the provider: the only way to reach it. */
+  async function score<T extends object>(
+    c: Context<Env>,
+    driver: Driver,
+    units: Units,
+    run: (onFree: OnFree) => Promise<T>,
+  ) {
+    const account = c.get('account')
+    const charge = lingua && account && (await lingua.reserve(account, driver, units))
     // Checked again: others may have used the rest while the recording was uploading.
-    const refusal = limits.refusal(caller)
-    if (refusal) return fail(c, refusal, REFUSAL[refusal])
-    limits.count(caller)
-    const result = await run()
-    return c.json({ ...result, remaining: limits.remaining(caller) })
+    if (limits.isFull()) {
+      charge?.release()
+      return full(c)
+    }
+    try {
+      limits.count()
+      let close = charge?.settle
+      const result = await run(() => {
+        close = charge?.release
+      })
+      close?.()
+      return c.json(result)
+    } catch (error) {
+      charge?.release()
+      throw error
+    }
   }
 
   app.post('/speech/pronunciation', async (c) => {
@@ -139,7 +156,9 @@ export function createApp(speech: SpeechProvider, limits: Limits = createLimits(
     const line = lines.get(fields.data.lineId)
     if (!line) return fail(c, 'unknown-id', 'No such line')
     const recording = await toRecording(form.audio)
-    return score(c, () => speech.scorePronunciation(recording, line))
+    return score(c, speech.drivers.lines, { lines: 1 }, (onFree) =>
+      speech.scorePronunciation(recording, line, onFree),
+    )
   })
 
   app.post('/speech/answer', async (c) => {
@@ -152,10 +171,21 @@ export function createApp(speech: SpeechProvider, limits: Limits = createLimits(
     if (prompt.slot === 'number-plate' && !fields.data.plate)
       return fail(c, 'bad-request', 'This prompt needs the plate shown on screen')
     const recording = await toRecording(form.audio)
-    return score(c, () => speech.gradeAnswer(recording, prompt, fields.data.plate))
+    return score(c, speech.drivers.answers, { answers: 1 }, (onFree) =>
+      speech.gradeAnswer(recording, prompt, fields.data.plate, onFree),
+    )
   })
 
   return app
+}
+
+/** The signed-in learner. Drops a cookie whose sign-in has ended. */
+async function accountFor(c: Context, lingua: Lingua, options?: { fresh: boolean }) {
+  const token = tokenOf(c)
+  if (!token) return null
+  const account = await lingua.accountOf(token, options)
+  if (!account) forgetToken(c)
+  return account
 }
 
 async function toRecording(file: File) {

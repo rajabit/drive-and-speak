@@ -124,7 +124,7 @@ describe('pronunciation', () => {
   it('scores a sentence against British English, by word and by sound', async () => {
     const http = replay({ body: sentenceReply })
     const result = await score(http, 'The horn’s loud.')
-    expect(PronunciationResultSchema.parse({ ...result, remaining: 1 })).toEqual({
+    expect(PronunciationResultSchema.parse(result)).toEqual({
       overall: 77,
       words: [
         {
@@ -137,7 +137,6 @@ describe('pronunciation', () => {
         },
         { text: 'horn', score: 93, phonemes: [{ ipa: 'ɔː', score: 96 }] },
       ],
-      remaining: 1,
     })
     expect(http.calls[0]?.url).toBe('https://api.speechsuper.com/sent.eval')
     expect(sent(http)).toMatchObject({
@@ -223,7 +222,7 @@ describe('pronunciation without SpeechSuper', () => {
       }),
     )
     const result = await score(http)
-    PronunciationResultSchema.parse({ ...result, remaining: 1 })
+    PronunciationResultSchema.parse(result)
     expect(result.words).toEqual([
       { text: 'Check', score: 95, phonemes: [] },
       { text: 'the', score: 50, phonemes: [{ ipa: 'ð', score: 50 }] },
@@ -269,12 +268,13 @@ describe('open answers', () => {
     const llm = replay(...graded)
     const speech = liveSpeech({
       by: 'a test',
+      drivers: { lines: 'speechsuper', answers: 'gemini' },
       pronunciation: speechSuper({ appKey: '', secretKey: '' }, replay()),
       transcribe: geminiTranscriber(gemini({ apiKey: 'key' }, { ...stt, timeoutMs: 50 })),
       grade: geminiGrader(gemini({ apiKey: 'key' }, { ...llm, timeoutMs: 50 })),
     })
     const result = await speech.gradeAnswer(voice, asked, plate)
-    AnswerResultSchema.parse({ ...result, remaining: 1 })
+    AnswerResultSchema.parse(result)
     return { result, stt, llm }
   }
 
@@ -458,11 +458,46 @@ describe('number plates', () => {
   })
 })
 
+describe('who pays', () => {
+  const key = { apiKey: 'key' }
+  /** Runs a line and an answer through the whole provider and says which of them were free. */
+  async function free(recording: typeof voice, superKeys: boolean) {
+    const ask = gemini(key, replay({ body: {} }, { body: {} }))
+    const http = replay({ body: sentenceReply })
+    const speech = liveSpeech({
+      by: 'a test',
+      drivers: { lines: superKeys ? 'speechsuper' : 'gemini', answers: 'gemini' },
+      pronunciation: superKeys
+        ? speechSuper({ appKey: '', secretKey: '' }, http)
+        : geminiPronunciation(ask),
+      transcribe: async () => ({ text: '...', clarity: 0 }),
+      grade: geminiGrader(ask),
+    })
+    const lineIsFree = vi.fn()
+    const answerIsFree = vi.fn()
+    // Only who pays matters here, not whether the reply can be read
+    await speech.scorePronunciation(recording, line('the horn!'), lineIsFree).catch(() => {})
+    await speech.gradeAnswer(recording, brakes, undefined, answerIsFree)
+    return [lineIsFree.mock.calls.length, answerIsFree.mock.calls.length]
+  }
+
+  it.each([true, false])('silence is free (SpeechSuper: %s)', async (superKeys) => {
+    expect(await free(silence, superKeys)).toEqual([1, 1])
+  })
+  it.each([true, false])('what a service listened to is not (SpeechSuper: %s)', async (keys) => {
+    expect(await free(voice, keys)).toEqual([0, 0])
+  })
+})
+
 describe('choosing a provider', () => {
   const superKeys = { SPEECHSUPER_APP: 'a', SPEECHSUPER_SECRET: 'b' }
   it('needs only a Gemini key, and uses SpeechSuper when it can', () => {
     expect(speechFromEnv({ GEMINI_API_KEY: ' ' }).kind).toBe('fake')
-    expect(speechFromEnv({ GEMINI_API_KEY: 'k' })).toMatchObject({ kind: 'live', by: 'Gemini' })
+    expect(speechFromEnv({ GEMINI_API_KEY: 'k' })).toMatchObject({
+      kind: 'live',
+      by: 'Gemini',
+      drivers: { lines: 'gemini', answers: 'gemini' },
+    })
     expect(speechFromEnv({ GEMINI_API_KEY: 'k', ...superKeys }).by).toBe('SpeechSuper and Gemini')
   })
   it('refuses half a set of keys', () => {

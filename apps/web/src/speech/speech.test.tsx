@@ -28,7 +28,6 @@ const line: PronunciationResult = {
       ],
     },
   ],
-  remaining: 5,
 }
 const answer: AnswerResult = {
   transcript: 'pedal must be hard',
@@ -38,7 +37,6 @@ const answer: AnswerResult = {
   metKeyPointIds: ['pedal-feel'],
   missedKeyPointIds: ['test-moving-off', 'no-pulling'],
   feedback: 'Good start.',
-  remaining: 5,
 }
 
 /** Stands in for the microphone: hands over a recording, or null, when told to stop. */
@@ -95,10 +93,10 @@ describe('SpeakLine', () => {
   it('explains problems and scores nothing', async () => {
     const onScored = vi.fn()
     render(<SpeakLine lineId="horn-warn" onScored={onScored} />)
-    vi.mocked(scorePronunciation).mockRejectedValue(new SpeechError('visitor-limit'))
+    vi.mocked(scorePronunciation).mockRejectedValue(new SpeechError('usage-limit'))
     await press('Speak')
     await press('Done')
-    expect(screen.getByRole('status').textContent).toContain('again tomorrow')
+    expect(screen.getByRole('status').textContent).toContain('your AI allowance')
 
     microphone(null)
     await press('Speak')
