@@ -58,4 +58,10 @@ export const t = defineStrings({
   sending: 'Checking…',
   consentFirst: 'Recording needs your permission first. Leave VR and press Answer once.',
   speechProblem: "That didn't work. Try again.",
+  vrSignIn: 'To have your speaking scored, leave VR and sign in.',
+  vrAllowance: 'Your AI allowance is used up for now. Continue without speaking.',
+
+  placeKept: 'Your place is saved. After signing in, press “Carry on”.',
+  sceneLost: 'If you sign in now, this scene is not saved. You will start it again.',
+  testLost: 'This browser cannot save your place. If you sign in now, you will start again.',
 })

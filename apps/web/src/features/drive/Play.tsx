@@ -3,6 +3,7 @@ import { type DriveMode, MODE_RULES, type PartId, type Scene } from '@ds/contrac
 import { useActorRef, useSelector } from '@xstate/react'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useProgress } from '../../progress/store'
+import { SignInNote } from '../../speech/signInNote'
 import { Button } from '../../ui/Button'
 import { KeepFocus } from '../../ui/KeepFocus'
 import { LPlate } from '../../ui/LPlate'
@@ -23,7 +24,7 @@ import {
 import { Hud } from './hud/Hud'
 import { IconButton } from './hud/IconButton'
 import { INCORRECT_LINE, useHud } from './hud/useHud'
-import { saveAskedQuestions, saveRun } from './saved'
+import { canSaveRuns, saveAskedQuestions, saveRun } from './saved'
 import type { LookHandle } from './scene/LookAround'
 import { Panorama, type ScreenSize } from './scene/Panorama'
 import { Stage } from './scene/Stage'
@@ -78,6 +79,11 @@ export function Play({ mode, start, practice, vr, onLeave, onFinished }: Props) 
   const question = questionOf(run, content)
   const promptId = promptOf(run, content)
   const stepKey = `${run.sceneIndex}/${run.nodeId}/${run.questionId}`
+  const [canSave] = useState(canSaveRuns)
+  const signInNote = useMemo(
+    () => ({ note: t(practice ? 'sceneLost' : canSave ? 'placeKept' : 'testLost') }),
+    [practice, canSave],
+  )
 
   useEffect(() => {
     if (state !== 'finished') {
@@ -278,7 +284,9 @@ export function Play({ mode, start, practice, vr, onLeave, onFinished }: Props) 
               {!ready && <p className="mt-2 text-base font-normal">{t('loading')}</p>}
             </SignPlate>
           ) : (
-            <Hud hud={hud} />
+            <SignInNote value={signInNote}>
+              <Hud hud={hud} />
+            </SignInNote>
           )}
         </KeepFocus>
       )}

@@ -1,8 +1,11 @@
-import { type ReactNode, useRef } from 'react'
+import { type ReactNode, useEffect, useRef } from 'react'
+import { forgetLimit } from '../account/session'
 import { Button } from '../ui/Button'
 import { defineStrings } from '../ui/strings'
+import { Blocked } from './Blocked'
 import { ConsentReminder, ConsentRequest, useConsent } from './consent'
 import { Warning } from './marks'
+import { useBlock } from './useBlock'
 import type { Problem, ScoredRecording } from './useScoredRecording'
 
 const t = defineStrings({
@@ -26,7 +29,7 @@ const problems = defineStrings<Problem>({
   'sign-in-required':
     'Sign in with your LinguaCulture account to have your speaking scored. You can do everything else without an account.',
   'usage-limit':
-    'You have used all of your AI allowance for now. Until it starts again, listen and repeat aloud. The other exercises still work.',
+    'You do not have enough of your AI allowance left. Until it starts again, listen and repeat aloud. The other exercises still work.',
   'daily-budget':
     'Scoring is full for everyone today. Try again tomorrow. The other exercises still work.',
   busy: 'Many people are recording right now. Wait a moment, then try again.',
@@ -56,6 +59,15 @@ export function SpeechControls<T>({ speech, label, children, once = false }: Pro
   const recording = phase === 'recording'
   const busy = phase === 'asking' || phase === 'scoring'
   const focusButton = () => requestAnimationFrame(() => button.current?.focus())
+  const block = useBlock()
+  const answered = once && speech.result !== null
+  // A recording that is under way is not taken away; the API has the last word on it.
+  const blocked = phase === 'idle' && !answered ? block : null
+  const panel = useRef<HTMLDivElement>(null)
+  // The button that was pressed has made way for the reason, so take the keyboard there.
+  useEffect(() => {
+    if (blocked && problem) panel.current?.focus()
+  }, [blocked !== null, problem])
 
   if (phase === 'consent')
     return (
@@ -83,7 +95,7 @@ export function SpeechControls<T>({ speech, label, children, once = false }: Pro
       {recording && <Meter level={speech.level} secondsLeft={secondsLeft} />}
       <output className="grid gap-3 empty:hidden">
         {status && <p className="rounded-plate bg-paint px-4 py-2 font-semibold">{status}</p>}
-        {phase === 'idle' && problem && (
+        {phase === 'idle' && problem && !blocked && (
           <p className="flex gap-2 rounded-plate bg-paint p-4">
             <Warning />
             {problems(problem)}
@@ -91,7 +103,17 @@ export function SpeechControls<T>({ speech, label, children, once = false }: Pro
         )}
         {phase === 'idle' && speech.result && children}
       </output>
-      {!(once && speech.result) && (
+      {blocked && (
+        <Blocked
+          ref={panel}
+          limit={blocked === 'sign-in' ? null : blocked}
+          onRetry={() => {
+            forgetLimit()
+            focusButton()
+          }}
+        />
+      )}
+      {!answered && !blocked && (
         <div className="flex flex-wrap gap-2">
           {/* One button for start and stop, never disabled, so the keyboard keeps its place. */}
           <Button
@@ -119,7 +141,7 @@ export function SpeechControls<T>({ speech, label, children, once = false }: Pro
           )}
         </div>
       )}
-      {consented && phase === 'idle' && <ConsentReminder />}
+      {consented && phase === 'idle' && !blocked && <ConsentReminder />}
     </div>
   )
 }

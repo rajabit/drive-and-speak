@@ -27,4 +27,17 @@ export const t = defineStrings({
   lastDrive: 'Last time you were taking the driving test.',
   lastScene: 'Last time you got to:',
   report: 'See your report',
+  account: 'Your account',
+  signedInAs: 'Signed in as',
+  signOut: 'Sign out',
+  signOutFailed: 'You are still signed in. Check your connection and try again.',
+  signIn: 'Sign in',
+  signInWhy:
+    'with your LinguaCulture account to have your speaking scored. Everything else works without an account.',
+  unavailable: "We can't check your account at the moment.",
+  allowance: 'AI allowance, shared with the LinguaCulture website',
+  weekly: 'This week',
+  monthly: 'This month',
+  used: 'used',
+  resets: 'Starts again on',
 })

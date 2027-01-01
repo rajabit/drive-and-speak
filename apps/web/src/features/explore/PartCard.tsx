@@ -2,6 +2,7 @@ import { vocabularyByPart } from '@ds/content'
 import type { PartId } from '@ds/contracts'
 import { useProgress } from '../../progress/store'
 import { SpeakLine } from '../../speech/SpeakLine'
+import { SignInNote } from '../../speech/signInNote'
 import { SignPlate } from '../../ui/SignPlate'
 import { WordCard } from '../../ui/WordCard'
 import { partWord } from '../../ui/words'
@@ -25,18 +26,21 @@ export function PartCard({ id, onClose }: { id: PartId; onClose(): void }) {
   )
   return word ? (
     <WordCard word={word} close={close}>
-      <SpeakLine
-        key={id}
-        lineId={word.wordLineId}
-        onScored={({ overall }) =>
-          record({
-            type: 'pronounced',
-            source: 'explore',
-            lineId: word.wordLineId,
-            score: overall,
-          })
-        }
-      />
+      {/* The address does not say which part is open, so it is added for the way back. */}
+      <SignInNote value={{ returnTo: `/explore?part=${id}` }}>
+        <SpeakLine
+          key={id}
+          lineId={word.wordLineId}
+          onScored={({ overall }) =>
+            record({
+              type: 'pronounced',
+              source: 'explore',
+              lineId: word.wordLineId,
+              score: overall,
+            })
+          }
+        />
+      </SignInNote>
     </WordCard>
   ) : (
     <div className="relative">

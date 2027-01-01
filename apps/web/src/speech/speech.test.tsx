@@ -2,6 +2,7 @@
 import type { AnswerResult, PronunciationResult } from '@ds/contracts'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { signedOut, useSessionStore } from '../account/session'
 import { SpeechError, scoreAnswer, scorePronunciation } from './api'
 import { useConsent } from './consent'
 import { recordMicrophone } from './microphone'
@@ -54,6 +55,12 @@ const press = (name: string) =>
   })
 
 beforeEach(() => {
+  // As with made-up scores: nothing to ask the API, nothing in the way.
+  useSessionStore.setState({
+    session: { needsSignIn: false, account: null, usage: null },
+    limit: null,
+    stale: false,
+  })
   useConsent.setState({ given: true })
   microphone()
 })
@@ -118,6 +125,41 @@ describe('SpeakLine', () => {
     unmount()
     expect(cancel).toHaveBeenCalledTimes(2)
     expect(scorePronunciation).not.toHaveBeenCalled()
+  })
+})
+
+describe('accounts', () => {
+  const resetsAt = '2030-03-04T14:00:00Z'
+
+  it('offers signing in instead of recording', () => {
+    signedOut()
+    render(<SpeakLine lineId="horn-warn" />)
+    expect(screen.queryByRole('button', { name: 'Speak' })).toBeNull()
+    const link = screen.getByRole('link', { name: 'Sign in to have your speaking scored' })
+    expect(link.getAttribute('href')).toMatch(/^\/api\/auth\/start\?return=%2F/)
+  })
+  it('offers signing in once the API says the sign-in has ended', async () => {
+    vi.mocked(scorePronunciation).mockRejectedValue(new SpeechError('sign-in-required'))
+    render(<SpeakLine lineId="horn-warn" />)
+    await press('Speak')
+    await press('Done')
+    expect(screen.getByRole('link', { name: /Sign in/ })).toBeTruthy()
+  })
+  it('offers no more recording once the allowance is used up, until asked to', async () => {
+    const limit = { code: 'usage-limit', message: '', period: 'monthly', resetsAt } as const
+    vi.mocked(scorePronunciation).mockRejectedValue(new SpeechError('usage-limit', limit))
+    const first = render(<SpeakLine lineId="horn-warn" />)
+    await press('Speak')
+    await press('Done')
+    first.unmount()
+    // Another exercise in the same visit, which asks for the new figures without an answer yet
+    vi.stubGlobal('fetch', () => new Promise(() => {}))
+    render(<SpeakLine lineId="horn-warn" />)
+    expect(screen.queryByRole('button', { name: 'Speak' })).toBeNull()
+    expect(document.body.textContent).toContain('your monthly AI allowance')
+    await press('Try again')
+    expect(screen.getByRole('button', { name: 'Speak' })).toBeTruthy()
+    vi.unstubAllGlobals()
   })
 })
 

@@ -1,5 +1,6 @@
 import { MAX_AUDIO_SECONDS } from '@ds/contracts'
 import { scoreAnswer } from '../../../speech/api'
+import { useBlock } from '../../../speech/useBlock'
 import { useScoredRecording } from '../../../speech/useScoredRecording'
 import type { HudModel } from '../hud/useHud'
 import { t } from '../strings'
@@ -17,23 +18,29 @@ export function VrSpeech({ speech, width }: Props) {
   })
   const { phase, problem, result } = recording
   const busy = phase === 'asking' || phase === 'scoring'
+  const block = useBlock()
+  // Signing in and the reset time are on the page, which a headset cannot show.
+  const blocked = phase === 'idle' ? block : null
   // The learner agrees on the page, where the whole explanation can be read.
-  const remark =
-    phase === 'consent'
+  const remark = blocked
+    ? t(blocked === 'sign-in' ? 'vrSignIn' : 'vrAllowance')
+    : phase === 'consent'
       ? t('consentFirst')
       : problem
         ? t('speechProblem')
         : speech.showFeedback && result?.feedback
   return (
     <>
-      <VrSign
-        lines={[{ text: `● ${t(busy ? 'sending' : phase === 'recording' ? 'stop' : 'speak')}` }]}
-        colours={RED}
-        width={width}
-        minHeight={0.11}
-        anchor="bottom"
-        onSelect={busy ? undefined : phase === 'recording' ? recording.stop : recording.start}
-      />
+      {!blocked && (
+        <VrSign
+          lines={[{ text: `● ${t(busy ? 'sending' : phase === 'recording' ? 'stop' : 'speak')}` }]}
+          colours={RED}
+          width={width}
+          minHeight={0.11}
+          anchor="bottom"
+          onSelect={busy ? undefined : phase === 'recording' ? recording.stop : recording.start}
+        />
+      )}
       {remark && (
         <VrSign
           lines={[{ text: remark, size: 0.032 }]}

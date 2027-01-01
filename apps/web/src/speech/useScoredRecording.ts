@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { reachedLimit, signedOut, usedAllowance } from '../account/session'
 import { stopLine } from '../audio/playLine'
 import { SpeechError } from './api'
 import { useConsent } from './consent'
@@ -38,11 +39,16 @@ export function useScoredRecording<T>({ maxSeconds, score, onScored }: Options<T
     setScoring(true)
     try {
       const next = await latest.current.score(audio)
+      usedAllowance()
       // The learner may have moved on; a late score must not count for the next question.
       if (!mounted.current) return
       setResult(next)
       latest.current.onScored?.(next)
     } catch (error) {
+      if (error instanceof SpeechError) {
+        if (error.code === 'sign-in-required') signedOut()
+        if (error.limit) reachedLimit(error.limit)
+      }
       setProblem(error instanceof SpeechError ? error.code : 'provider-failed')
     } finally {
       setScoring(false)

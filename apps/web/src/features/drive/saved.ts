@@ -20,8 +20,13 @@ function read<T>(key: string): T | null {
 function write(key: string, value: unknown) {
   try {
     localStorage.setItem(key, JSON.stringify(value))
-  } catch {}
+    return true
+  } catch {
+    return false
+  }
 }
+/** False when a run would be gone after leaving the page. */
+export const canSaveRuns = () => write('ds-drive-probe', 0)
 
 export function savedRun(content: DriveContent): SavedRun | null {
   const saved = read<SavedRun>(RUN_KEY)

@@ -3,6 +3,7 @@ import './ui/tokens.css'
 import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router'
+import { SignInFailed } from './account/SignInFailed'
 import { unlockSound } from './audio/player'
 import { NoSuchPage, PageBoundary } from './ui/Fault'
 
@@ -22,6 +23,7 @@ unlockSound()
 createRoot(root).render(
   <StrictMode>
     <BrowserRouter>
+      <SignInFailed />
       <PageBoundary>
         <Suspense fallback={null}>
           <Routes>

@@ -36,4 +36,5 @@ export const t = defineStrings({
   keepGoing: 'Every round makes the words stick better.',
   again: 'Another round',
   report: 'See your report',
+  roundLost: 'If you sign in now, this round is not saved. You will start a new one.',
 })

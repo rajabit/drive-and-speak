@@ -5,6 +5,7 @@ import { buttonClass } from '../../ui/Button'
 import { LPlate } from '../../ui/LPlate'
 import { SignPlate } from '../../ui/SignPlate'
 import { useTitle } from '../../ui/useTitle'
+import { AccountLine } from './AccountLine'
 import { nextStop, type Stop } from './next'
 import { t } from './strings'
 
@@ -124,6 +125,8 @@ export default function Home() {
             {t('report')}
           </Link>
         )}
+        {/* Last, so that nothing moves when the answer about the account arrives. */}
+        <AccountLine />
       </main>
     </div>
   )

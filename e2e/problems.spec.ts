@@ -12,7 +12,7 @@ const score = (page: Page) => page.getByText(/^Score \d+$/)
 test.describe('without consent yet', () => {
   test('refusing consent records nothing and can be changed', async ({ page }) => {
     const sent: string[] = []
-    page.on('request', (r) => r.url().includes('/api/') && sent.push(r.url()))
+    page.on('request', (r) => r.url().includes('/api/speech/') && sent.push(r.url()))
     await atSpeak(page)
     await button(page, 'Speak').click()
     await button(page, 'Not now').click()
@@ -50,20 +50,26 @@ test.describe('after consent', () => {
   })
 
   // The API's limits have their own tests; here only what the learner is told.
-  for (const [code, status, message] of [
-    ['sign-in-required', 401, 'Sign in with your LinguaCulture account'],
-    ['usage-limit', 429, 'You have used all of your AI allowance for now.'],
-    ['daily-budget', 503, 'Scoring is full for everyone today.'],
+  for (const [code, status, extra, message] of [
+    ['sign-in-required', 401, {}, 'Scores need a LinguaCulture account.'],
+    [
+      'usage-limit',
+      429,
+      { period: 'monthly', resetsAt: '2030-03-04T14:00:00Z' },
+      'Not enough of your monthly AI allowance is left for this.',
+    ],
+    ['daily-budget', 503, {}, 'Scoring is full for everyone today.'],
   ] as const) {
     test(`reaching the limit (${code}) is explained`, async ({ page }) => {
       await page.route('**/api/speech/**', (route) =>
-        route.fulfill({ status, json: { error: { code, message: code } } }),
+        route.fulfill({ status, json: { error: { code, message: code, ...extra } } }),
       )
       await atSpeak(page)
       await button(page, 'Speak').click()
       await finishRecording(page)
       await expect(page.getByText(message)).toBeVisible()
-      await expect(button(page, 'Speak')).toBeEnabled()
+      // Only a refusal about this learner takes the record button away.
+      await expect(button(page, 'Speak')).toHaveCount(code === 'daily-budget' ? 1 : 0)
     })
   }
 
@@ -89,9 +95,9 @@ test.describe('after consent', () => {
     await button(page, 'Take the test').click()
     await button(page, 'Answer').click({ timeout: 30_000 })
     await finishRecording(page)
-    await expect(page.getByText('Sign in with your LinguaCulture account')).toBeVisible()
+    await expect(page.getByText('Scores need a LinguaCulture account.')).toBeVisible()
     await button(page, 'Continue without speaking').click()
-    await expect(page.getByText('Sign in with your LinguaCulture account')).toBeHidden()
+    await expect(page.getByText('Scores need a LinguaCulture account.')).toBeHidden()
   })
 
   test('the practice round can go on without a microphone', async ({ page }) => {

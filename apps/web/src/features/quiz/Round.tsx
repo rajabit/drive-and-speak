@@ -6,6 +6,7 @@ import { playLine, stopLine } from '../../audio/playLine'
 import type { Car } from '../../car/Car'
 import { useProgress } from '../../progress/store'
 import { SpeakLine } from '../../speech/SpeakLine'
+import { SignInNote } from '../../speech/signInNote'
 import { Button } from '../../ui/Button'
 import { KeepFocus } from '../../ui/KeepFocus'
 import { PartChoice } from '../../ui/PartChoice'
@@ -250,7 +251,9 @@ export function Round({ round, onDone }: { round: Quiz[]; onDone(results: Result
             key={quiz.id}
             className="[&_button]:w-full [&_output]:block [&_output]:text-center [&_output]:text-2xl [&_output]:font-bold"
           >
-            <SpeakLine lineId={quiz.lineId} onScored={(result) => spoken(result.overall)} />
+            <SignInNote value={{ note: t('roundLost') }}>
+              <SpeakLine lineId={quiz.lineId} onScored={(result) => spoken(result.overall)} />
+            </SignInNote>
           </div>
         )}
 
